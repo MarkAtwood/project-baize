@@ -1,0 +1,15 @@
+{
+  "id": "baize-28gl",
+  "title": "Variable asymmetric player powers are thin in the corpus",
+  "description": "Checked while correcting a wrong claim about the TAG coverage table: of the capabilities that claim named, private hands and simultaneous selection are both well covered -- fifteen games declare a simultaneous phase, Sushi Go is 7 Wonders' drafting mechanic, and Settlers of Catan and Ticket to Ride both carry private hands. The one that is genuinely thin is variable asymmetric player powers, where only coup.json declares anything of the kind.\n\nThis matters more than a game count. Asymmetric powers are the case where two players at the same table are playing by partly different rules, which is a question the schema has not had to answer: whether a power is a rule variant, a component property, a per-player phase, or something the authority block has to treat differently when one player can do what another cannot verify.\n\nRoot's factions, Puerto Rico's roles, Terraforming Mars' corporations and Descent's overlord are each an instance in TAG's roster. Doing one would say which of those four shapes the schema actually needs.\n\nRelated: the coverage epic baize-5xjn and the corrected table in PRIOR-ART.md.",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "feature",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T20:07:51.754017117Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T20:07:51.754017117Z",
+  "labels": [
+    "tag-coverage"
+  ]
+}

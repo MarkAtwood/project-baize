@@ -1765,6 +1765,10 @@ class GameDefinition:
             out["triggers"] = {k: v.to_dict() for k, v in self.triggers.items()}
         if self.resources:
             out["resources"] = {k: v.to_dict() for k, v in self.resources.items()}
+        if self.library:
+            # Parsed since the field existed and never emitted, so every
+            # export silently dropped it. Rust has always written it out.
+            out["library"] = self.library
         if self.groups:
             out["groups"] = {k: v.to_dict() for k, v in self.groups.items()}
         if self.presentation is not None:

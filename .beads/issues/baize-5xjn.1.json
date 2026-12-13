@@ -2,13 +2,15 @@
   "id": "baize-5xjn.1",
   "title": "Game definition: Spades",
   "description": "In TAG's roster, not in Baize. Cluster: trick-taking (13 of the 40).\n\nOne mechanic thirteen times across these games; TAG factors the shared part into a games/tricktaking package. Doing one well makes the rest cheap, so sequence them after a first trick-taking definition establishes the pattern. Baize already has hearts, bridge and cribbage, so much of the pattern exists.\n\nRules cannot be imported from TAG: the game is imperative Java. This is a hand-written definition.",
-  "status": "open",
+  "status": "closed",
   "priority": 4,
   "issue_type": "feature",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T19:54:42.497451938Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T19:54:42.497451938Z",
+  "updated_at": "2026-12-13T20:08:07.817088691Z",
+  "closed_at": "2026-12-13T20:08:07.817088691Z",
+  "close_reason": "Done: games/spades.json, with python/tests/test_spades.py (45 tests). Establishes the trick-taking pattern -- partnerships declared so the runtime's team_score applies, sequential contract bidding as a public per-player counter, spades as permanent trump, the broken-trump lead restriction, and the three Spades scorings (contract, nil settled per player, sandbags). Also the first game definition written with a presentation block from the start.\n\nThe next trick-taking definition copies: hand {private: owner} with the whole deck dealt, public trick and per-player tricks_won, follow-suit and trump resolution in rules, and only shuffle and deal in server_only.",
   "labels": [
     "tag-coverage",
     "trick-taking"

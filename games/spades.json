@@ -1,0 +1,212 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Spades",
+    "players": ["North", "East", "South", "West"],
+    "information": "imperfect"
+  },
+  "partnerships": [["North", "South"], ["East", "West"]],
+  "zones": {
+    "deck": {
+      "zone_type": "ordered_stack",
+      "capacity": 52,
+      "visibility": "hidden",
+      "note": "shuffled deck, only server knows order"
+    },
+    "hand": {
+      "zone_type": "set",
+      "per_player": true,
+      "capacity": 13,
+      "visibility": { "private": "owner" },
+      "note": "player hand, only owner sees. The whole deck is dealt, so a hand's count is public knowledge from the trick number alone and hiding it would be theatre."
+    },
+    "trick": {
+      "zone_type": "set",
+      "capacity": 4,
+      "visibility": "public",
+      "note": "cards played to the current trick"
+    },
+    "tricks_won": {
+      "zone_type": "set",
+      "per_player": true,
+      "capacity": "unlimited",
+      "visibility": "public",
+      "note": "tricks this player took, face up. Per player rather than per partnership even though the contract is a partnership's, because nil is settled per player: a nil bidder who takes one trick has failed it whatever their partner did. The partnership's total is the sum, the way team_score sums the partnership's points."
+    },
+    "bid": {
+      "zone_type": "counter",
+      "per_player": true,
+      "visibility": "public",
+      "note": "how many tricks this player contracted for, 0 to 13. Public because bids are called aloud in turn, each player hearing those before theirs. A bid of 0 is nil."
+    },
+    "sandbags": {
+      "zone_type": "counter",
+      "per_player": true,
+      "visibility": "public",
+      "note": "overtricks accumulated across rounds, held per player and summed per partnership. Public because they are written on the scoresheet in front of everyone."
+    }
+  },
+  "components": {
+    "card": {
+      "registry": "standard:french-52",
+      "properties": {
+        "suit": ["hearts", "diamonds", "clubs", "spades"],
+        "rank": ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+      },
+      "facing": "face_down",
+      "count": 52,
+      "physical_form": "poker_card"
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "players": ["North", "East", "South", "West"],
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "phases": [
+    {
+      "name": "deal",
+      "server_action": "deal(deck, hand, count:13, to:each_player)",
+      "note": "shuffle and deal the whole deck, 13 cards each. There is no kitty and nothing is left in the deck."
+    },
+    {
+      "name": "bidding",
+      "action": "bid(bid, count:1)",
+      "starts_with": "left_of_dealer",
+      "ends_when": "all four players have bid",
+      "note": "Each player in turn names the number of tricks they expect to take, 0 to 13, having seen their own hand and heard the bids before theirs. Sequential rather than simultaneous: the information a later bidder has is part of the game."
+    },
+    {
+      "name": "play",
+      "action": "play(hand, trick, count:1)",
+      "starts_with": "left_of_dealer",
+      "ends_when": "all 13 tricks played",
+      "resolve": "highest_spade(trick) or highest_of_led_suit(trick) wins trick",
+      "note": "Thirteen tricks. The winner of each leads the next."
+    },
+    {
+      "name": "scoring",
+      "resolve": "score_partnership(contract, tricks_taken, sandbags)",
+      "note": "Settle each partnership's contract and each player's nil, then carry overtricks into sandbags and apply the bag penalty if it has reached ten."
+    }
+  ],
+  "rules": {
+    "follow_suit": {
+      "definition": "must play a card of the led suit if able",
+      "action": "play",
+      "constraint": "if player has card of led suit, must play it"
+    },
+    "spades_are_trump": {
+      "definition": "spades beat every other suit",
+      "action": "play",
+      "constraint": "trick is won by the highest spade played, or by the highest card of the led suit if no spade was played"
+    },
+    "spades_broken": {
+      "definition": "cannot lead spades until a spade has been played to a trick",
+      "action": "play",
+      "constraint": "if leading and spades not broken, cannot lead spades unless only spades in hand"
+    },
+    "nil_is_a_bid_of_zero": {
+      "definition": "a player may contract to take no tricks at all",
+      "action": "bid",
+      "constraint": "a bid of 0 is nil and is scored for that player alone, not folded into the partnership contract"
+    },
+    "partnership_contract": {
+      "definition": "a partnership must take at least the sum of its partners' bids",
+      "action": "bid",
+      "constraint": "contract is the sum of the two bids, counting a nil as zero; tricks are pooled, so either partner's trick counts toward it"
+    }
+  },
+  "library": {
+    "spades_broken": "any card with suit:spades has been played to a trick this round",
+    "contract": "sum(bid, over:partnership)",
+    "tricks_taken": "count(tricks_won, over:partnership)",
+    "made_contract": "tricks_taken >= contract",
+    "overtricks": "max(0, tricks_taken - contract)",
+    "contract_score": "made_contract ? 10 * contract + overtricks : -10 * contract",
+    "nil_score": "count(tricks_won, of:player) == 0 ? 100 : -100",
+    "bag_penalty": "sandbags >= 10 ? -100 : 0",
+    "note": "Only the shuffle and the deal need the server; every other step is a function of cards already face up and bids already called, so a client can check the whole of the play and the whole of the scoring for itself. A made contract scores ten a trick and one for each overtrick, a failed one loses ten a trick. Nil is settled for the player who bid it, plus or minus a hundred, and does not change the partnership's contract. Overtricks accumulate as sandbags; the tenth costs a hundred points and resets the count."
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "condition": "any partnership team_score >= 500 and this partnership has the highest score",
+      "name": "first_to_500"
+    },
+    {
+      "result": "loss",
+      "condition": "any partnership team_score >= 500 and this partnership has the lower score",
+      "name": "opponents_reach_500"
+    },
+    {
+      "result": "loss",
+      "condition": "any partnership team_score <= -200",
+      "name": "bagged_out",
+      "note": "Sandbag penalties can drive a partnership down faster than the other climbs, so a floor ends the game too."
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(deck)",
+      "deal(deck, hand)"
+    ],
+    "client_verifiable": [
+      "play(hand, trick)",
+      "bid(bid)",
+      "follow_suit_check",
+      "spades_broken_check",
+      "trick_winner",
+      "contract_score",
+      "nil_score",
+      "bag_penalty"
+    ]
+  },
+  "presentation": {
+    "style": "cards",
+    "table": {
+      "trick": { "at": [3.5, 3, 3, 2], "arrange": "spread", "label": "Trick" },
+      "hand": { "at": [2.5, 6.5, 5, 1.5], "arrange": "fan", "seat": "self" },
+      "tricks_won": { "at": [8.5, 6.5, 1.5, 1.5], "arrange": "pile", "seat": "self", "label": "Tricks" },
+      "bid": { "at": [0.5, 6.5, 1, 1], "seat": "self", "label": "Bid" },
+      "sandbags": { "at": [0.5, 5, 1, 1], "seat": "self", "label": "Bags" },
+      "deck": { "at": [0.5, 3, 1, 1.5], "arrange": "pile" }
+    },
+    "appearance": {
+      "card": {
+        "shape": "rounded_rect",
+        "fill": "#fbfaf7",
+        "stroke": "#8a8577",
+        "label": "{rank}",
+        "faces": {
+          "face_down": { "fill": "#1d3b5c", "stroke": "#0f2238", "label": "" }
+        }
+      }
+    },
+    "interaction": {
+      "gestures": {
+        "hand": "drag_or_tap",
+        "trick": "none",
+        "tricks_won": "none",
+        "bid": "none",
+        "sandbags": "none"
+      },
+      "sequences": {
+        "bid": [
+          {
+            "pick": "number",
+            "range": [0, 13],
+            "prompt": "How many tricks? 0 is nil."
+          }
+        ]
+      }
+    }
+  },
+  "notation": {
+    "piece_symbols": {},
+    "special_moves": {
+      "N": { "action_type": "bid", "note": "nil, a bid of zero" }
+    }
+  }
+}

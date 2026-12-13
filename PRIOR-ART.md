@@ -319,20 +319,44 @@ The 40 unmatched games fall into five clusters, with no remainder:
 | cluster | n | games |
 |---|---|---|
 | Trick-taking | 13 | Spades, Whist, Euchre, Klaverjassen, Pitch, Sueca, Scarto, Scopa, President, Skitgubbe, Agram, Cuckoo, Schwimmen |
-| Modern euro / heavy | 12 | Terraforming Mars, Puerto Rico, Root, Descent 2e, Battlelore, 7 Wonders, Colt Express, Monopoly, Monopoly Deal, Lawn and Order, Ventlife, War of the Toads |
+| Larger designer games, mixed genre | 12 | Terraforming Mars, Puerto Rico, Root, Descent 2e, Battlelore, 7 Wonders, Colt Express, Monopoly, Monopoly Deal, Lawn and Order, Ventlife, War of the Toads |
 | Shedding / set-collection | 6 | Exploding Kittens, Go Fish, Sea Salt and Paper, Crazy Eights, Virus, Saboteur |
 | Push-your-luck / dice | 5 | Blackjack, Diamant, Can't Stop, Pickomino, Golf Six |
 | Abstract / historical | 4 | Goofspiel, Hare and Tortoise, XII Scripta, Pente Grammai |
 
-The two clusters are not equally interesting. **Trick-taking is the same
-mechanic thirteen times** in different languages, and TAG itself factors it
-into a shared `tricktaking` package; implementing one makes the rest cheap,
-and the thirteenth teaches nothing the first did not. **The modern euros are
-the real gap**, and the awkward one for a paper about hidden information:
-those are the games with the richest private state — hidden tableaux,
-simultaneous selection, variable player powers — and Baize has none of them.
-A reviewer asking whether the corpus was chosen to suit the model should be
-pointed at that row, not argued with.
+The clusters are not equally interesting. **Trick-taking is the same mechanic
+thirteen times** in different languages, and TAG itself factors it into a
+shared `tricktaking` package; implementing one makes the rest cheap, and the
+thirteenth teaches nothing the first did not.
+
+The second row was first written here as "modern euro / heavy", with the
+claim that it was the real gap because it held the games with the richest
+private state and Baize had none of them. **That was wrong twice over and is
+corrected rather than quietly reworded.** It is not a genre: it bundles two
+miniatures and dungeon-crawl games (Battlelore, Descent 2e) with an
+asymmetric wargame (Root), a 1935 roll-and-move (Monopoly) and its card
+spin-off, alongside three actual eurogames (Puerto Rico, 7 Wonders,
+Terraforming Mars). And Baize does not lack eurogames: it has Settlers of
+Catan, which *defined* the category, and Ticket to Ride, each with a
+genuinely private hand — `development_cards` and `destination_tickets` are
+both `{private: owner}`. What the row shares is only being larger than a deck
+of cards: more component types and more subsystems.
+
+The three capabilities that claim named fare differently when checked, and
+only one of them is actually thin:
+
+| capability | in the corpus? |
+|---|---|
+| Hidden tableaux / private hands | Yes, widely — including both eurogames above |
+| Simultaneous selection | Yes, fifteen games declare a simultaneous phase; Sushi Go is 7 Wonders' drafting mechanic |
+| Variable asymmetric player powers | **Barely — Coup alone** |
+
+So the honest gap is **variable asymmetric player powers**, not euros and not
+hidden information. Every TAG game in that row which has them — Root's
+factions, Puerto Rico's roles, Terraforming Mars' corporations, Descent's
+overlord — would exercise something the corpus has one instance of. A
+reviewer should be pointed at that one line, and the earlier claim should not
+be repeated.
 
 The gaps are tracked as work rather than left in prose: see the TAG-coverage
 epic in the issue tracker.
