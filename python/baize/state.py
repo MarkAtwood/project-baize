@@ -422,7 +422,10 @@ class GameState:
     simultaneous_actions: dict[str, dict[str, Any]] | None = None
     history_hash: str | None = None
     timestamp: str | None = None
-    visibility_overrides: dict[str, str] | None = None
+    # Values are a tier ("public"/"hidden") or {"private": role}, matching
+    # the Rust engine's IndexMap<String, Visibility>. Typed loosely because a
+    # transition writes whichever form the definition declared.
+    visibility_overrides: dict[str, Any] | None = None
     claim_window: dict[str, Any] | None = None
 
     @classmethod

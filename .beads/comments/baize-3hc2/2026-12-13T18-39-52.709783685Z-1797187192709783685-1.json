@@ -1,0 +1,7 @@
+{
+  "id": "1797187192709783685-1",
+  "issue_id": "baize-3hc2",
+  "author": "Mark Atwood",
+  "text": "Worse than this was filed as, and now urgent.\n\npython/baize/ has no viewer filtering at all, and tests/test_visibility_python.py defines its OWN filter_for_viewer at line 187. So the Python visibility tests exercise a reimplementation that lives in the test file, not the package. That is exactly the drift pattern tests/test_visibility_rust.rs was deleted for earlier: a second copy of the filter nobody compiles against the real one, which had silently gone stale.\n\nThree correctness fixes landed in the Rust filter this week and none has a Python equivalent:\n  - private role resolution ({private: others} and seat-named roles were never resolved)\n  - counter redaction (a private counter published its value)\n  - declared groups (an unresolvable audience is now a validation error)\n\nThe test-file copy mirrors private_role_admits by hand, so it currently agrees by maintenance rather than by construction. README claims parity. It does not hold.\n\nFix together with baize-h4l1: the shared vectors in tests/vectors/visibility.json already carry test_cases that neither harness executes. Implement filter_for_viewer in python/baize/, then drive BOTH engines from those vectors and delete the test-file copy. That turns the shared vectors from dead documentation into the cross-implementation contract they were written to be.",
+  "created_at": "2026-12-13T18:39:52.709783685Z"
+}

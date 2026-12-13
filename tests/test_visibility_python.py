@@ -1,8 +1,14 @@
-"""Visibility model test runner for Baize (baize-562.4).
+"""Visibility model tests for the Python engine.
 
-Loads test vectors from tests/vectors/visibility.json, builds the game
-state described therein, then applies visibility filtering for each viewer
-and asserts the expected visible/hidden invariants.
+Builds the state described by ``tests/vectors/visibility.json`` and asserts
+the filter's behaviour case by case. The filter under test is
+``baize.visibility.filter_for_viewer``, the one the package ships: this file
+used to define its own copy, which had already drifted -- it still cloned a
+private counter's value through unchanged, the leak the Rust engine was fixed
+for. A second copy of the filter is the bug, so there is now one.
+
+The shared vectors' own ``test_cases`` are executed by
+``tests/test_vectors_visibility.py``, against both engines.
 
 Run: python -m pytest tests/test_visibility_python.py -v
 """
@@ -20,16 +26,9 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "python"))
 
-from baize.definition import GameDefinition, PrivateVisibility, Zone
-from baize.error import ParseError, ValidationError
-from baize.runtime import (
-    ComponentData,
-    ComponentId,
-    GameSession,
-    SetZone,
-    StackZone,
-)
-from baize.state import (
+from baize.definition import GameDefinition, PrivateVisibility, Zone  # noqa: E402
+from baize.error import ParseError, ValidationError  # noqa: E402
+from baize.state import (  # noqa: E402
     ComponentInstance,
     CounterState,
     GameState,
@@ -41,219 +40,18 @@ from baize.state import (
     TrackState,
     ZoneState,
 )
-
-# ---------------------------------------------------------------------------
-# Load test vectors
-# ---------------------------------------------------------------------------
-
-VECTORS_PATH = PROJECT_ROOT / "tests" / "vectors" / "visibility.json"
-
-
-def load_vectors() -> dict[str, Any]:
-    with open(VECTORS_PATH) as f:
-        return json.load(f)
-
-
-def build_game_definition(vectors: dict[str, Any]) -> GameDefinition:
-    raw = json.dumps(vectors["game_definition"])
-    return GameDefinition.from_json(raw)
-
-
-def build_session(vectors: dict[str, Any]) -> GameSession:
-    definition = build_game_definition(vectors)
-    session = GameSession(definition)
-    session.runtime.status = "in_progress"
-
-    setup = vectors["setup"]
-    for comp in setup["components"]:
-        id_str = comp["id"]
-        comp_type = comp["component_type"]
-        zone_name = comp["zone"]
-        owner = comp.get("owner")
-        properties = comp.get("properties", {})
-
-        cid = session.runtime.components.insert(
-            ComponentData(
-                id=ComponentId(0),
-                string_id=id_str,
-                component_type=comp_type,
-                owner=owner,
-                properties=dict(properties),
-            )
-        )
-
-        # Place into the correct zone.
-        if owner and owner in session.runtime.players:
-            player = session.runtime.players[owner]
-            if zone_name in player.zones:
-                zone = player.zones[zone_name]
-                if isinstance(zone, SetZone):
-                    zone.set_add(cid)
-                elif isinstance(zone, StackZone):
-                    zone.stack_push(cid)
-                continue
-
-        # Shared zone
-        if zone_name in session.runtime.zones:
-            zone = session.runtime.zones[zone_name]
-            if isinstance(zone, SetZone):
-                zone.set_add(cid)
-            elif isinstance(zone, StackZone):
-                zone.stack_push(cid)
-            else:
-                raise ValueError(f"unexpected zone type for {zone_name}: {type(zone)}")
-        else:
-            raise ValueError(f"zone {zone_name} not found")
-
-    return session
-
-
-# ---------------------------------------------------------------------------
-# Visibility filtering (the logic under test)
-# ---------------------------------------------------------------------------
-
-
-def zone_component_ids(zone: ZoneState) -> list[str]:
-    """Extract component IDs from a wire zone state."""
-    if isinstance(zone, (StackState, SetState)):
-        return [c.id for c in zone.components]
-    if isinstance(zone, GridState):
-        ids = []
-        for v in zone.cells.values():
-            if v is None:
-                continue
-            if isinstance(v, list):
-                ids.extend(c.id for c in v)
-            elif isinstance(v, ComponentInstance):
-                ids.append(v.id)
-        return ids
-    if isinstance(zone, SlotState):
-        return [zone.component.id] if zone.component else []
-    if isinstance(zone, CounterState):
-        return []
-    if isinstance(zone, TrackState):
-        ids = []
-        for cs in zone.positions.values():
-            ids.extend(c.id for c in cs)
-        return ids
-    return []
-
-
-def zone_component_count(zone: ZoneState) -> int:
-    """Count components in a wire zone state."""
-    return len(zone_component_ids(zone))
-
-
-def redacted_zone(zone: ZoneState, count: int) -> ZoneState:
-    """Return a redacted copy of a zone: same type, empty contents, count preserved."""
-    if isinstance(zone, StackState):
-        return StackState(components=[], count=count)
-    if isinstance(zone, SetState):
-        return SetState(components=[], count=count)
-    if isinstance(zone, GridState):
-        return GridState(cells={})
-    if isinstance(zone, SlotState):
-        return SlotState(component=None)
-    if isinstance(zone, CounterState):
-        return CounterState(value=zone.value)
-    if isinstance(zone, TrackState):
-        return TrackState(positions={})
-    return zone
-
-
-def private_role_admits(role: str, owner: str | None, viewer: str) -> bool:
-    """Decide whether ``viewer`` may read a zone that is private to ``role``.
-
-    Mirrors ``private_role_admits`` in engine/src/visibility.rs. Three forms
-    of role are resolved, and the model has no others:
-
-    - ``"owner"``: the player whose instance of a per-player zone this is.
-    - ``"others"``: every player except that one, which is Hanabi's hand.
-    - anything else: a seat, the one player who may see it, which is
-      Mastermind's codemaker or Scotland Yard's Mr X.
-
-    A role naming no seat resolves to False, so the zone is readable by
-    nobody but the server. The catalogue's remaining uses name an audience
-    the game's own hidden state picks out, such as ``{private: spies}``,
-    and this model cannot resolve those without knowing the secret.
-    """
-    if role == "owner":
-        return owner is not None and owner == viewer
-    if role == "others":
-        return owner is not None and owner != viewer
-    return role == viewer
-
-
-def filter_for_viewer(
-    full_state: GameState,
-    viewer: str,
-    definition: GameDefinition,
-) -> GameState:
-    """Apply visibility filtering to produce a player's view.
-
-    - public zones: all components included
-    - hidden zones: components stripped, only count retained
-    - private zones: whoever the role admits sees the contents, everyone else
-      sees only the count; see private_role_admits for the three roles
-    - server ("__server__"): sees everything
-    """
-    if viewer == "__server__":
-        return full_state
-
-    # Deep-copy by round-tripping through dict
-    state_dict = json.loads(full_state.to_json())
-    filtered = GameState._from_dict(state_dict)
-
-    # Filter shared zones
-    for zone_name in list(filtered.zones.keys()):
-        zone_def = definition.zones.get(zone_name)
-        if zone_def is None:
-            continue
-        vis = zone_def.visibility
-
-        if vis == "public":
-            pass  # keep as-is
-        elif vis == "hidden":
-            count = zone_component_count(filtered.zones[zone_name])
-            filtered.zones[zone_name] = redacted_zone(filtered.zones[zone_name], count)
-        elif isinstance(vis, PrivateVisibility):
-            # A shared zone has no owner, so only a seat can read it.
-            if not private_role_admits(vis.private, None, viewer):
-                count = zone_component_count(filtered.zones[zone_name])
-                filtered.zones[zone_name] = redacted_zone(
-                    filtered.zones[zone_name], count
-                )
-
-    # Filter per-player zones
-    for player_name, player_state in filtered.players.items():
-        if player_state.zones is None:
-            continue
-        for zone_name in list(player_state.zones.keys()):
-            zone_def = definition.zones.get(zone_name)
-            if zone_def is None:
-                continue
-            vis = zone_def.visibility
-
-            if vis == "public":
-                pass
-            elif vis == "hidden":
-                count = zone_component_count(player_state.zones[zone_name])
-                player_state.zones[zone_name] = redacted_zone(
-                    player_state.zones[zone_name], count
-                )
-            elif isinstance(vis, PrivateVisibility):
-                if not private_role_admits(vis.private, player_name, viewer):
-                    count = zone_component_count(player_state.zones[zone_name])
-                    player_state.zones[zone_name] = redacted_zone(
-                        player_state.zones[zone_name], count
-                    )
-
-    return filtered
-
-
-# ---------------------------------------------------------------------------
-# Tests
-# ---------------------------------------------------------------------------
+from baize.visibility import (  # noqa: E402
+    filter_for_viewer,
+    private_role_admits,
+    redacted_zone,
+    zone_component_count,
+)
+from vector_fixtures import (  # noqa: E402
+    build_game_definition,
+    build_session,
+    load_vectors,
+    zone_component_ids,
+)
 
 
 class TestPublicZone:

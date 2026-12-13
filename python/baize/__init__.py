@@ -16,8 +16,11 @@ from baize.error import (
 )
 from baize.events import EventLog, Event
 from baize import analysis
+from baize.visibility import filter_for_viewer, private_role_admits
 
 __all__ = [
+    "filter_for_viewer",
+    "private_role_admits",
     "GameDefinition",
     "RegistryEntry",
     "GameState",

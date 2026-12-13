@@ -2,11 +2,13 @@
   "id": "baize-3hc2",
   "title": "the Python package cannot filter state for a viewer",
   "description": "engine/src/visibility.rs has filter_for_viewer and the server calls it. python/baize has no equivalent: the only Python implementation is the copy inside tests/test_visibility_python.py, which exists to be compared against the Rust engine. So visibility filtering is not feature-parallel between the engines, though README lists it under both. Either move the test copy into the package or correct the README.",
-  "status": "open",
-  "priority": 2,
+  "status": "closed",
+  "priority": 1,
   "issue_type": "task",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T08:22:08.917817844Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T08:22:08.917817844Z"
+  "updated_at": "2026-12-13T18:46:50.569174751Z",
+  "closed_at": "2026-12-13T18:46:50.569174751Z",
+  "close_reason": "python/baize/visibility.py now ships filter_for_viewer, private_role_admits, zone_component_count and redacted_zone, mirroring engine/src/visibility.rs including runtime visibility_overrides and the zone[player] key form. The test-file copy is deleted; both the Python and Rust fixtures are extracted to one place each (tests/vector_fixtures.py, engine/tests/common/mod.rs). Python visibility_overrides was also widened to carry {private: role}, which it could not before. mypy clean on 28 files."
 }

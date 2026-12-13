@@ -2,11 +2,13 @@
   "id": "baize-h4l1",
   "title": "tests/vectors/visibility.json test_cases are never executed",
   "description": "Both visibility harnesses load only game_definition and setup from the vector file and then hand-write their assertions. The 15 entries under test_cases are documentation: no code reads them. Either drive both harnesses from test_cases, so that adding a case adds coverage in both languages at once, or stop calling them test cases.",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "issue_type": "task",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T08:22:08.878962556Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T08:22:08.878962556Z"
+  "updated_at": "2026-12-13T18:46:52.485815785Z",
+  "closed_at": "2026-12-13T18:46:52.485815785Z",
+  "close_reason": "Both engines now execute the shared cases: tests/test_vectors_visibility.py and engine/tests/test_vectors_visibility.rs read the same test_cases array, so a disagreement fails both. Two cases added for the private counter, which is the leak fixed this week, and each runner asserts a minimum case count so adding a case without running it fails. 17 cases."
 }

@@ -1,0 +1,12 @@
+{
+  "id": "baize-qlt1",
+  "title": "Python filter_for_viewer does not apply cell-level fog of war",
+  "description": "python/baize/visibility.py filters by zone. The Rust engine has filter_for_viewer_with_fog, which filters a fog-enabled grid cell by cell: unexplored cells lose components and cell_properties, fogged cells keep properties when remember_terrain is set.\n\npython/baize/runtime.py does track fog state (cell_fog, fog_config, cell_fog_state), so the runtime half exists -- it is the filtering half that is missing. The docstring in visibility.py says so.\n\nConsequence: for a fog game the Python engine redacts a private fog zone wholesale where Rust redacts per cell, so the two engines serve different views. The shared vectors do not cover fog, so neither runner catches it.\n\nFix: port apply_fog_filter, then add fog cases to tests/vectors/visibility.json so both runners cover it. Note README.md line 171 lists 'fog of war' under the Python engine, which is true of the runtime and not of the viewer filter.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "bug",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T18:47:34.098202359Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T18:47:34.098202359Z"
+}

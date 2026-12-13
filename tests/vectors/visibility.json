@@ -400,6 +400,44 @@
       }
     },
     {
+      "name": "private_counter_value_hidden_from_non_owner",
+      "description": "A counter's value is the whole of its contents, so a private counter that keeps its value is not private. Power Grid's Elektro, Modern Art's money and Mafia de Cuba's stash are each this shape. The marker \"counter\" stands for a value that reached the viewer; a redacted counter carries none.",
+      "viewer": "alice",
+      "expected_visible": {
+        "player_zones": {
+          "alice": {
+            "purse": "counter"
+          }
+        }
+      },
+      "expected_hidden": {
+        "player_zones": {
+          "bob": {
+            "purse": "counter"
+          }
+        }
+      }
+    },
+    {
+      "name": "private_counter_symmetric_for_bob",
+      "description": "The same from the other side, so neither engine can pass by special-casing one seat.",
+      "viewer": "bob",
+      "expected_visible": {
+        "player_zones": {
+          "bob": {
+            "purse": "counter"
+          }
+        }
+      },
+      "expected_hidden": {
+        "player_zones": {
+          "alice": {
+            "purse": "counter"
+          }
+        }
+      }
+    },
+    {
       "name": "public_counter_visible",
       "description": "Public per-player counters (like chip counts) are visible to all players.",
       "viewer": "alice",
