@@ -13,8 +13,21 @@ round-trip, and how does the schema communicate this split?
 
 ### GDL (Game Description Language)
 
-- **Origin**: Stanford, 2005. Michael Genesereth. General Game Playing competition.
+- **Origin**: Stanford. The AAAI General Game Playing competition was
+  introduced by Genesereth, Love and Pell, *General Game Playing: Overview
+  of the AAAI Competition*, AI Magazine 26(2), 2005. The language itself is
+  specified separately, by Love, Hinrichs and Genesereth, *Game Description
+  Language Specification*, Stanford Logic Group TR LG-2006-01 — cite the
+  spec for the language and the AI Magazine paper for the competition, not
+  the other way round.
 - **Language**: Datalog (Prolog-like logic programming)
+- **The later versions are Thielscher's, not Genesereth's.** GDL-II
+  (Thielscher, *A General Game Description Language for Incomplete
+  Information Games*, AAAI 2010) adds exactly two keywords: `sees` and
+  `random`. GDL-III adds one more for introspection — proposed by
+  Thielscher at ECAI 2016, with the epistemic treatment in
+  *GDL-III: A Description Language for Epistemic General Game Playing*,
+  IJCAI 2017.
 - **Universality**: Proven universal for finite deterministic games (GDL-I), extended to stochastic and imperfect-information games (GDL-II, GDL-III).
 - **Game coverage**: Any finite game can be expressed. Practically: ~150 games in the GGP repository.
 
@@ -22,7 +35,8 @@ round-trip, and how does the schema communicate this split?
 - State as ground facts in a relational model
 - `legal(Player, Move)` as a declarative predicate — the right abstraction
 - `next(Fact)` for state transitions — pure functional
-- GDL-II's `sees(Player, Percept)` — exactly the visibility model we need
+- GDL-II's `sees(Player, Percept)` — the direct ancestor of our visibility
+  model, and the citation to engage with honestly (see below)
 - Formal semantics: every game has unambiguous interpretation
 
 **Why it's not enough:**
@@ -33,9 +47,41 @@ round-trip, and how does the schema communicate this split?
 - Evaluation is expensive (model checking) — not suitable for real-time client validation
 - No component ontology — everything is raw predicates
 
+**`sees` versus our visibility tiers — the comparison a reviewer will ask
+for, stated against us.** `sees(?r, ?p)` is arbitrary Datalog over the
+state: any player, any derived percept, any condition. Our
+`public` / `hidden` / `{private: role}` is a label on a *zone*, evaluated
+by a redaction function with no access to game logic. **GDL-II's model is
+strictly more general than ours.** Anything we can express, `sees` can;
+the reverse does not hold — a percept conditioned on the state ("you see
+the card only if you paid for the look") is one `sees` clause and is not a
+zone label at all. We did not generalise GDL-II. We *restricted* it, on
+purpose, and the restriction is the whole contribution: a zone label is a
+static, finite, enumerable claim about who reads what, so it can be
+checked by a redaction function, audited by a test, and — the part that
+matters here — **mapped to a cryptographic primitive**. Arbitrary Datalog
+over hidden state cannot be, because deciding what a percept reveals is
+undecidable in general.
+
+The same restriction was arrived at independently, for unrelated reasons,
+by Kovařík, Schmid, Burch, Bowling and Lisý in *Rethinking Formal Models
+of Partially Observable Multiagent Decision Making* (arXiv:1906.11110),
+whose factored-observation games — FOGs in v1, factored-observation
+stochastic games (FOSGs) later — split each player's observation into a
+**public** and a **private** component instead of using raw information
+sets. They did it because public/private factoring is what makes
+CFR-style subgame decomposition tractable; we did it because it is what
+makes a zone declaration mappable to a protocol. That two unrelated
+requirements force the same decomposition is the strongest external
+support this schema's visibility model has, and it should be cited as
+convergent evidence rather than as influence.
+
 **References:**
 - http://logic.stanford.edu/ggp/notes/gdl.html
 - https://en.wikipedia.org/wiki/Game_Description_Language
+- Thielscher, GDL-II, AAAI 2010: https://ojs.aaai.org/index.php/AAAI/article/view/7647
+- Thielscher, GDL-III, IJCAI 2017: https://www.ijcai.org/proceedings/2017/177
+- Kovařík et al., FOGs/FOSGs: https://arxiv.org/abs/1906.11110
 
 ---
 
@@ -147,25 +193,42 @@ round-trip, and how does the schema communicate this split?
 
 ---
 
-### Regular Games (Automata-Based)
+### Regular Boardgames and Regular Games (Automata-Based)
 
-- **Origin**: 2024. Extends GDL concepts with automata theory.
-- **Approach**: Games as finite automata over moves.
+This entry previously conflated two systems, dated them to 2024, and said
+they had no implementation. All three were wrong.
+
+- **Regular Boardgames (RBG)**: Kowalski, Mika, Sutowicz and Szykuła,
+  *Regular Boardgames*, AAAI 2019 (vol. 33, pp. 1699–1706; arXiv
+  1706.02462), University of Wrocław. Legal move sequences are described
+  by a **regular language**.
+- **It is implemented, and it is fast.** There is a published head-to-head,
+  *An Empirical Evaluation of Two General Game Systems: Ludii and RBG*
+  (arXiv:1907.00244). Dismissing it as theoretical was simply an error.
+- **It is perfect-information only.** The paper is explicit: it is
+  universal for finite *deterministic turn-based games with perfect
+  information*, and says randomness and imperfect information "can be
+  extended". So RBG has no visibility model — the opposite of what this
+  document's matrix claimed.
+- **Regular Games** is the separate follow-up from the same group, which is
+  the one universal for finite turn-based games *with* imperfect
+  information.
 
 **What they got right:**
 - Automata-based validation is computationally efficient (O(1) per transition)
-- Universal for finite turn-based games including imperfect information
-- Rational probability support for stochastic games
-- Formal information set modeling
+- A real, benchmarked implementation, faster than Ludii on shared games
+- Formal information set modeling (in the Regular Games follow-up only)
 
 **Why it's not enough:**
-- Purely theoretical — no implementation
 - Automata get exponentially large for complex games
 - No component ontology, no game design ergonomics
-- No networking model
+- No networking model, and no notion of who evaluates the automaton
 
 **References:**
-- https://arxiv.org/pdf/2511.10593
+- Kowalski et al., Regular Boardgames, AAAI 2019: https://ojs.aaai.org/index.php/AAAI/article/view/3991
+- arXiv: https://arxiv.org/abs/1706.02462
+- Ludii vs RBG evaluation: https://arxiv.org/pdf/1907.00244
+- Regular Games follow-up: https://arxiv.org/pdf/2511.10593
 
 ---
 
@@ -233,16 +296,113 @@ round-trip, and how does the schema communicate this split?
 
 ---
 
+---
+
+## The Other Half: Who Is Trusted To Compute A Percept
+
+Everything above is a *game description* system, and that literature is
+crowded. The second half of this project — the trust column — belongs to a
+different literature, and the gap between the two is the finding.
+
+**Not one of the GDL family says who evaluates `sees`.** GDL-II's
+semantics presume a game master that computes each player's percepts
+honestly and tells no one else. That assumption is never stated as an
+assumption, because in a competition setting it is free: the referee is
+the organiser's program. Every language in the table above inherits it.
+There is no column for it in any of them, and there is no construct in any
+of them that could carry one. Our `authority.server_only` /
+`client_verifiable` and `trust_mode` are the part with no counterpart in
+that literature.
+
+### Practitioner comparison: boardgame.io
+
+Not declarative and not in the table above, but it is what a practitioner
+will actually compare us to. A game defines a `playerView({ G, ctx,
+playerID })` that returns a filtered copy of the state for that player —
+precisely our redaction function, written by hand per game rather than
+derived from a declaration. Worth citing for exactly that reason: it shows
+the function is the right shape, and that everyone writing one writes it
+bespoke. (Its multiplayer client no longer runs `playerView` locally,
+which is the same conclusion we reached about where redaction has to
+happen.)
+
+- https://github.com/boardgameio/boardgame.io
+
+### OpenSpiel (DeepMind)
+
+Games are code, not declarations, so it is not a competitor to the schema.
+It matters because it carries a careful formal model of imperfect
+information behind the implementations, and because its game list is the
+de facto benchmark set.
+
+### Secure-computation compilers — the real neighbours
+
+These are the systems that do, for general programs, what this project did
+by hand for 380 zone declarations.
+
+- **Fairplay** (Malkhi, Nisan, Pinkas, Sella, USENIX Security 2004) and its
+  SFDL — the ancestor: write a function, get a two-party secure protocol.
+- **Wysteria** (Rastogi, Hammer, Hicks, IEEE S&P 2014) — a functional
+  language for *mixed-mode* secure computation, interleaving local private
+  work with joint secure computation, with a refinement type system whose
+  soundness theorem says one party's data reaches another only through an
+  agreed secure computation. That theorem is the formal version of what
+  `trust_mode` asserts informally.
+- **Viaduct** (Acay, Recto, Gancher, Myers, Shi, PLDI 2021) — **the one to
+  read.** You annotate a program with an information-flow policy and *the
+  compiler selects the protocol*: MPC, zero-knowledge proofs, commitments,
+  replication. Structurally this is the thing we did by hand when we
+  mapped zone declarations onto ZT profiles. The honest framing of our
+  contribution is: Viaduct does protocol selection generically for
+  programs; we did it manually for one domain, and the domain turned out to
+  have few enough shapes that the mapping is a finite table. That is a
+  weaker claim than Viaduct's and a more specific one.
+  - https://www.cs.cornell.edu/andru/papers/viaduct — code at
+    https://github.com/apl-cornell/viaduct
+
+### Games as cryptography — existence proofs, not languages
+
+- **Mental poker**: Shamir, Rivest and Adleman (1979) through Barnett and
+  Smart (2003). Specifies a protocol for *one* game. Our shuffle-and-deal
+  profile is Barnett–Smart; we did not invent it, we gave it a transport
+  and a declaration that selects it.
+- **Dark Forest** (2020): a real hidden-information game whose hidden state
+  is enforced by zkSNARKs. Hand-rolled, one game, no description language.
+
+### What is actually new here
+
+Stated as narrowly as it can be defended: we are not aware of prior work
+that takes a large catalogue of real games' **declared** hidden state and
+asks, shape by shape, which cryptographic primitive each shape requires —
+and finds that the shapes are few, that they are related, and that three
+of them had no construction written down. The
+deal-to-a-set / hidden-audience / standing-state taxonomy in
+[BINDING-MLS.md](BINDING-MLS.md) does not correspond to anything in either
+literature above.
+
+Two caveats kept deliberately:
+
+1. The claim is about the *survey method and its result*, not about the
+   cryptography. Every primitive used is someone else's.
+2. The place a counterexample is most likely to exist and be unknown to us
+   is the autonomous-worlds / zk-gaming space, where much of this is being
+   rebuilt informally and published outside the venues above. Before
+   making any novelty claim in writing, search there.
+
+---
+
 ## Summary Matrix
 
 | System | Declarative | Client/Server | Vis. Model | Components | Movement | Practical | WASM |
 |--------|:-----------:|:-------------:|:----------:|:----------:|:--------:|:---------:|:----:|
 | GDL | Yes | No | Yes (GDL-II) | No | No | No | No |
+| boardgame.io | No | Client/Server | Yes (by hand) | Partial | No | Yes | n/a |
 | Ludii | Yes | No | Partial | Yes | Yes | Somewhat | No |
 | Ludax | Yes | No | No | Minimal | Minimal | No | No |
 | TAG | No | No | No | Yes | No | Research | No |
 | Partake | Yes | No | No | Partial | Partial | No | No |
-| Regular Games | Yes | No | Yes | No | No | No | No |
+| Regular Boardgames | Yes | No | **No** | No | No | Yes | No |
+| Regular Games | Yes | No | Yes | No | No | Research | No |
 | Vassal | No | P2P | No | Yes | No | Yes | No |
 | TTS | No | Client/Server | No | Physics | No | Yes | No |
 | BGA | No | Server-auth | Implicit | Bespoke | Bespoke | Yes | No |
@@ -263,7 +423,11 @@ round-trip, and how does the schema communicate this split?
 | TAG | Turn order taxonomy | Alternating, round-robin, simultaneous, reactive |
 | Partake | Zone model with capacity | Typed zones with constraints |
 | Partake | Compositional game definition | Build complex from simple |
-| Regular Games | Efficient automata validation | Compile movement rules to fast validators |
+| Regular Boardgames | Efficient automata validation | Compile movement rules to fast validators |
+| FOGs/FOSGs | Public/private observation factoring | Convergent support for our visibility tiers |
+| boardgame.io | `playerView(G, ctx, playerID)` | Same function, derived from declarations rather than hand-written |
+| Viaduct | Policy annotation → protocol selection | Same move, done by hand for one domain |
+| Barnett–Smart | Mental poker shuffle and deal | ZT profile 3 is this protocol |
 | Vassal | Proven component vocabulary | Hex grids, counters, card decks, maps |
 | BGA | Server-authoritative model | But declarative, not bespoke PHP |
 | BGA | Static material / dynamic state separation | Schema (cached) vs state (live) |

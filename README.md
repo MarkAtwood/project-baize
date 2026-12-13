@@ -14,12 +14,21 @@ every game, belonging to none of them.
 Four communities independently solved their slice of this problem, then
 stopped:
 
-**The AI researchers** (Stanford, Maastricht) built declarative game
-languages — GDL (2005), Ludii (2019, 1,400+ games). They proved you can
-describe game rules formally enough for machine reasoning. But they assumed
-a single trusted evaluator. No client/server split, no hidden state model,
-no network protocol. GDL is Datalog. Ludii is a monolithic Java runtime.
-Neither can run in a browser or talk to a game server.
+**The AI researchers** (Stanford, Maastricht, Wrocław) built declarative
+game languages — GDL (spec 2006; competition 2005), Ludii (2019, over a
+thousand games), Regular Boardgames (2019). They proved you can describe
+game rules formally enough for machine reasoning, and GDL-II's
+`sees(?role, ?percept)` is a hidden-state model *more* general than ours —
+arbitrary logic over state, where ours is a label on a zone.
+
+What none of them has is a trusted-evaluator column. GDL-II's semantics
+presume a game master that computes each player's percepts honestly; the
+assumption is never written down, because in a competition the referee is
+the organiser's own program. So: no client/server split, no statement of
+who may compute a percept, no network protocol. GDL is Datalog. Ludii is a
+monolithic Java runtime. Neither can run in a browser or talk to a game
+server. See [PRIOR-ART.md](PRIOR-ART.md) for the comparison in full,
+including where GDL-II is strictly stronger than this schema.
 
 **The platform operators** (Board Game Arena, 500+ games) built game servers
 with full rules enforcement. But every game is an imperative PHP module
@@ -46,6 +55,10 @@ en passant.
 The gap is in the middle. Nobody combined declarative game rules + an
 explicit client/server trust boundary + a visibility model (public/private/
 hidden) + a component ontology + a network protocol into a single system.
+The nearest neighbour is not a game system at all: Viaduct (PLDI 2021)
+compiles information-flow policies into protocol choices — MPC, ZK proofs,
+commitments — which is what this project does by hand when it maps a zone
+declaration onto a cryptographic profile.
 Each camp had part of the answer. The AI researchers had the right formalism
 but the wrong deployment target. The platform operators had the right
 deployment target but locked the rules in server code. The tabletop
