@@ -40,7 +40,13 @@ NEW_GAMES = [
     "pit",
     "love-letter",
     "indian-poker",
+    "mafia-de-cuba",
 ]
+
+# Games whose definitions were extended to restore hidden scoring that had
+# been simplified away. They are not in NEW_GAMES because the rest of each
+# definition predates this work and has its own test module.
+EXTENDED_GAMES = ["settlers-of-catan", "ticket-to-ride"]
 
 
 def load(name: str) -> GameDefinition:
@@ -82,7 +88,7 @@ class TestEveryNewGameLoads:
         assert all(entry.strip() for entry in authority.server_only)
         assert all(entry.strip() for entry in authority.client_verifiable)
 
-    @pytest.mark.parametrize("name", NEW_GAMES)
+    @pytest.mark.parametrize("name", NEW_GAMES + EXTENDED_GAMES)
     def test_every_zone_that_hides_something_says_why(self, name: str) -> None:
         # A public scoreboard needs no explanation. A zone that hides
         # something is a demand on a trust service, and the definition is
@@ -222,6 +228,68 @@ class TestPrivateCardsThatChangeHands:
         assert "deal_to_forehead(1)" in definition.authority.server_only
 
 
+class TestHiddenIncrements:
+    """A quantity that grows by an amount the other players cannot see.
+
+    Two games hid a running total before this: `power-grid` and
+    `modern-art` keep a private money counter, and in both every increment
+    is public -- a winning bid, a payout from a published table. A hidden
+    total with public increments is the cheap half of the problem. These
+    three games are the other half.
+    """
+
+    def test_a_secret_take_from_a_public_total(self) -> None:
+        definition = load("mafia-de-cuba")
+        # The take itself is secret and the sum of the takes is not.
+        assert private_to(definition, "stash") == "owner"
+        assert definition.zones["stash"].zone_type == "counter"
+        assert definition.zones["stash"].per_player is True
+        assert definition.zones["returned"].visibility == "public"
+        assert "takes_sum_to_the_shortfall" in definition.authority.server_only
+
+    def test_the_invariant_over_the_private_takes_is_declared(self) -> None:
+        rule = load("mafia-de-cuba").rules["takes_sum_to_the_shortfall"]
+        assert rule.constraint == "sum(stash) == diamond.count - returned.value", (
+            "the public constraint on the private quantities is what makes "
+            "the secret increments honest, so it is declared rather than "
+            "left to prose"
+        )
+        assert load("mafia-de-cuba").rules["non_negative_take"].constraint
+
+    def test_the_box_is_private_to_whoever_holds_it(self) -> None:
+        # An audience that moves with the component, so each player learns
+        # the running total up to their own turn and no further.
+        assert private_to(load("mafia-de-cuba"), "box") == "holder"
+
+    def test_catan_hides_a_victory_point(self) -> None:
+        definition = load("settlers-of-catan")
+        assert definition.zones["development_deck"].visibility == "hidden"
+        assert private_to(definition, "development_cards") == "owner"
+        # The public counter is no longer the whole score.
+        assert definition.zones["victory_points"].visibility == "public"
+        assert "hidden_victory_points" in definition.authority.server_only
+        assert definition.rules["hidden_victory_points"].constraint
+
+    def test_catan_counts_the_hidden_points_towards_the_win(self) -> None:
+        condition = load("settlers-of-catan").end_conditions[0].condition
+        assert "hidden_victory_points" in condition, condition
+
+    def test_ticket_to_ride_hides_a_signed_increment(self) -> None:
+        definition = load("ticket-to-ride")
+        assert definition.zones["destination_deck"].visibility == "hidden"
+        assert private_to(definition, "destination_tickets") == "owner"
+        assert "ticket_scoring" in definition.authority.server_only
+        # A ticket can take points away, so a hidden holding is not
+        # necessarily a hidden lead.
+        assert "subtract" in (definition.rules["ticket_scoring"].effect or "")
+
+    def test_ticket_to_ride_decides_on_the_final_score(self) -> None:
+        definition = load("ticket-to-ride")
+        assert definition.rules["final_score"].constraint
+        for condition in definition.end_conditions:
+            assert "final_score" in condition.condition, condition.condition
+
+
 class TestHiddenQuantitiesAndAggregates:
     """Modern Art and Red-Black: secret numbers rather than secret cards."""
 
@@ -348,6 +416,39 @@ class TestCatalogCoverage:
             )
         ]
         assert owned_but_hidden, "no game has a per-player hidden zone"
+
+    def test_some_game_hides_the_increment_and_not_just_the_total(self) -> None:
+        # A private quantity whose updates are also private needs a
+        # declared constraint, because nothing else can catch a player who
+        # adds more than the rules allow.
+        constrained = [
+            definition.game.name
+            for definition in all_games()
+            if any(
+                isinstance(zone.visibility, PrivateVisibility)
+                and zone.zone_type == "counter"
+                for zone in definition.zones.values()
+            )
+            and any(rule.constraint for rule in definition.rules.values())
+        ]
+        assert constrained, "no game constrains a private quantity"
+
+    def test_the_schema_needs_no_increment_declaration(self) -> None:
+        # The question these three games were added to settle. A hidden
+        # increment is either the contents of a private zone (Catan's
+        # development cards, Ticket to Ride's tickets) or a private counter
+        # the schema already allows (Mafia de Cuba's stash, Power Grid's
+        # Elektro). What has to be said about it -- what the quantity may
+        # legally become -- is a predicate over game state, which is what
+        # rules[*].constraint is for. So no new schema construct: this test
+        # asserts that each of the three states its rule as a constraint,
+        # and it fails if someone decides a note was enough.
+        for name, rule in [
+            ("mafia-de-cuba", "takes_sum_to_the_shortfall"),
+            ("settlers-of-catan", "hidden_victory_points"),
+            ("ticket-to-ride", "ticket_scoring"),
+        ]:
+            assert load(name).rules[rule].constraint, f"{name}:{rule}"
 
     def test_some_game_hides_a_quantity_rather_than_an_identity(self) -> None:
         hidden_counters = [

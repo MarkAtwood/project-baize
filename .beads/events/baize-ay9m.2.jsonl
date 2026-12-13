@@ -1,0 +1,2 @@
+{"id":"01a26e59-2b29-743b-92ff-06c5dcd0bab8","issue_id":"baize-ay9m.2","event_type":"created","actor":"Mark Atwood","old_value":"","new_value":"","created_at":"2026-12-13T07:41:07.241278419Z"}
+{"id":"01a26e5f-677d-73e5-853a-8f4336156f48","issue_id":"baize-ay9m.2","event_type":"closed","actor":"Mark Atwood","old_value":"","new_value":"Definition written, schema-validated, parsed by both engines, trust shape asserted in python/tests/test_trust_shapes.py.","created_at":"2026-12-13T07:47:55.901256094Z"}

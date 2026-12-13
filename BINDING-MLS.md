@@ -9,7 +9,7 @@ provider**. The two are independent: a table can use either, both, or
 neither.
 
 It tracks these documents (mls-zero-trust-services repository, revision
-`b323206`):
+`8587b08`):
 
 - `draft-atwood-mls-zero-trust-services` — the trust model and the two MLS
   application components ("core").
@@ -17,7 +17,8 @@ It tracks these documents (mls-zero-trust-services repository, revision
   public sortition ("randomness").
 - `draft-atwood-mls-zt-deal` — shuffle and deal, profile 3 ("deal").
 - `draft-atwood-mls-zt-ballot`, `draft-atwood-mls-zt-secure-sum` — profiles
-  2 and 4, and profile 1. Not needed by any current game definition.
+  2 and 4, and profile 1. Needed by `the-resistance`, `werewolf` and
+  `red-black`.
 - `guides/` — constructions not yet specified, with a catalogue in
   `guides/README.md`.
 
@@ -56,43 +57,57 @@ In trusted-server mode the server holds all state and filters per
 recipient. **An MLS group has no filter**: every member reads everything in
 the GroupContext. So each visibility form becomes a distinct cryptographic
 obligation, and the schema already distinguishes very nearly the right set.
-Across the 76 game definitions:
+Across the 77 game definitions:
 
 | `zones[*].visibility` | Count | MLS binding |
 |---|---|---|
-| `public` | 271 | Group state. No component. |
-| `hidden` | 47 | Profile 3 positions that are never dealt. |
-| `{private: owner}` | 42 | Profile 3 private deal to the owner's leaf index. |
-| `{private: <named seat>}` | 6 | Profile 3 private deal to that leaf. |
-| `{private: others}` | 2 | **No construction.** See "Inverted Deal". |
+| `public` | 273 | Group state. No component. |
+| `hidden` | 49 | Profile 3 positions that are never dealt. |
+| `{private: owner}` | 46 | Profile 3 private deal to the owner's leaf index. |
+| `{private: <a named role>}` | 7 | Profile 3 private deal to that leaf — sometimes. |
+| `{private: others}` | 2 | **No construction.** See "Deal to a Set". |
 
-Two of those rows need qualifying, and both qualifications came out of the
-twelve games added to probe them.
+Two of those rows need qualifying, and both qualifications came out of
+games added to probe them.
 
-`hidden` means two different things. In most games it is a shared deck that
-belongs to nobody, which is a set of undealt positions. In `dominion` it is
-a *per-player* draw pile: the owner knows every card in it, because they
-bought each one, and must not know the order. There is no shared deck and
-no other player who draws from it, so a joint shuffle is the wrong shape —
-what is wanted is a shuffle its owner performs and cannot predict, which no
-specified profile provides.
+`hidden` covers three different things, and the schema does not
+distinguish them. In most games it is a shared deck that belongs to
+nobody, which is a set of undealt positions and maps cleanly. Four zones
+are per-player, and those split again. `skip-bo`'s stockpile and
+`dominion`'s draw pile really are hidden from their own owner, and
+Skip-Bo's maps anyway: thirty undealt positions in one player's region,
+each privately dealt to its owner as it is turned up. Dominion's does not,
+and the hiding is not why. Its pile is *re-shuffled by its owner, from
+their own public discard, several times a game*, which is a set of
+positions going from dealt back to undealt and being re-randomised. A deal
+round has no operation that moves a position backwards. The remaining two
+— `diplomacy`'s order box and `hearts`' passing staging — are declared
+`hidden` but mean `{private: owner}`: a player certainly knows the orders
+they wrote and the cards they chose to pass. Those two are mis-declared
+rather than hard.
 
-`{private: <named seat>}` now covers two unlike things. Two of the six name
-a seat and nothing more: Dracula's location in `fury-of-dracula`, the
+`{private: <a named role>}` covers three unlike things. Two of the seven
+name a seat and nothing more: Dracula's location in `fury-of-dracula`, the
 master's rule in `zendo`. A private deal to that leaf index covers them.
-The other four name an audience that the game's own hidden state picks out
-— `{private: spies}` and `{private: merlin}` in `the-resistance`,
+Four name an audience that the game's own hidden state picks out —
+`{private: spies}` and `{private: merlin}` in `the-resistance`,
 `{private: werewolves}` twice in `werewolf` — where which seats those are
 follows from the role deal and must stay secret. A deal to a set of leaf
 indices is not enough: the set itself has to be hidden, which is strictly
-harder and is in no profile.
+harder and is in no profile. The seventh is `mafia-de-cuba`'s
+`{private: holder}`, whose audience is whoever is holding the box right
+now, so it moves from player to player as the box does. Each player
+therefore learns the running total of every take before theirs and nothing
+about how it was divided, which is a deliberate and quite specific leak
+that a static recipient set cannot express.
 
-So 361 of 368 zone declarations map onto a specified profile as they stand,
-and the seven that do not are of three kinds: two inverted deals, four
-secret audiences, and one deck hidden from its own owner. That remains the
-headline result of this binding: the visibility model was already close to
-the right shape, and where it falls short it falls short in a few related
-ways rather than many unrelated ones.
+So 366 of 377 zone declarations map onto a specified profile as they stand.
+The eleven that do not are of five kinds: two inverted deals, four secret
+audiences, one audience that travels with a component, one pile its owner
+reshuffles, and three quantities that must change in secret (below). That
+remains the headline result of this binding: the visibility model was
+already close to the right shape, and where it falls short it falls short
+in a few related ways rather than many unrelated ones.
 
 The counts are per zone declaration. One game can still need a construction
 its zones do not name: `clue`'s hands are `{private: owner}`, but its
@@ -317,6 +332,73 @@ to one player becomes private to the next while the first still knows
 exactly what it was. There is no proof obligation and no challenge: it is
 the delivery problem on its own, with nothing else in the way.
 
+## Hidden Quantities and Secret Increments
+
+Three zones hold a quantity that only its owner may read: `power-grid`'s
+Elektro, `modern-art`'s money, and `mafia-de-cuba`'s stash of diamonds.
+Nothing in the specified profiles holds a value that lives longer than one
+run, so all three are unmapped. But they are not equally hard, and the
+distinction is the useful part.
+
+**A hidden total with public increments** is the easy case, and both money
+counters are it. Every change to a Power Grid balance is a bid everyone
+heard or a payout from a published table; the same in Modern Art. Commit to
+the balance additively — a Pedersen commitment, `C = g^v · h^r` — and any
+member applies a public delta `d` as `C · g^d`. The owner need not act, no
+proof is required, and the running total stays secret because the blinding
+factor does. This is one paragraph of construction over the group that the
+ballot draft's homomorphic tally already assumes.
+
+**A hidden total with secret increments** is the real problem, and it needs
+a proof per increment because nothing else can catch a player who adds more
+than the rules allow. Three games in the catalogue ask for it:
+
+| Game | The secret increment | What bounds it |
+|---|---|---|
+| `settlers-of-catan` | A development card is worth 0 or 1 victory points, and buying one is public while what it is is not | Each increment is a member of `{0, 1}`, so an OR proof over two ciphertexts |
+| `ticket-to-ride` | A destination ticket adds or **subtracts** its value at the end, and was secret all game | Each increment is `±v` for a `v` in the published ticket deck, and the sign is a predicate over the public route graph |
+| `mafia-de-cuba` | Each player takes any number of diamonds from a box in secret | The takes are non-negative and **sum to a public total**, which is a secure sum run backwards: the aggregate is the thing already known and the parts are the secret |
+
+Ticket to Ride is the one to design against, because its increment is
+*signed*. A hidden holding is not a hidden lead: a player sitting on three
+unfinished tickets is about to lose twenty points. So the natural
+construction is not "prove you added a legal amount" but "prove the amount
+you added is the one the public route graph implies", which is a proof
+about a committed value against state every member already holds.
+
+Mafia de Cuba is the cheapest to verify and the most surprising. The sum of
+the commitments to every stash must equal the commitment to a public
+number, which falls straight out of additive homomorphism with no
+interaction at all: multiply the commitments together and check the
+product. Each player separately proves their own take is non-negative and
+no larger than what the box held. The deduction the game is made of —
+working out how a known total could have been divided — is exactly the
+information the construction is designed to leave on the table.
+
+**What this needs that does not exist.** Every specified profile is
+one-shot: a run opens, a few rounds happen, a result comes out, the run
+completes and is forgotten. A hidden balance is standing state — one
+committed value per member, surviving many runs, updated many times, each
+update carrying a proof that it was legal, and opened once at the end with
+a proof that the total is the sum of what went in. That is not a variant of
+a profile. It is the first piece of persistent zero-trust state in the set,
+and the run `extensions` field is where it would hang.
+
+It is also the item on this list with the widest use outside games: a
+private balance with public auditability is mutual credit, splitting a
+bill, a prediction market, a per-member compute or carbon budget, and a
+salary band. The ballot and the deal are both narrower than that.
+
+**What it does not need.** It does not need a schema change. A secret
+increment is either the contents of a private zone — Catan's development
+cards, Ticket to Ride's tickets — or a private counter, which the schema
+has allowed since Power Grid was written. What has to be said about it is
+what the quantity may legally become, and that is a predicate over game
+state, which is what `rules[*].constraint` is for. All three games state
+their rule as a constraint rather than as prose, and
+`python/tests/test_trust_shapes.py` fails if one of them is ever downgraded
+to a note.
+
 ## Ordering and Races
 
 MLS gives a total order on Commits, but the DS chooses it and the DS is
@@ -419,19 +501,25 @@ inputs**. Three of the five specified services therefore had no game at all:
 |---|---|---|
 | Commit-reveal, for public randomness | 10 | 10 |
 | Commit-reveal, for a simultaneous choice | 9 | 15 |
-| Profile 3, shuffle and deal | 22 | 33 |
+| Profile 3, shuffle and deal | 23 | 34 |
 | Profile 1, secure sum | **0** | 1 |
 | Profile 2, boardroom ballot | **0** | 2 |
 | Profile 4, anonymous veto | **0** | 1 |
+| A committed quantity (no profile) | 1 | 3 |
 
 Counted by what a game's `server_only` entries and phases ask for: a dice
-roll or a random draw, a phase marked `simultaneous`, a shuffle or a deal.
-The ballot and veto rows are `the-resistance`'s mission and `werewolf`'s
-lynch vote, and the secure sum row is `red-black`.
+roll or a random draw, a phase marked `simultaneous`, a shuffle or a deal,
+a counter or track that is not public. The ballot and veto rows are
+`the-resistance`'s mission and `werewolf`'s lynch vote, and the secure sum
+row is `red-black`. The last row has no profile to point at, which is the
+subject of "Hidden Quantities and Secret Increments" above; the one game
+that always had it is `power-grid`.
 
 A draft set that claims to cover group decisions and showed no game making
-one is a weaker argument than it needs to be. Twelve games were added, each
-for a shape nothing else in the catalogue asked for.
+one is a weaker argument than it needs to be. Thirteen games were added,
+each for a shape nothing else in the catalogue asked for, and two existing
+definitions had hidden scoring restored that had been simplified out of
+them.
 
 **`the-resistance`** is the one that pays for itself. A secret role deal is
 profile 3's secret sortition — one card per seat, privately, from a deck
@@ -477,21 +565,34 @@ which is worth knowing: `guides/equality-test.md` exists and the
 greater-than case does not.
 
 **`modern-art`** runs five auctions over a hidden *quantity* — money, as a
-private counter. Four of the five bind. It is the second game with a
-private counter, not the first: `power-grid` already keeps each player's
-Elektro secret. In both, every increment is public — a winning bid, a
-payout from a table — and only the running total is hidden. No game in the
-catalogue changes a quantity by an amount the other players do not learn. **`indian-poker`** gives the inverted deal a second game, so the
+private counter, which `power-grid` had before it. Four of the five bind.
+In both games every increment is public, so only the running total is
+hidden; `mafia-de-cuba` was added for the harder case, and
+`settlers-of-catan` and `ticket-to-ride` had their hidden scoring restored
+for it. See "Hidden Quantities and Secret Increments". **`indian-poker`** gives the inverted deal a second game, so the
 hardest gap no longer rests on one cooperative card game. **`zendo`** hides
 a predicate rather than a token, and is only playable at all because the
 rule is dealt from a published deck: an invented rule in natural language
 is hidden state no commitment can usefully bind. **`pit`** is the boundary,
 documented on purpose.
 
+**`mafia-de-cuba`** is the only game whose secret is a quantity rather than
+a card: each player takes any number of diamonds from a box, in secret,
+and the takes are bounded only by a public sum. It also holds the one zone
+whose audience travels with a component rather than sitting still.
+
+**`settlers-of-catan`** and **`ticket-to-ride`** both had their hidden
+scoring simplified away: the first had no development cards and a fully
+public victory point counter, the second no destination tickets and a fully
+public score. Restored, they give the secret-increment shape two games
+whose rules everybody knows, which is worth more for an argument at the
+IETF than one game nobody has played.
+
 Each of these claims is asserted as a test in
 `python/tests/test_trust_shapes.py`, so an edit that quietly turns a secret
-ballot into a public vote, or a per-player hidden deck into a private one,
-fails there rather than silently removing the only example of its kind.
+ballot into a public vote, a per-player hidden deck into a private one, or a
+declared constraint on a hidden quantity into a comment, fails there rather
+than silently removing the only example of its kind.
 
 ## Limitations of This Binding
 

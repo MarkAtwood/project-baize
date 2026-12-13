@@ -1,0 +1,12 @@
+{
+  "id": "baize-d9tg",
+  "title": "diplomacy and hearts declare hidden where private: owner is meant",
+  "description": "diplomacy's order_box and hearts' pass_staging are per-player zones declared visibility: hidden, whose notes say 'hidden from other players' and 'selected for passing before reveal'. A player knows the orders they wrote and the cards they chose, so the right declaration is {private: owner}. hidden means the engine alone sees it, which is what skip-bo's stockpile and dominion's draw pile genuinely need. The two readings want different cryptography -- undealt positions versus a private deal -- so the mis-declaration would send an implementer the wrong way. Found while tallying per-player hidden zones for BINDING-MLS.md.",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "bug",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T07:46:23.613703938Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T07:46:23.613703938Z"
+}

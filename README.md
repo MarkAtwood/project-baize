@@ -147,7 +147,7 @@ key reveal with tamper detection, authority-aware trust mode dispatch.
 |-----------|-------|-----------|
 | Schema (5 JSON Schemas) | — | Game definitions, state, actions, events, component registry |
 | Rust engine | 331 | Parse, validate, state machine, move gen, transitions, CEL end conditions, perturber effects (cycle, remove, flip, promote, counters, invoke), commit-reveal, simultaneous phases, action triggers with claim windows, mental poker (SRA commutative encryption, N-player shuffle, selective deal, showdown verification), hash-chained events, tamper detection, visibility filtering, dynamic visibility transitions, fog of war (per-cell per-player), valid_cells grid mask, graph zone, sparse/dense grid storage, cell stacking with limits, partnerships with team win propagation, hostile input rejection, invariant guards, fuel limits, resource budgets, serialization round-trips, cross-engine determinism |
-| Python engine | 3,709 | Feature-parallel with Rust, plus game analysis, Jupyter notebook, terminal CLI, interactive REPL, agent framework (Random/Greedy/MCTS), notation adapter, adversarial input tests, error leak audit, hypothesis fuzzing, cross-engine determinism, poker (hand evaluator, betting FSM, showdown), sparse/dense grid storage, cell stacking, partnerships, dynamic visibility, fog of war, action triggers with claim windows, 76 game definitions with gameplay tests |
+| Python engine | 3,709 | Feature-parallel with Rust, plus game analysis, Jupyter notebook, terminal CLI, interactive REPL, agent framework (Random/Greedy/MCTS), notation adapter, adversarial input tests, error leak audit, hypothesis fuzzing, cross-engine determinism, poker (hand evaluator, betting FSM, showdown), sparse/dense grid storage, cell stacking, partnerships, dynamic visibility, fog of war, action triggers with claim windows, 77 game definitions with gameplay tests |
 | Server | 130 | Room management, WebSocket protocol, hidden-state vault (ChaCha20Rng), per-player visibility, rate limiting, token auth, spectator isolation, persistence, WASM sandbox host (fuel + memory caps; optional `wasm-host` feature, not yet called from rooms), abuse resistance, protocol hardening, claim window timeouts, cell_property host import, debug redaction, graceful shutdown, Felt host imports |
 | Felt compiler | 127 | Lexer (logos), hand-written recursive-descent parser, type checker with polymorphic type variables, call graph checker, WASM GC codegen (wasm-encoder), 38 builtins compiled to host imports, CLI (compile/check), host import API, example extensions (poker, chess, go, wargame terrain/CRT/ZOC), word_valid for dictionary resources |
 | Client (TypeScript) | 86 | Full type definitions for all schemas (game state, actions, events, registry, effects); Web Components (`<baize-game>`, `<baize-board>`, `<baize-hand>`, `<baize-clock>`, `<baize-score>`); WASM engine wrapper; WebSocket connection with auto-reconnect; server message validation with prototype-pollution defense; drag-and-drop board interaction; Go-style intersection rendering; stacking visualization |
@@ -171,7 +171,7 @@ in external tools.
 
 ## Game Catalog
 
-Seventy-six reference game definitions spanning the complexity spectrum,
+Seventy-seven reference game definitions spanning the complexity spectrum,
 plus two planned entries marked below.
 Game rules are not subject to intellectual property protection. All
 trademarked names are used here in their descriptive sense to identify
@@ -217,6 +217,7 @@ the games whose rules are implemented.
 | Infinite Go | Perfect | Unbounded sparse board, superko rule, capture-only scoring |
 | Liar's Dice | Imperfect | Hidden per-player dice, escalating bids, challenge/reveal, elimination |
 | Love Letter™ | Imperfect | 16 cards: guess a hand (Guard), look at one (Priest), compare two in secret (Baron), swap hands (King) |
+| Mafia de Cuba™ | Imperfect | A box of diamonds passes round; each take is secret, their sum is public and exact, and the box is visible only to whoever holds it |
 | 麻雀 / mājan / Mahjong™ | Imperfect | 4-player, 136 tiles, interrupt claiming (chi/pon/ron), yaku scoring |
 | Mancala | Perfect | 14 pits, seed-sowing distribution, captures, extra turns |
 | Mastermind™ | Imperfect | Code-breaking, structured feedback (black/white pegs), information-theoretic deduction |
@@ -241,14 +242,14 @@ the games whose rules are implemented.
 | Scotland Yard™ | Imperfect | 20-location transit network, hidden Mr. X movement, reveal turns |
 | Scrabble™ | Imperfect | 15×15 premium grid, dictionary validation, cross-word formation |
 | 𓊃𓈖𓏏𓏠 / znt / Senet | Perfect + random | 30-square S-track, casting sticks, 5 special squares, swap capture, bearing off — ancient Egypt (~3100 BCE) |
-| Die Siedler von Catan / Settlers of Catan™ | Imperfect | 7-hex resource map, graph settlement placement, dice production, bank trading |
+| Die Siedler von Catan / Settlers of Catan™ | Imperfect | 7-hex resource map, graph settlement placement, dice production, bank trading, face-down victory point cards |
 | 将棋 / shōgi / Japanese Chess | Perfect | 9×9, piece drops (captured pieces return to play), directional movement, promotion |
 | Skip-Bo™ | Imperfect | 162-card sequential building piles, stockpile race, wild cards, 4 personal discard stacks, 2-6 players |
 | Snakes & Ladders | Perfect + random | TrackZone, d6 dice, snake/ladder triggered effects, bounce-back |
 | Stratego™ | Imperfect | 10×10, hidden piece ranks, simultaneous placement, combat reveal |
 | Sushi Go™ | Imperfect | Simultaneous pick, then the whole hand passes to the next player; set-collection scoring over public tableaux |
 | Texas Hold'em | Imperfect | Betting FSM, hand evaluator (7-card best-of-21), server deal/burn/reveal phases, showdown with pot distribution |
-| Ticket to Ride™ | Imperfect | 10-city route network, train card deck, route claiming/scoring |
+| Ticket to Ride™ | Imperfect | 11-city route network, train card deck, route claiming/scoring, secret destination tickets that score up or down at the end |
 | Tile Kingdoms | Imperfect | Tile placement with edge matching, meeple followers, field scoring via WASM extension |
 | Triangle Dominoes | Imperfect | Triangular tiles on sparse hex grid, edge matching, region scoring |
 | Uno™ | Imperfect | 108-card color-matching, Skip/Reverse/Draw Two/Wild effects, direction reversal, 2-10 players |

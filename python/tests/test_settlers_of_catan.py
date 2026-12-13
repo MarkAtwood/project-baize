@@ -382,7 +382,18 @@ class TestDefinition:
     def test_authority_sections(self) -> None:
         defn = _load_definition()
         assert "roll(2d6)" in defn.authority.server_only
-        assert len(defn.authority.client_verifiable) == 3
+        # The dice and the development deck are the two things a player
+        # cannot do for themselves; the hidden victory point total is the
+        # third, because it must be provably the cards actually held.
+        assert "shuffle(development_deck)" in defn.authority.server_only
+        assert "hidden_victory_points" in defn.authority.server_only
+        assert set(defn.authority.client_verifiable) == {
+            "build_road(vertex_a, vertex_b)",
+            "build_settlement(vertex)",
+            "trade(resource_give, resource_want)",
+            "buy_development_card",
+            "reveal_on_victory",
+        }
 
     def test_all_vertices_have_properties(self) -> None:
         defn = _load_definition()

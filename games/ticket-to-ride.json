@@ -22,6 +22,18 @@
       "visibility": {"private": "owner"},
       "note": "Player's train cards, hidden from opponent."
     },
+    "destination_deck": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden",
+      "note": "The destination ticket deck. How many tickets are left is public and which ones is not."
+    },
+    "destination_tickets": {
+      "zone_type": "set",
+      "per_player": true,
+      "visibility": {"private": "owner"},
+      "capacity": 3,
+      "note": "Tickets held face down all game. Each names two cities and a value, and at the end it adds its value if this player's routes connect them and subtracts it if they do not. A player's final score therefore moves by an amount nobody else knew was coming, and the move can be downwards."
+    },
     "score": {
       "zone_type": "counter",
       "per_player": true,
@@ -78,6 +90,14 @@
       },
       "note": "Train cards: 10 each of 8 colors (80) plus wildcards dealt separately. The 'wild' color matches any route color."
     },
+    "destination_ticket": {
+      "owner": "neutral",
+      "count": 10,
+      "properties": {
+        "value": [4, 5, 7, 8, 9, 11]
+      },
+      "note": "Ten tickets over the eleven cities, each worth 4 to 11 points. The deck's contents are published with the map, so every player knows the space of tickets the others might hold."
+    },
     "route_marker": {
       "owner": "per_player",
       "count": 15,
@@ -93,13 +113,13 @@
   "phases": [
     {
       "name": "setup",
-      "server_action": "shuffle(deck)",
-      "note": "Server shuffles train card deck and deals 4 cards to each player."
+      "server_action": ["shuffle(deck)", "shuffle(destination_deck)", "deal(destination_deck, destination_tickets, 2)"],
+      "note": "Server shuffles both decks, deals 4 train cards to each player, and deals 2 destination tickets to each player privately. Tickets are kept for the whole game: there is no discard step at this board size."
     },
     {
       "name": "main",
-      "action": "draw_cards OR claim_route",
-      "note": "On each turn: draw 2 cards from deck, OR claim one route by discarding matching cards."
+      "action": "draw_cards OR claim_route OR draw_destination_ticket",
+      "note": "On each turn: draw 2 cards from the deck, claim one route by discarding matching cards, or draw one more destination ticket. Drawing a ticket is public; which ticket it is is not."
     }
   ],
   "library": {
@@ -126,36 +146,61 @@
     },
     "scoring": {
       "definition": "Points by route length: 1->1, 2->2, 3->4, 4->7",
-      "trigger": "route_claimed"
+      "trigger": "route_claimed",
+      "note": "Route points are public the moment the route is claimed, which is what makes the ticket scoring below the interesting half."
+    },
+    "draw_destination_ticket": {
+      "action": "draw(destination_deck, destination_tickets, count:1)",
+      "requires": ["destination_deck.count >= 1", "destination_tickets.count < 3"],
+      "effect": "draw the top destination ticket privately",
+      "definition": "Take one more destination ticket instead of this turn's other actions.",
+      "note": "A private deal from a hidden deck. The other players see that a ticket was taken and learn nothing about which, so they cannot tell whether the player's plans just changed."
+    },
+    "ticket_scoring": {
+      "trigger": "the game ends",
+      "effect": "for each destination ticket, add its value if the player's claimed routes connect its two cities and subtract it otherwise",
+      "constraint": "ticket_score == sum over held tickets of (value if connected else -value)",
+      "definition": "Destination tickets score at the end, up or down.",
+      "note": "Two things make this harder than the route scoring. The increment is secret until the end, and it is signed: a player cannot be assumed to be ahead by what they are holding. A commitment to the ticket plus a proof of connectivity over the public route graph would settle it without opening the unfinished tickets, which is the version of this that keeps a losing ticket private."
+    },
+    "final_score": {
+      "definition": "A player's final score is their route points plus their ticket score.",
+      "constraint": "final_score == score + ticket_score",
+      "note": "Only the first term is public before the end."
     }
   },
   "end_conditions": [
     {
       "result": "win",
       "player": "current",
-      "condition": "deck_empty AND player.score > opponent.score",
+      "condition": "deck_empty AND player.final_score > opponent.final_score",
       "name": "highest_score_deck_empty"
     },
     {
       "result": "win",
       "player": "current",
-      "condition": "route_limit_reached AND player.score > opponent.score",
+      "condition": "route_limit_reached AND player.final_score > opponent.final_score",
       "name": "highest_score_route_limit"
     },
     {
       "result": "draw",
-      "condition": "(deck_empty OR route_limit_reached) AND player.score == opponent.score",
+      "condition": "(deck_empty OR route_limit_reached) AND player.final_score == opponent.final_score",
       "name": "tie"
     }
   ],
   "authority": {
     "server_only": [
       "shuffle(deck)",
-      "deal(deck, hand)"
+      "deal(deck, hand)",
+      "shuffle(destination_deck)",
+      "deal(destination_deck, destination_tickets, 2)",
+      "draw(destination_deck, destination_tickets, count:1)",
+      "ticket_scoring"
     ],
     "client_verifiable": [
       "draw(deck, hand)",
-      "claim(route)"
+      "claim(route)",
+      "final_score"
     ]
   }
 }

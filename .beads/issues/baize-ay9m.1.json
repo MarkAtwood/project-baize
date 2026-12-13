@@ -1,0 +1,24 @@
+{
+  "id": "baize-ay9m.1",
+  "title": "Add Mafia de Cuba: a hidden partition of a public total",
+  "description": "Each player secretly takes any number of diamonds from a box that passes around. Every take is private, the sum of all takes is public and exact, and every take is non-negative. The box is also private to whoever holds it, so each player learns the running total up to their own turn and no further.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T07:41:05.892378861Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T07:47:53.39847246Z",
+  "closed_at": "2026-12-13T07:47:53.39847246Z",
+  "close_reason": "Definition written, schema-validated, parsed by both engines, trust shape asserted in python/tests/test_trust_shapes.py.",
+  "dependencies": [
+    {
+      "issue_id": "baize-ay9m.1",
+      "depends_on_id": "baize-ay9m",
+      "type": "parent-child",
+      "created_at": "2026-12-13T07:41:07.07078842Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

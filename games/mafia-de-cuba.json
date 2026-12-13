@@ -1,0 +1,156 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Mafia de Cuba",
+    "players": {"min": 6, "max": 12},
+    "information": "imperfect"
+  },
+  "zones": {
+    "box": {
+      "zone_type": "set",
+      "visibility": {"private": "holder"},
+      "note": "The cigar box of diamonds and role tokens, passed from player to player. Private to whoever holds it right now, and to nobody else: the audience moves with the box. Each player therefore learns how many diamonds are left when it reaches them, which is the running total of every take before theirs, and learns nothing about how that total was divided."
+    },
+    "stash": {
+      "zone_type": "counter",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "note": "How many diamonds this player took. The increment is chosen in secret and stays secret: no other player sees it, now or at the end unless this player is caught. The one quantity in the catalog that grows by an amount the other players cannot observe."
+    },
+    "role_token": {
+      "zone_type": "single_slot",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "note": "A player may take one role token from the box instead of diamonds. The box's contents are public at the start, so everyone knows which roles exist and how many; who took which is secret, and it is first come as the box passes rather than a deal."
+    },
+    "returned": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "note": "Diamonds still in the box when it comes back to the godfather, counted out loud. With the starting count, this fixes the sum of every stash exactly, which is the public constraint the private takes must satisfy."
+    },
+    "accused": {
+      "zone_type": "set",
+      "visibility": "public",
+      "note": "Players the godfather has interrogated, and what each turned out to be holding. Interrogation is the only thing that opens a stash."
+    }
+  },
+  "components": {
+    "diamond": {
+      "owner": "neutral",
+      "count": 15,
+      "note": "Fifteen diamonds at eight players, one fewer than the number of players plus seven. The starting count is announced, so the shortfall is public arithmetic."
+    },
+    "role": {
+      "owner": "neutral",
+      "count": 6,
+      "types": {
+        "henchman": {"note": "Loyal. Wins with the godfather. Several copies."},
+        "driver": {"note": "Loyal. Learns nothing but may not be interrogated first."},
+        "fbi_agent": {"note": "Wins if the godfather recovers no diamonds."},
+        "suspicious_man": {"note": "Wins only if interrogated."},
+        "conspirator": {"note": "Wins if the godfather accuses a loyal player."}
+      },
+      "note": "Taken from the box rather than dealt. A player who takes a role takes no diamonds, so the choice itself is information nobody else gets."
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "phases": [
+    {
+      "name": "fill_box",
+      "server_action": "fill_box(diamonds, roles)",
+      "note": "The godfather announces the starting contents. Everything about the box is public except what happens to it."
+    },
+    {
+      "name": "pass_box",
+      "action": "take(diamonds | role)",
+      "actions_per_turn": 1,
+      "note": "Each player in turn takes any number of diamonds, or exactly one role token, and passes the box on. The take is secret and irrevocable."
+    },
+    {
+      "name": "count",
+      "server_action": "count_returned",
+      "resolve": "publish the number of diamonds left and the shortfall",
+      "note": "The shortfall is the sum of every stash. Published, and the summands are not."
+    },
+    {
+      "name": "interrogate",
+      "action": "interrogate(player)",
+      "starts_with": "godfather",
+      "ends_when": "the godfather stops or every player but one has been interrogated",
+      "resolve": "open the interrogated player's stash and role token in public",
+      "note": "The only operation that opens a private stash, and it opens exactly one."
+    }
+  ],
+  "rules": {
+    "takes_sum_to_the_shortfall": {
+      "definition": "The stashes of every player add up to the starting diamond count less the number returned.",
+      "constraint": "sum(stash) == diamond.count - returned.value",
+      "note": "A public invariant over private quantities, and the whole deduction rests on it: the godfather reasons about how a known total could have been divided. A player cannot inflate their stash without some other player's stash being short, so the constraint is what makes the secret increments honest."
+    },
+    "non_negative_take": {
+      "action": "take",
+      "constraint": "take >= 0 AND take <= box.diamonds",
+      "note": "You cannot take diamonds that are not there, and you cannot put any back. Checkable by the holder alone, because only the holder can see the box."
+    },
+    "diamonds_or_a_role": {
+      "action": "take",
+      "constraint": "take == 0 OR role_token is empty",
+      "note": "One or the other, never both."
+    },
+    "a_role_is_unique": {
+      "action": "take",
+      "constraint": "the role taken is still in the box",
+      "note": "Supply is public and limited, so two players cannot hold the same single-copy role. Nobody but the holder can check it at the time."
+    },
+    "interrogation_ends_the_round": {
+      "trigger": "the godfather accuses a loyal player",
+      "effect": "interrogation stops and the thieves keep what they hold",
+      "note": "Which is why the godfather interrogates in order of suspicion and stops while ahead."
+    }
+  },
+  "library": {
+    "all_diamonds_recovered": "sum(recovered) == diamond.count - returned.value",
+    "a_thief_kept_diamonds": "any_uninterrogated_stash > 0",
+    "godfather_accused_a_loyal_player": "accused.last.stash == 0 AND accused.last.role != fbi_agent"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "godfather",
+      "condition": "all_diamonds_recovered",
+      "name": "every_diamond_back"
+    },
+    {
+      "result": "win",
+      "player": "thieves",
+      "condition": "a_thief_kept_diamonds AND godfather_accused_a_loyal_player",
+      "name": "got_away_with_it"
+    },
+    {
+      "result": "win",
+      "player": "fbi_agent",
+      "condition": "all_diamonds_recovered == false AND accused.count == 0",
+      "name": "nobody_was_caught"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "fill_box(diamonds, roles)",
+      "take(diamonds | role)",
+      "count_returned",
+      "takes_sum_to_the_shortfall",
+      "non_negative_take",
+      "a_role_is_unique",
+      "interrogate(player)"
+    ],
+    "client_verifiable": [
+      "diamonds_or_a_role",
+      "interrogation_ends_the_round"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

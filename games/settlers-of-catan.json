@@ -74,7 +74,19 @@
       "zone_type": "counter",
       "per_player": true,
       "visibility": "public",
-      "note": "Victory point total. 1 per settlement. First to 5 wins."
+      "note": "Victory points from settlements, 1 each. Public, and not the whole score: a player's real total is this plus the victory point cards they are holding, which nobody else can see. First to 5 wins."
+    },
+    "development_deck": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden",
+      "note": "The development card deck. Its composition is public and its order is not, so everyone knows how many victory point cards are still unaccounted for."
+    },
+    "development_cards": {
+      "zone_type": "set",
+      "per_player": true,
+      "visibility": {"private": "owner"},
+      "capacity": "unlimited",
+      "note": "Development cards held face down. Buying one is a public act and what it turns out to be is not, so a victory point card raises its owner's score by 1 in a way the other players cannot observe. The increment is secret, bounded at 0 or 1, and opened only when its owner claims the win."
     }
   },
   "components": {
@@ -95,6 +107,16 @@
       "owner": "per_player",
       "count": 10,
       "note": "Placed on edges between vertices. Built with 1 wood + 1 brick."
+    },
+    "development_card": {
+      "owner": "neutral",
+      "count": 12,
+      "types": {
+        "knight": {"note": "Played face up. No victory points, but a public record of how many a player has."},
+        "victory_point": {"note": "Kept face down and worth 1 point. Revealed only on the turn its owner wins."},
+        "road_building": {"note": "Played face up for two free roads."}
+      },
+      "note": "Four of each at this board size. The counts are public, so the other players always know how many hidden points are still in play without knowing who holds them."
     }
   },
   "turn_order": {
@@ -115,8 +137,8 @@
     },
     {
       "name": "trade_or_build",
-      "action": "trade OR build_road OR build_settlement OR pass",
-      "note": "Active player may trade 4 identical resources for 1 of any type, build a road (1 wood + 1 brick), build a settlement (1 wood + 1 brick + 1 sheep + 1 wheat), or pass to end turn."
+      "action": "trade OR build_road OR build_settlement OR buy_development_card OR pass",
+      "note": "Active player may trade 4 identical resources for 1 of any type, build a road (1 wood + 1 brick), build a settlement (1 wood + 1 brick + 1 sheep + 1 wheat), buy a development card (1 sheep + 1 wheat + 1 ore), or pass to end turn."
     }
   ],
   "rules": {
@@ -145,25 +167,47 @@
     },
     "distance_rule": {
       "definition": "Settlements must be at least 2 edges apart. No vertex adjacent to an existing settlement may hold a new settlement."
+    },
+    "buy_development_card": {
+      "action": "buy_development_card",
+      "requires": ["hand contains 1 sheep AND 1 wheat AND 1 ore", "development_deck.count > 0"],
+      "effect": "spend 1 sheep + 1 wheat + 1 ore; draw the top development card privately",
+      "definition": "Buy one development card. The purchase is public and the card is not.",
+      "note": "The spend is checkable by anyone. The draw is a private deal from a hidden deck, and a victory point card changes the buyer's score without changing anything the other players can see."
+    },
+    "hidden_victory_points": {
+      "definition": "A player's score is their public victory points plus the victory point cards in their development cards.",
+      "constraint": "hidden_victory_points == count(development_cards where type == victory_point)",
+      "note": "The constraint is the whole problem. The quantity must be provably the number of victory point cards actually held, and it must stay secret until the player wins, so the proof cannot work by showing the cards. A commitment to the count plus a proof that each card bought contributed either 0 or 1 is the shape that fits."
+    },
+    "reveal_on_victory": {
+      "trigger": "a player claims the win",
+      "effect": "that player reveals every victory point card they hold and the claim is checked",
+      "note": "Detection rather than prevention, as elsewhere: a false claim is caught at the moment it is made, which is enough because the claim ends the game."
     }
   },
   "end_conditions": [
     {
       "result": "win",
       "player": "current",
-      "condition": "player.victory_points >= 5",
+      "condition": "player.victory_points + player.hidden_victory_points >= 5",
       "name": "five_victory_points"
     }
   ],
   "authority": {
     "server_only": [
       "roll(2d6)",
-      "distribute_resources(roll_result)"
+      "distribute_resources(roll_result)",
+      "shuffle(development_deck)",
+      "deal(development_deck, development_cards)",
+      "hidden_victory_points"
     ],
     "client_verifiable": [
       "build_road(vertex_a, vertex_b)",
       "build_settlement(vertex)",
-      "trade(resource_give, resource_want)"
+      "trade(resource_give, resource_want)",
+      "buy_development_card",
+      "reveal_on_victory"
     ]
   }
 }
