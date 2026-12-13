@@ -2,13 +2,15 @@
   "id": "baize-5xjn.16",
   "title": "Game definition: Root",
   "description": "In TAG's roster, not in Baize. Cluster: larger designer games, mixed genre (12 of the 40).\n\nThis cluster was first labelled 'modern euro / heavy', with the rationale that it held the richest private state and that Baize had none of it. That was wrong twice and is corrected here rather than quietly reworded. It is not a genre -- the row bundles miniatures and dungeon-crawl games with a 1935 roll-and-move and three actual eurogames -- and Baize does not lack eurogames: it has Settlers of Catan, which defined the category, and Ticket to Ride, each with a genuinely private hand.\n\nChecked against the corpus, of the three capabilities that rationale named, two are already well covered: private hands are widespread, and fifteen games declare a simultaneous phase, Sushi Go being 7 Wonders' drafting mechanic. The one that is genuinely thin is VARIABLE ASYMMETRIC PLAYER POWERS, which only Coup has.\n\nSo the reason to do a game from this row is whether it has asymmetric powers -- Root's factions, Puerto Rico's roles, Terraforming Mars' corporations, Descent's overlord -- not that it is a euro and not that it hides information.\n\nRules cannot be imported from TAG: the game is imperative Java. This is a hand-written definition.",
-  "status": "open",
+  "status": "closed",
   "priority": 3,
   "issue_type": "feature",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T19:56:01.390067928Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T20:07:34.091974068Z",
+  "updated_at": "2026-12-13T20:16:23.365073247Z",
+  "closed_at": "2026-12-13T20:16:23.365073247Z",
+  "close_reason": "Done: games/root.json (18-node space-graph, 25 zones, 15 phases, 12 rules) with python/tests/test_root.py (30 tests).\n\nChosen as the first asymmetric-powers game because Root is what the term means in the hobby and because it is the hardest case: four factions that do not share an action economy, a scoring path, or a turn structure.\n\nWhat worked, using only installed vocabulary: factions as named seats, following Fury of Dracula. The Alliance's supporter stack is {private: alliance} -- the seat branch of private_role_admits -- and four tests drive the real filter_for_viewer to confirm the Alliance reads it, the other three factions do not, and the count survives redaction, which is exactly the game's bargain: opponents know a revolt is affordable without knowing where. The ruins are plain hidden, since the buried items are the server's secret and not even the Vagabond knows them.\n\nTwo things the definition got wrong first, both caught rather than shipped. The forests were a second graph zone whose edges named clearings it did not own, which the engine's validation rejected; folding forests into the map as a single space-graph with a space_type property is both more faithful to Root and one zone smaller. Before that, the forest borders were a list in node_properties, which the schema allows only scalars for -- stringifying the list was the wrong fix and the fold made it moot.\n\nLimits recorded as tests in TestWhatTheSchemaCannotYetSay, so they fail and point here if the schema grows a way to say them. See baize-28gl.",
   "labels": [
     "tag-coverage",
     "larger-designer"

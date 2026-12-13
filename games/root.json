@@ -1,0 +1,1013 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Root",
+    "players": [
+      "marquise",
+      "eyrie",
+      "alliance",
+      "vagabond"
+    ],
+    "information": "imperfect"
+  },
+  "zones": {
+    "map": {
+      "zone_type": "graph",
+      "visibility": "public",
+      "nodes": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "f6"
+      ],
+      "edges": [
+        [
+          "c1",
+          "c2"
+        ],
+        [
+          "c2",
+          "c3"
+        ],
+        [
+          "c3",
+          "c4"
+        ],
+        [
+          "c1",
+          "c5"
+        ],
+        [
+          "c2",
+          "c6"
+        ],
+        [
+          "c3",
+          "c7"
+        ],
+        [
+          "c4",
+          "c8"
+        ],
+        [
+          "c5",
+          "c6"
+        ],
+        [
+          "c6",
+          "c7"
+        ],
+        [
+          "c7",
+          "c8"
+        ],
+        [
+          "c5",
+          "c9"
+        ],
+        [
+          "c6",
+          "c10"
+        ],
+        [
+          "c7",
+          "c11"
+        ],
+        [
+          "c8",
+          "c12"
+        ],
+        [
+          "c9",
+          "c10"
+        ],
+        [
+          "c10",
+          "c11"
+        ],
+        [
+          "c11",
+          "c12"
+        ],
+        [
+          "c1",
+          "c6"
+        ],
+        [
+          "c4",
+          "c7"
+        ],
+        [
+          "c9",
+          "c6"
+        ],
+        [
+          "f1",
+          "c1"
+        ],
+        [
+          "f1",
+          "c2"
+        ],
+        [
+          "f1",
+          "c5"
+        ],
+        [
+          "f1",
+          "c6"
+        ],
+        [
+          "f2",
+          "c2"
+        ],
+        [
+          "f2",
+          "c3"
+        ],
+        [
+          "f2",
+          "c6"
+        ],
+        [
+          "f2",
+          "c7"
+        ],
+        [
+          "f3",
+          "c3"
+        ],
+        [
+          "f3",
+          "c4"
+        ],
+        [
+          "f3",
+          "c7"
+        ],
+        [
+          "f3",
+          "c8"
+        ],
+        [
+          "f4",
+          "c5"
+        ],
+        [
+          "f4",
+          "c6"
+        ],
+        [
+          "f4",
+          "c9"
+        ],
+        [
+          "f4",
+          "c10"
+        ],
+        [
+          "f5",
+          "c6"
+        ],
+        [
+          "f5",
+          "c7"
+        ],
+        [
+          "f5",
+          "c10"
+        ],
+        [
+          "f5",
+          "c11"
+        ],
+        [
+          "f6",
+          "c7"
+        ],
+        [
+          "f6",
+          "c8"
+        ],
+        [
+          "f6",
+          "c11"
+        ],
+        [
+          "f6",
+          "c12"
+        ]
+      ],
+      "node_properties": {
+        "c1": {
+          "label": "Clearing 1",
+          "space_type": "clearing",
+          "suit": "fox",
+          "building_slots": 2
+        },
+        "c2": {
+          "label": "Clearing 2",
+          "space_type": "clearing",
+          "suit": "rabbit",
+          "building_slots": 2
+        },
+        "c3": {
+          "label": "Clearing 3",
+          "space_type": "clearing",
+          "suit": "mouse",
+          "building_slots": 2
+        },
+        "c4": {
+          "label": "Clearing 4",
+          "space_type": "clearing",
+          "suit": "fox",
+          "building_slots": 1
+        },
+        "c5": {
+          "label": "Clearing 5",
+          "space_type": "clearing",
+          "suit": "rabbit",
+          "building_slots": 2
+        },
+        "c6": {
+          "label": "Clearing 6",
+          "space_type": "clearing",
+          "suit": "mouse",
+          "building_slots": 1
+        },
+        "c7": {
+          "label": "Clearing 7",
+          "space_type": "clearing",
+          "suit": "fox",
+          "building_slots": 2
+        },
+        "c8": {
+          "label": "Clearing 8",
+          "space_type": "clearing",
+          "suit": "rabbit",
+          "building_slots": 1
+        },
+        "c9": {
+          "label": "Clearing 9",
+          "space_type": "clearing",
+          "suit": "mouse",
+          "building_slots": 2
+        },
+        "c10": {
+          "label": "Clearing 10",
+          "space_type": "clearing",
+          "suit": "fox",
+          "building_slots": 1
+        },
+        "c11": {
+          "label": "Clearing 11",
+          "space_type": "clearing",
+          "suit": "rabbit",
+          "building_slots": 1
+        },
+        "c12": {
+          "label": "Clearing 12",
+          "space_type": "clearing",
+          "suit": "mouse",
+          "building_slots": 2
+        },
+        "f1": {
+          "label": "Forest 1",
+          "space_type": "forest",
+          "suit": "none",
+          "building_slots": 0
+        },
+        "f2": {
+          "label": "Forest 2",
+          "space_type": "forest",
+          "suit": "none",
+          "building_slots": 0
+        },
+        "f3": {
+          "label": "Forest 3",
+          "space_type": "forest",
+          "suit": "none",
+          "building_slots": 0
+        },
+        "f4": {
+          "label": "Forest 4",
+          "space_type": "forest",
+          "suit": "none",
+          "building_slots": 0
+        },
+        "f5": {
+          "label": "Forest 5",
+          "space_type": "forest",
+          "suit": "none",
+          "building_slots": 0
+        },
+        "f6": {
+          "label": "Forest 6",
+          "space_type": "forest",
+          "suit": "none",
+          "building_slots": 0
+        }
+      },
+      "note": "Root's map is one space-graph, not a board with a separate forest layer: twelve clearings joined by paths, and six forests each adjacent to the clearings enclosing it. A clearing has a suit -- fox, rabbit or mouse -- which gates crafting and quests, and building slots. A forest has neither, and only the Vagabond may enter one, which is the clearest single statement of how little these four factions share. Who rules a clearing is not stored: it is derived, being whoever has the most warriors and buildings there, with ties going to nobody."
+    },
+    "draw_deck": {
+      "zone_type": "ordered_stack",
+      "capacity": 54,
+      "visibility": "hidden",
+      "note": "Composition public, order hidden: the suits and counts are printed in the rules."
+    },
+    "discard": {
+      "zone_type": "ordered_stack",
+      "visibility": "public"
+    },
+    "dominance": {
+      "zone_type": "set",
+      "visibility": "public",
+      "note": "Dominance cards set aside face up when discarded, available to be taken. A faction that plays one abandons points and wins by holding clearings instead, so the whole table must see which are available."
+    },
+    "hand": {
+      "zone_type": "set",
+      "per_player": true,
+      "visibility": {
+        "private": "owner"
+      },
+      "note": "Cards in hand. Every faction has one and it is the only zone all four share."
+    },
+    "crafted": {
+      "zone_type": "set",
+      "per_player": true,
+      "visibility": "public",
+      "note": "Crafted improvements and items, face up: their effects are continuous and must be readable by opponents."
+    },
+    "score": {
+      "zone_type": "counter",
+      "per_player": true,
+      "visibility": "public"
+    },
+    "ruins": {
+      "zone_type": "set",
+      "capacity": 4,
+      "visibility": "hidden",
+      "note": "Four items buried under the ruins at setup, revealed one at a time as the Vagabond explores. Hidden from everyone including the Vagabond, so this is the server's secret and not a player's."
+    },
+    "marquise_wood": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "note": "Wood tokens produced at sawmills, spent on buildings. Public because an opponent counts them to predict what can be built."
+    },
+    "marquise_buildings": {
+      "zone_type": "set",
+      "visibility": "public",
+      "note": "The sawmill, workshop and recruiter supply. Each building placed scores from its track, so the number remaining is the Marquise's remaining score."
+    },
+    "marquise_warriors": {
+      "zone_type": "counter",
+      "visibility": "public"
+    },
+    "eyrie_decree": {
+      "zone_type": "set",
+      "visibility": "public",
+      "note": "Cards committed to the Decree, each in one of four columns -- Recruit, Move, Battle, Build. Public, and this is the point of the Eyrie: everyone can read what the bird must do next, which is the price of its power."
+    },
+    "eyrie_leader": {
+      "zone_type": "single_slot",
+      "visibility": "public",
+      "note": "The current leader, which fixes the starting Decree and the bonus. Replaced on Turmoil."
+    },
+    "eyrie_roosts": {
+      "zone_type": "counter",
+      "visibility": "public"
+    },
+    "eyrie_warriors": {
+      "zone_type": "counter",
+      "visibility": "public"
+    },
+    "alliance_supporters": {
+      "zone_type": "ordered_stack",
+      "visibility": {
+        "private": "alliance"
+      },
+      "note": "The supporter stack, private to the Alliance alone. Its size is public and its contents are not, so opponents know a revolt is affordable without knowing where. This is the signature hidden information of the game and the reason Root is worth having in the corpus at all."
+    },
+    "alliance_sympathy": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "note": "Sympathy tokens remaining in the supply. Each placed scores from a track, so this counts down to the Alliance's score."
+    },
+    "alliance_bases": {
+      "zone_type": "set",
+      "visibility": "public"
+    },
+    "alliance_officers": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "note": "Warriors promoted to officers, which set how many actions the Alliance gets in Daylight."
+    },
+    "alliance_warriors": {
+      "zone_type": "counter",
+      "visibility": "public"
+    },
+    "vagabond_satchel": {
+      "zone_type": "set",
+      "visibility": "public",
+      "note": "Items carried, face up. Each is exhausted when used and refreshed in Evening, and damaged items are set aside until repaired, so the item's state is as public as the item."
+    },
+    "vagabond_relationships": {
+      "zone_type": "counter",
+      "per_player": true,
+      "visibility": "public",
+      "note": "One counter per faction for the Vagabond's standing with it: hostile, neutral, friendly or allied. Per_player and public because the whole table negotiates against it. The Vagabond's counter for itself is unused."
+    },
+    "available_quests": {
+      "zone_type": "set",
+      "capacity": 3,
+      "visibility": "public",
+      "note": "Three quests face up to be attempted."
+    },
+    "quest_deck": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden"
+    }
+  },
+  "components": {
+    "card": {
+      "count": 54,
+      "owner": "shared",
+      "facing": "face_down",
+      "physical_form": "mini_card",
+      "properties": {
+        "suit": [
+          "fox",
+          "rabbit",
+          "mouse",
+          "bird"
+        ]
+      },
+      "note": "The shared deck. Bird cards are wild for crafting. Each card carries a craftable item or an effect, and the Eyrie commits cards to its Decree by suit."
+    },
+    "warrior": {
+      "owner": "per_player",
+      "count": 75,
+      "physical_form": "meeple",
+      "note": "Marquise 25, Eyrie 20, Alliance 10, Vagabond none: the Vagabond is a single pawn and has no warriors at all. Counts differ per faction, which no per_player count can express."
+    },
+    "vagabond_pawn": {
+      "owner": "vagabond",
+      "count": 1,
+      "physical_form": "pawn_cone",
+      "note": "One pawn. The Vagabond is never in more than one place and is never defeated, only damaged."
+    },
+    "building": {
+      "owner": "per_player",
+      "count": 25,
+      "physical_form": "square_tile",
+      "types": {
+        "sawmill": {
+          "note": "Marquise. Produces one wood in Birdsong."
+        },
+        "workshop": {
+          "note": "Marquise. Allows crafting of its clearing's suit."
+        },
+        "recruiter": {
+          "note": "Marquise. Places one warrior in Birdsong."
+        },
+        "roost": {
+          "note": "Eyrie. Scores each Evening by how many are on the map."
+        },
+        "base": {
+          "note": "Alliance. One per suit; allows training officers and spreads revolt."
+        }
+      },
+      "note": "Buildings occupy clearing slots and are faction-specific, which is why the types are enumerated here and not shared."
+    },
+    "token": {
+      "owner": "per_player",
+      "count": 20,
+      "physical_form": "token_round",
+      "types": {
+        "wood": {
+          "note": "Marquise. Produced at sawmills, spent to build."
+        },
+        "keep": {
+          "note": "Marquise. One only. While it stands no other faction may place pieces in its clearing; if it falls the Marquise cannot build."
+        },
+        "sympathy": {
+          "note": "Alliance. Scores when placed; hampers enemy movement out."
+        }
+      }
+    },
+    "item": {
+      "owner": "shared",
+      "count": 16,
+      "physical_form": "square_tile",
+      "types": {
+        "boot": {
+          "note": "Vagabond movement."
+        },
+        "sword": {
+          "note": "Vagabond battle."
+        },
+        "bag": {
+          "note": "Carrying capacity."
+        },
+        "hammer": {
+          "note": "Crafting."
+        },
+        "coin": {
+          "note": "Aid and quests."
+        },
+        "crossbow": {
+          "note": "One damage without a battle."
+        },
+        "torch": {
+          "note": "Required to explore a ruin."
+        },
+        "tea": {
+          "note": "Absorbs damage."
+        }
+      },
+      "note": "Crafted by other factions and carried by the Vagabond. Four start buried in the ruins."
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "players": [
+      "marquise",
+      "eyrie",
+      "alliance",
+      "vagabond"
+    ],
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "phases": [
+    {
+      "name": "setup",
+      "server_action": "shuffle(draw_deck); deal(draw_deck, hand, count:3, to:each_player); place(ruins, item, count:4)",
+      "note": "The Marquise places first and spreads over most of the map; the Eyrie takes a corner; the Alliance places nothing; the Vagabond enters a forest. Four items are buried under the ruins, unseen by everyone."
+    },
+    {
+      "name": "marquise_birdsong",
+      "action": "produce_wood",
+      "note": "Place one wood at each clearing with a sawmill."
+    },
+    {
+      "name": "marquise_daylight",
+      "action": "marquise_action",
+      "actions_per_turn": 3,
+      "note": "Three actions from Battle, March, Recruit, Build, Overwork, plus crafting with workshops. Building scores."
+    },
+    {
+      "name": "marquise_evening",
+      "action": "draw",
+      "note": "Draw one card, plus one for each draw bonus."
+    },
+    {
+      "name": "eyrie_birdsong",
+      "action": "add_to_decree",
+      "note": "Add one or two cards to the Decree, at most one of them a bird. The Decree only grows."
+    },
+    {
+      "name": "eyrie_daylight",
+      "action": "craft",
+      "note": "Craft with roosts."
+    },
+    {
+      "name": "eyrie_resolve_decree",
+      "action": "resolve_decree",
+      "note": "Resolve the Decree in order -- Recruit, Move, Battle, Build -- and fulfil every card in it. Failing any one card means Turmoil."
+    },
+    {
+      "name": "eyrie_evening",
+      "action": "score_roosts",
+      "note": "Score by the number of roosts on the map, then draw."
+    },
+    {
+      "name": "alliance_birdsong",
+      "action": "revolt_or_spread",
+      "note": "Revolt in a sympathetic clearing, or spread sympathy to one adjacent to sympathy."
+    },
+    {
+      "name": "alliance_daylight",
+      "action": "craft_and_mobilize",
+      "note": "Craft with bases, then spend cards to Mobilize into supporters or Train into officers."
+    },
+    {
+      "name": "alliance_evening",
+      "action": "alliance_action",
+      "note": "One action per officer, from Move, Battle, Recruit, Organize. Then draw."
+    },
+    {
+      "name": "vagabond_birdsong",
+      "action": "refresh_items",
+      "note": "Refresh three items, plus one for each tea."
+    },
+    {
+      "name": "vagabond_daylight",
+      "action": "vagabond_action",
+      "note": "Any number of actions while items remain to exhaust: Move, Battle, Explore, Aid, Quest, Strike, Repair, Craft."
+    },
+    {
+      "name": "vagabond_evening",
+      "action": "rest",
+      "note": "Repair all damaged items if in a forest, then draw."
+    },
+    {
+      "name": "battle",
+      "trigger": "a faction battles in a clearing",
+      "server_action": "roll(battle_dice, count:2)",
+      "note": "Both dice are rolled at once and read publicly; the attacker takes the higher. Ordering and hits follow from the roll, so the only thing needing the server is the roll itself."
+    }
+  ],
+  "rules": {
+    "rule_of_clearing": {
+      "definition": "a faction rules a clearing if it has more warriors and buildings there than any other, ties going to nobody",
+      "action": "any",
+      "constraint": "derived from the map, never stored; the Vagabond's pawn is not a warrior and never rules"
+    },
+    "crafting_needs_a_suit": {
+      "definition": "crafting requires crafting pieces in clearings of the card's suit",
+      "action": "craft",
+      "constraint": "Marquise crafts with workshops, Eyrie with roosts, Alliance with bases, Vagabond with hammers; a bird card may use any suit"
+    },
+    "marquise_must_pay_wood": {
+      "definition": "a building costs wood from connected ruled clearings",
+      "action": "build",
+      "constraint": "wood must come from clearings the Marquise rules, connected to the build site through clearings it rules"
+    },
+    "marquise_keep_gates_building": {
+      "definition": "the Marquise cannot build once the keep is removed",
+      "action": "build",
+      "constraint": "while the keep stands no other faction may place pieces in its clearing"
+    },
+    "eyrie_decree_must_be_fulfilled": {
+      "definition": "every card in the Decree must be resolved or the Eyrie falls into Turmoil",
+      "action": "resolve_decree",
+      "constraint": "each card obliges an action in a clearing of its suit; a bird card may take any suit; failing one card means Turmoil"
+    },
+    "eyrie_turmoil": {
+      "definition": "Turmoil loses a point per bird card in the Decree, discards it, and installs a new leader",
+      "action": "resolve_decree",
+      "constraint": "a faction cannot choose Turmoil to escape an obligation it could meet"
+    },
+    "alliance_revolt_costs_supporters": {
+      "definition": "a revolt costs two supporters of the clearing's suit",
+      "action": "revolt",
+      "constraint": "the clearing must be sympathetic; the revolt removes every enemy piece there and places a base"
+    },
+    "alliance_sympathy_cost_rises": {
+      "definition": "spreading sympathy costs more as more is placed",
+      "action": "spread_sympathy",
+      "constraint": "the target must be adjacent to an existing sympathetic clearing unless none is placed; martial law raises the cost where a faction has three or more warriors"
+    },
+    "alliance_outrage": {
+      "definition": "removing a sympathy token hands the Alliance a card from the remover's hand",
+      "action": "any",
+      "constraint": "the card is taken from the remover's hand into supporters, so the Alliance's secret grows from its own losses"
+    },
+    "vagabond_items_are_the_action_economy": {
+      "definition": "the Vagabond acts by exhausting items rather than by a fixed count",
+      "action": "vagabond_action",
+      "constraint": "each action exhausts its item; a turn ends when no suitable item remains unexhausted"
+    },
+    "vagabond_relationships_gate_aid": {
+      "definition": "aiding a faction improves the Vagabond's standing with it",
+      "action": "aid",
+      "constraint": "allied lets the Vagabond move and battle with that faction's warriors; hostile makes entering their clearings cost an extra boot and allows battling them for points"
+    },
+    "vagabond_is_never_defeated": {
+      "definition": "the Vagabond takes damaged items instead of losing pieces",
+      "action": "battle",
+      "constraint": "hits against the Vagabond damage items; with no undamaged item left it simply takes no more"
+    }
+  },
+  "library": {
+    "rules_clearing": "argmax_unique(count(warriors_and_buildings, in:clearing, by:faction))",
+    "victory": "score >= 30 or dominance_held_two_turns",
+    "note": "Each faction scores along a different path -- the Marquise by building, the Eyrie by roosts standing each Evening, the Alliance by spreading sympathy, the Vagabond by aid, quests and crafting -- and all four race the same thirty points. That is the asymmetry: not different numbers, different verbs."
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "condition": "score >= 30",
+      "name": "thirty_points"
+    },
+    {
+      "result": "win",
+      "condition": "dominance card held and its condition met at the start of this faction's turn",
+      "name": "dominance"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(draw_deck)",
+      "deal(draw_deck, hand)",
+      "place(ruins, item)",
+      "shuffle(quest_deck)",
+      "roll(battle_dice)"
+    ],
+    "client_verifiable": [
+      "rule_of_clearing",
+      "movement_legality",
+      "battle_resolution",
+      "crafting_legality",
+      "marquise_wood_payment",
+      "eyrie_decree_fulfilment",
+      "alliance_sympathy_cost",
+      "vagabond_item_exhaustion",
+      "scoring"
+    ]
+  },
+  "presentation": {
+    "style": "plain",
+    "table": {
+      "map": {
+        "at": [
+          0,
+          0,
+          11,
+          7
+        ],
+        "arrange": "sites",
+        "image": "root-map.svg",
+        "sites": {
+          "c1": [
+            1.0,
+            0.5
+          ],
+          "c2": [
+            3.4,
+            0.5
+          ],
+          "c3": [
+            5.8,
+            0.5
+          ],
+          "c4": [
+            8.2,
+            0.5
+          ],
+          "c5": [
+            1.0,
+            2.6
+          ],
+          "c6": [
+            3.4,
+            2.6
+          ],
+          "c7": [
+            5.8,
+            2.6
+          ],
+          "c8": [
+            8.2,
+            2.6
+          ],
+          "c9": [
+            1.0,
+            4.7
+          ],
+          "c10": [
+            3.4,
+            4.7
+          ],
+          "c11": [
+            5.8,
+            4.7
+          ],
+          "c12": [
+            8.2,
+            4.7
+          ],
+          "f1": [
+            2.2,
+            1.55
+          ],
+          "f2": [
+            4.6,
+            1.55
+          ],
+          "f3": [
+            7.0,
+            1.55
+          ],
+          "f4": [
+            2.2,
+            3.65
+          ],
+          "f5": [
+            4.6,
+            3.65
+          ],
+          "f6": [
+            7.0,
+            3.65
+          ]
+        },
+        "note": "Twelve clearings at fixed positions on an illustrated map, which no tiling generates: this is the image escape hatch doing the job it exists for."
+      },
+      "hand": {
+        "at": [
+          2,
+          7.5,
+          5,
+          1.5
+        ],
+        "arrange": "fan",
+        "seat": "self"
+      },
+      "crafted": {
+        "at": [
+          7.5,
+          7.5,
+          3.5,
+          1.5
+        ],
+        "arrange": "spread",
+        "seat": "self",
+        "label": "Crafted"
+      },
+      "score": {
+        "at": [
+          0,
+          7.5,
+          1,
+          1
+        ],
+        "seat": "self",
+        "label": "Score"
+      },
+      "draw_deck": {
+        "at": [
+          11.5,
+          0.5,
+          1,
+          1.5
+        ],
+        "arrange": "pile",
+        "label": "Deck"
+      },
+      "discard": {
+        "at": [
+          11.5,
+          2.5,
+          1,
+          1.5
+        ],
+        "arrange": "pile",
+        "label": "Discard"
+      },
+      "dominance": {
+        "at": [
+          11.5,
+          4.5,
+          1,
+          1.5
+        ],
+        "arrange": "spread",
+        "label": "Dominance"
+      },
+      "available_quests": {
+        "at": [
+          11.5,
+          6.5,
+          1,
+          1.5
+        ],
+        "arrange": "spread",
+        "label": "Quests"
+      },
+      "eyrie_decree": {
+        "at": [
+          0,
+          5,
+          2.5,
+          2
+        ],
+        "arrange": "grid",
+        "label": "Decree"
+      },
+      "alliance_supporters": {
+        "at": [
+          0,
+          3,
+          1.5,
+          1.5
+        ],
+        "arrange": "pile",
+        "label": "Supporters"
+      },
+      "vagabond_satchel": {
+        "at": [
+          0,
+          1,
+          1.5,
+          1.5
+        ],
+        "arrange": "grid",
+        "label": "Satchel"
+      }
+    },
+    "appearance": {
+      "card": {
+        "shape": "rounded_rect",
+        "fill": "#f6f1e4",
+        "stroke": "#8c7f63",
+        "faces": {
+          "face_down": {
+            "fill": "#4a3b2a",
+            "stroke": "#2c2217"
+          }
+        }
+      },
+      "warrior": {
+        "shape": "meeple",
+        "fill": "owner"
+      },
+      "vagabond_pawn": {
+        "shape": "cylinder",
+        "fill": "#8d8d8d"
+      },
+      "building": {
+        "shape": "square",
+        "fill": "owner"
+      },
+      "token": {
+        "shape": "circle",
+        "fill": "owner"
+      },
+      "item": {
+        "shape": "square",
+        "fill": "#d8c9a3",
+        "label": "{type}"
+      }
+    },
+    "interaction": {
+      "gestures": {
+        "map": "tap",
+        "hand": "drag_or_tap",
+        "score": "none",
+        "crafted": "none",
+        "eyrie_decree": "tap",
+        "alliance_supporters": "none",
+        "vagabond_satchel": "tap"
+      },
+      "sequences": {
+        "battle": [
+          {
+            "pick": "site",
+            "in": "map",
+            "prompt": "Battle where?"
+          },
+          {
+            "pick": "player",
+            "prompt": "Against whom?"
+          }
+        ],
+        "spread_sympathy": [
+          {
+            "pick": "component",
+            "from": "hand",
+            "prompt": "Discard which supporters?"
+          },
+          {
+            "pick": "site",
+            "in": "map",
+            "prompt": "Sympathise where?"
+          }
+        ],
+        "add_to_decree": [
+          {
+            "pick": "component",
+            "from": "hand",
+            "prompt": "Which card?"
+          },
+          {
+            "pick": "option",
+            "options": [
+              "recruit",
+              "move",
+              "battle",
+              "build"
+            ],
+            "prompt": "Into which column?"
+          }
+        ]
+      }
+    }
+  }
+}
