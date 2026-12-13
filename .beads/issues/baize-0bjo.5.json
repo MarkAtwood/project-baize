@@ -2,13 +2,15 @@
   "id": "baize-0bjo.5",
   "title": "BINDING-MLS.md: bind Tier 3 to the MLS zero-trust components",
   "description": "Sibling of BINDING-SCENE.md. Scene is the view; an MLS group is the trust provider. Room = group, seat = leaf index, server_only entry = component + profile, run abort = timeout_result. Records the state-size and visibility consequences, and which games cannot be done without a trusted server.",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "issue_type": "task",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T06:29:27.6034944Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T06:29:27.6034944Z",
+  "updated_at": "2026-12-13T06:47:38.923860809Z",
+  "closed_at": "2026-12-13T06:47:38.923860809Z",
+  "close_reason": "BINDING-MLS.md written; README links it.",
   "dependencies": [
     {
       "issue_id": "baize-0bjo.5",

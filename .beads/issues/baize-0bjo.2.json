@@ -2,13 +2,15 @@
   "id": "baize-0bjo.2",
   "title": "Commit-reveal preimage binds nothing and is ambiguous",
   "description": "transition.rs computes SHA-256(\"{value}|{nonce}\"). No domain separation and no binding to player, game, round or run, so a commitment replays across rounds and one player can copy another's. The pipe split is also ambiguous: (\"a\",\"b|c\") and (\"a|b\",\"c\") hash alike. Adopt the bound, length-prefixed preimage of draft-atwood-mls-zero-trust-services RunCommitmentInput.",
-  "status": "open",
+  "status": "closed",
   "priority": 1,
   "issue_type": "bug",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T06:28:22.877738521Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T06:28:22.877738521Z",
+  "updated_at": "2026-12-13T06:47:37.743811728Z",
+  "closed_at": "2026-12-13T06:47:37.743811728Z",
+  "close_reason": "Preimage now follows RunCommitmentInput of the MLS zero-trust core draft: domain label, uint64 round, then seat/nonce/value each behind a uint32 length. One module per engine (engine/src/commitment.rs, python/baize/commitment.py), held together by tests/vectors/commitment.json. RuntimeState.commit_round added and serialized. AI-PLAYER-GUIDE.md documents the preimage. All suites green.",
   "dependencies": [
     {
       "issue_id": "baize-0bjo.2",

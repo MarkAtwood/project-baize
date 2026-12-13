@@ -66,6 +66,11 @@ Across the 64 game definitions:
 | `{private: <named seat>}` | 1 | Profile 3 private deal to that leaf (fury-of-dracula). |
 | `{private: others}` | 1 | **No construction.** See "Inverted Deal". |
 
+The counts are per zone declaration. One game can still need a construction
+its zones do not name: `clue`'s hands are `{private: owner}`, but its
+`disprove` phase shows a card to one other player, which is the inverted
+deal again.
+
 298 of 300 zone declarations map onto a specified profile. That is the
 headline result of this binding: the visibility model was already the right
 shape.
@@ -141,7 +146,8 @@ naming:
   the old run's state is dropped when it ends.
 - **Clue's envelope** — three positions that are never dealt. An accusation
   is a public deal of them, which ends the game. This is how the physical
-  game works, and it falls out of profile 3 for free.
+  game works, and it falls out of profile 3 for free. Clue's *suggestions*
+  do not: see below.
 
 ### 5. Sealed state fixed at setup → commit-reveal plus an end audit
 
@@ -217,7 +223,8 @@ So fog over hidden *terrain* needs no new construction. Fog over a hidden
 ## Inverted Deal: the One Real Gap
 
 `hanabi` declares `hand` as `{private: others}` — each player sees every
-hand but their own. Profile 3 cannot express it:
+hand but their own, and `clue` shows a card to one player. Profile 3 cannot
+express either:
 
 - A private deal gives the card to exactly one recipient, who withholds its
   share. Here the one party that must *not* read the card is its holder.
@@ -232,14 +239,30 @@ holder then lacks exactly one share and the others lack none. The delivery
 mechanism already exists — `guides/building-blocks.md` defines private
 delivery as `SafeEncryptWithLabel` to a participant's run key, and the
 secure sum profile uses it — so this is a profile change, not a component
-change and not a game-definition change. Hanabi is the only current game
-that needs it.
+change and not a game-definition change. Three shipped games need it:
+`hanabi`, `clue` and `uno`.
 
-`uno`'s `wild_draw_four_challenge_verification` is a weaker form of the same
-shape: the challenged hand must be shown to the challenger alone. Revealing
-it publicly is a small rule deviation that the specified profiles support
-today; showing it to one player, or proving in zero knowledge that no card
-matched, is not.
+`clue` needs the same thing and more. Its `disprove` phase has a player
+privately show one matching card to the suggester alone — the game
+definition says so: *"a player who holds a matching card must show exactly
+one"*, and *"only the suggester sees the shown card"*. That is a position
+already dealt privately to its holder being dealt privately to a second
+recipient, which is what check 4 forbids. Beyond delivery, a sound version
+also wants three proofs: that the shown card is one the holder really holds,
+that it matches the suggestion, and — when a player shows nothing — that it
+holds none of the three named cards, which is a proof of non-possession.
+
+Clue is still playable with the specified profiles, by the rule of the
+sealed-state class above: hands open at the end, an accusation is checked
+against the envelope, and a player who lied about disproving is caught then
+and loses. Detection, not prevention, and the private delivery of the shown
+card still needs the deal-to-a-set extension.
+
+`uno`'s `wild_draw_four_challenge_verification` is the same shape, one step
+weaker: the challenged hand must be shown to the challenger alone.
+Revealing it publicly is a small rule deviation that the specified profiles
+support today; showing it to one player, or proving in zero knowledge that
+no card matched, is not.
 
 ## Ordering and Races
 
