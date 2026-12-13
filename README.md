@@ -15,20 +15,25 @@ Four communities independently solved their slice of this problem, then
 stopped:
 
 **The AI researchers** (Stanford, Maastricht, Wrocław) built declarative
-game languages — GDL (spec 2006; competition 2005), Ludii (2019, over a
-thousand games), Regular Boardgames (2019). They proved you can describe
-game rules formally enough for machine reasoning, and GDL-II's
-`sees(?role, ?percept)` is a hidden-state model *more* general than ours —
-arbitrary logic over state, where ours is a label on a zone.
+game languages — GDL (spec LG-2006-01, rev. 2008; competition 2005), Ludii
+(Digital Ludeme Project 2018–2023, 1,621 games in its library), Regular
+Boardgames (2019). They proved you can describe game rules formally enough
+for machine reasoning, and **their hidden-state models are better than
+ours, not worse**: GDL-II's `sees(?role, ?percept)` is arbitrary logic over
+state where ours is a label on a zone, and Ludii's `hiddenData` hides seven
+attributes independently, per site, per player. Ludii has a GUI and real
+players. Do not claim this camp cannot describe or present hidden
+information.
 
-What none of them has is a trusted-evaluator column. GDL-II's semantics
-presume a game master that computes each player's percepts honestly; the
-assumption is never written down, because in a competition the referee is
-the organiser's own program. So: no client/server split, no statement of
-who may compute a percept, no network protocol. GDL is Datalog. Ludii is a
-monolithic Java runtime. Neither can run in a browser or talk to a game
-server. See [PRIOR-ART.md](PRIOR-ART.md) for the comparison in full,
-including where GDL-II is strictly stronger than this schema.
+What none of them has is an **untrusted** evaluator. GDL-II names its
+authority explicitly — a Game Controller that "knows all moves and hence
+can always compute all percepts" — and simply assumes it is honest. No GDL
+variant models that authority as dishonest, compromised or adversarial;
+there is no adversary anywhere in the semantics, because in a competition
+the referee is the organiser's own program. So: no client/server split, no
+statement of who may be *trusted* to compute a percept, no network
+protocol. See [PRIOR-ART.md](PRIOR-ART.md) for the comparison in full,
+including the several axes on which this camp is ahead of this schema.
 
 **The platform operators** (Board Game Arena, 500+ games) built game servers
 with full rules enforcement. But every game is an imperative PHP module

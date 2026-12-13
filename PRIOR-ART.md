@@ -19,7 +19,11 @@ round-trip, and how does the schema communicate this split?
   specified separately, by Love, Hinrichs and Genesereth, *Game Description
   Language Specification*, Stanford Logic Group TR LG-2006-01 — cite the
   spec for the language and the AI Magazine paper for the competition, not
-  the other way round.
+  the other way round. **Cite the 2008 revision**: there are two documents
+  under the number LG-2006-01, and the canonical one Stanford still serves
+  is March 2008 by **Love, Hinrichs, Haley, Schkufza and Genesereth** —
+  five authors. The three-author April 2006 text is superseded. (Sam
+  Schreiber maintains `ggp-base` and is an author of neither.)
 - **Language**: Datalog (Prolog-like logic programming)
 - **The later versions are Thielscher's, not Genesereth's.** GDL-II
   (Thielscher, *A General Game Description Language for Incomplete
@@ -28,8 +32,19 @@ round-trip, and how does the schema communicate this split?
   Thielscher at ECAI 2016, with the epistemic treatment in
   *GDL-III: A Description Language for Epistemic General Game Playing*,
   IJCAI 2017.
-- **Universality**: Proven universal for finite deterministic games (GDL-I), extended to stochastic and imperfect-information games (GDL-II, GDL-III).
-- **Game coverage**: Any finite game can be expressed. Practically: ~150 games in the GGP repository.
+- **Universality**: the proof is a **GDL-II** result, not a GDL-I one —
+  Thielscher, *The General Game Playing Description Language Is Universal*,
+  IJCAI 2011, pp. 1107-1112, which relates GDL-II to finite extensive-form
+  games in both directions. Theorem 3's construction relies on `random` and
+  `sees`, so it does not specialise to GDL-I; for plain GDL-I the
+  literature offers an assertion, not a theorem. Universal in
+  **expressiveness, not compactness** — the construction is of the order of
+  the game tree. GDL-III is *not* shown universal: IJCAI 2017 proves
+  termination becomes **undecidable** there.
+- **Game coverage**: Any finite game can be expressed. Practically, counted
+  live from the canonical repository service: **314** games in `base`,
+  **276** in `dresden`, **75** in `stanford` (games.ggp.org). An earlier
+  version of this file said "~150", which matches no repository.
 
 **What they got right:**
 - State as ground facts in a relational model
@@ -65,8 +80,8 @@ undecidable in general.
 
 The same restriction was arrived at independently, for unrelated reasons,
 by Kovařík, Schmid, Burch, Bowling and Lisý in *Rethinking Formal Models
-of Partially Observable Multiagent Decision Making* (arXiv:1906.11110),
-whose factored-observation games — FOGs in v1, factored-observation
+of Partially Observable Multiagent Decision Making* (Artificial
+Intelligence 303, 2022), whose factored-observation games — FOGs in v1, factored-observation
 stochastic games (FOSGs) later — split each player's observation into a
 **public** and a **private** component instead of using raw information
 sets. They did it because public/private factoring is what makes
@@ -81,13 +96,23 @@ convergent evidence rather than as influence.
 - https://en.wikipedia.org/wiki/Game_Description_Language
 - Thielscher, GDL-II, AAAI 2010: https://ojs.aaai.org/index.php/AAAI/article/view/7647
 - Thielscher, GDL-III, IJCAI 2017: https://www.ijcai.org/proceedings/2017/177
-- Kovařík et al., FOGs/FOSGs: https://arxiv.org/abs/1906.11110
+- Kovařík, Schmid, Burch, Bowling and Lisý, *Rethinking Formal Models of
+  Partially Observable Multiagent Decision Making* — cite the journal
+  version, **Artificial Intelligence 303 (2022), article 103645**, DOI
+  10.1016/j.artint.2021.103645, not the 2019 preprint:
+  https://arxiv.org/abs/1906.11110
+- Thielscher, GDL-III proposal, ECAI 2016, pp. 1630-1631:
+  *GDL-III: A Proposal to Extend the Game Description Language to General
+  Epistemic Games*
 
 ---
 
 ### Ludii (Ludemic General Game System)
 
-- **Origin**: Maastricht University, 2019-present. Cameron Browne et al.
+- **Origin**: Maastricht University, Cameron Browne. The Digital Ludeme
+  Project ran **2018-04-01 to 2023-12-31** (ERC Consolidator Grant 771292,
+  acronym LUDEME) — not "2019-present". Ludii the software is still
+  shipping (1.3.14, Feb 2025); the *project* is closed.
 - **Language**: Domain-specific ludeme language (S-expression-like)
 - **Game coverage**: 1400+ games implemented. Primarily abstract strategy, but expanding to card games and dice games.
 - **Universality**: Proven universal (2022 paper).
@@ -102,23 +127,73 @@ convergent evidence rather than as influence.
 **Why it's not enough:**
 - Monolithic evaluator — the Ludii runtime is a single-process Java app
 - No client/server concept at all
-- No visibility model for imperfect information (recent additions, still limited)
+- ~~No visibility model for imperfect information~~ — **this was wrong, and
+  it was the worst error in this document.** See below.
 - Bespoke runtime — can't ship ludeme trees to arbitrary clients
-- Language is complex (~2000 keywords) and hard to learn
+- Language is complex (~550 ludemes, ~250 grammar productions — an earlier
+  version of this file said "~2000 keywords", which was about 4x too high)
+  and hard to learn
 - No WASM compilation target
 - Academic focus: optimized for AI research, not production game platforms
 
+**Ludii's visibility model, stated correctly.** Ludii has a first-class,
+per-player, **per-site** visibility model in the language today, and it is
+*finer-grained than ours*. The `hiddenData` enum has seven independently
+hideable attributes — `Invisible`, `What`, `Who`, `State`, `Count`,
+`Rotation`, `Value` — so a description can hide *which* piece occupies a
+site, *whose* it is, the stack count, the local state, the rotation or the
+value, each separately. The ludemes are `(set Hidden <hiddenData> at:<int>
+[level:<int>] to:<player>|to:<roleType>)`, with matching `(is Hidden ...)`
+and `(sites Hidden ...)`, composable with `forEach Player`, `forEach Team`
+and `(players Ally of:(next))`. The game state carries a per-location
+`hidden` vector.
+
+**Do not claim Ludii cannot express hidden information.** It can express
+more of it, more precisely, than this schema can. Our zone-level
+`public` / `hidden` / `{private: role}` is coarser than Ludii's
+per-site-per-attribute model on every axis except one: ours says who may
+*compute* the answer. Ludii's `(set Hidden ... to: player)` is a directive
+to an evaluator about display and state; it is not a confidentiality
+guarantee against that evaluator, because there is no adversary in the
+model. That is the only distinction that survives, and it is the one the
+argument should rest on.
+
+The one criticism that may hold is about Ludii's shipped **AI agents**
+rather than its language — a non-primary source claims they effectively
+ignore hidden state and play clairvoyantly. That is unverified against a
+primary source and is a claim about agent implementations, so do not use it
+without checking.
+
 **References:**
 - https://ludii.games/
-- https://arxiv.org/abs/2205.00451 (universality proof)
+- Soemers, Piette, Stephenson and **Browne** (Browne is *last* author, not
+  lead), *The Ludii Game Description Language is Universal*, **IEEE
+  Conference on Games 2024** (arXiv:2205.00451, 2022 preprint). It proves
+  L-GDL universal for finite **non-deterministic and imperfect-information**
+  extensive-form games — so the universality proof itself already covers
+  hidden information: https://arxiv.org/abs/2205.00451
+- Game count: **1,621 entries** in the Ludii Portal library as of Ludii
+  1.3.14. An older paper figure was "over 750 fully playable games", the
+  library including historical reconstructions and variants:
+  https://ludii.games/library.php
+- Stated aim, verbatim: "the thousand most **important** traditional
+  strategy games throughout history" (not "most influential")
 
 ---
 
 ### Ludax (GPU-Accelerated DSL for Board Games)
 
-- **Origin**: 2025. Graham Todd. Builds on Ludii concepts.
+- **Origin**: Todd, Padula, Soemers, Earle and Togelius — Todd is first
+  author, not sole author. Preprint 2025 (arXiv:2506.22609); published as
+  *Ludax: A GPU-Accelerated Description Language for Board Games*,
+  **Reinforcement Learning Journal vol. 7 (2026)**, presented at RLC.
+  Builds on Ludii's description language and PGX.
 - **Language**: Ludii-inspired, compiles to JAX (GPU-accelerated Python)
-- **Game coverage**: Narrow — 2-player, perfect-information, placement games only (Connect Four, Hex, Pente, etc.)
+- **Game coverage**: Narrow — 2-player, perfect-information, turn-based
+  board games with **place, step, hop and slide** moves. "Placement games
+  only" was wrong: the benchmarks include English Draughts, Dai Hasami
+  Shogi and Wolf and Sheep, which are movement games. Its stated limits are
+  no irregular boards and no distinct gameplay phases.
 
 **What they got right:**
 - Proves declarative game descriptions CAN compile to efficient execution
@@ -128,7 +203,7 @@ convergent evidence rather than as influence.
 
 **Why it's not enough:**
 - GPU/RL-specific — designed for training AI agents at scale
-- Extremely narrow game class (placement games only)
+- Narrow game class, and no phases or irregular boards
 - No networking, no client/server, no visibility model
 - JAX dependency — not portable to browsers or general clients
 - No card games, no hidden information, no dice
@@ -141,15 +216,32 @@ convergent evidence rather than as influence.
 
 ### TAG (Tabletop Games Framework)
 
-- **Origin**: Queen Mary University of London, 2020. GAIG Research group.
+- **Origin**: Gaina, Balla, Dockhorn, Montoliu and Perez-Liebana, 2020.
+  GAIG at Queen Mary University of London for four of the five; Montoliu is
+  at Universitat Jaume I. **arXiv:2009.12065 is not a conference paper** —
+  it is self-described "living documentation" with no venue. For a citable
+  venue use the short paper *TAG: A Tabletop Games Framework*, same
+  authors, **EXAG workshop at AIIDE 2020**.
 - **Language**: Java framework (imperative, not declarative)
-- **Game coverage**: ~20 games implemented (Catan, Pandemic, Uno, Dominion, etc.)
+- **Game coverage**: **seven** at publication; roughly **65** in the
+  current tree (68 `GameType` constants, four of them Dominion variants).
+  "~20" matched neither. Catan, Pandemic, Uno and Dominion are all really
+  there.
 
 **What they got right:**
-- Best component taxonomy in the literature:
-  - Containers: grid board, graph board, area, deck, hand, discard
-  - Components: token, card, die, counter, tile
-  - Properties: owner, visibility, position, value
+- Best component taxonomy in the literature. The **real** one, from
+  `ComponentType`, is: `DECK`, `AREA`, `BOARD`, `BOARD_NODE`, `CARD`,
+  `COUNTER`, `DICE`, `TOKEN`. An earlier version of this file listed
+  "tile", "hand" and "discard" as types and claimed properties "owner,
+  visibility, position, value" — **that list was invented.** `Component`
+  has exactly `componentID`, `type`, `properties`, `ownerId`,
+  `componentName`: no visibility and no position.
+- Per-player visibility of **container contents** as a first-class concept:
+  `VisibilityMode { VISIBLE_TO_ALL, HIDDEN_TO_ALL, VISIBLE_TO_OWNER,
+  TOP_VISIBLE_TO_ALL, BOTTOM_VISIBLE_TO_ALL, MIXED_VISIBILITY }`, with
+  per-player per-card booleans in `PartialObservableDeck`. This is the
+  closest prior art to our zone visibility, and it is a container property,
+  not a component property.
 - Turn order as a first-class concept (round-robin, alternating, reactive)
 - Game analytics (branching factor, hidden info ratio, game length)
 - JSON import for configuration data (card definitions, board layouts)
@@ -169,10 +261,18 @@ convergent evidence rather than as influence.
 
 ---
 
-### Partake
+### Partake — NOT CITABLE, kept only as a lead
 
-- **Origin**: Academic, recent. Formal language for board games.
-- **Language**: Two intertwined languages — declarative relational + procedural episodes.
+**Do not cite this in anything published.** https://cutfree.net/games/ is an
+unsigned, undated, unfinished draft: no author, no affiliation, no venue, no
+DOI. Its abstract begins "TODO: update" and the body carries notes to self.
+By site ownership the author is probably Scott Kovach, but that is inference,
+not attribution — and the site's own project list does not mention Partake,
+listing instead a successor called *Turn*. Treat Partake as an abandoned or
+renamed precursor and follow *Turn* if this line matters.
+
+- **Language**: Two intertwined languages — declarative relational +
+  procedural episodes. (This much the draft does say.)
 
 **What they got right:**
 - Compositional: build complex games from simpler building blocks
@@ -182,7 +282,9 @@ convergent evidence rather than as influence.
 - Conciseness: game descriptions approach natural language length
 
 **Why it's not enough:**
-- Pure formalism — no implementation, no runtime
+- Not a citable system. The "no implementation" claim an earlier version of
+  this file made is also unsupported — the draft itself refers to "the
+  implementation of Partake"
 - No client/server concept
 - No WASM, no compilation target
 - Limited game coverage in examples
@@ -202,21 +304,35 @@ they had no implementation. All three were wrong.
   *Regular Boardgames*, AAAI 2019 (vol. 33, pp. 1699–1706; arXiv
   1706.02462), University of Wrocław. Legal move sequences are described
   by a **regular language**.
-- **It is implemented, and it is fast.** There is a published head-to-head,
-  *An Empirical Evaluation of Two General Game Systems: Ludii and RBG*
-  (arXiv:1907.00244). Dismissing it as theoretical was simply an error.
+- **It is implemented.** Dismissing it as theoretical was an error.
+- **Do not claim it is faster than Ludii.** An earlier version of this file
+  said so and cited *An Empirical Evaluation of Two General Game Systems:
+  Ludii and RBG* (Piette, Stephenson, Soemers, Browne, arXiv:1907.00244,
+  IEEE CoG 2019) for it. That paper says the **opposite** — "Ludii
+  outperforms RBG in terms of playouts per second in all evaluated games,
+  except for Breakthrough ... and English Checkers" — and all four of its
+  authors are the Ludii team, so it is not a neutral head-to-head. The RBG
+  group's own later paper reports native RBG far ahead of Ludii (Chess 995
+  vs 113 playouts/s, Connect Four 914,514 vs 55,858).
+  **The honest statement is: each group's self-published benchmark favours
+  its own system, and there is no neutral comparison.** Say that, or say
+  nothing about speed.
 - **It is perfect-information only.** The paper is explicit: it is
   universal for finite *deterministic turn-based games with perfect
   information*, and says randomness and imperfect information "can be
   extended". So RBG has no visibility model — the opposite of what this
   document's matrix claimed.
-- **Regular Games** is the separate follow-up from the same group, which is
-  the one universal for finite turn-based games *with* imperfect
-  information.
+- **Regular Games** is the follow-up: Miernik, Szykuła, Kowalski, Cieśluk,
+  Galas and Pawlik, *Regular Games — an Automata-Based General Game Playing
+  Language*, **AAAI 2026**, pp. 29600-29607 (arXiv:2511.10593). "Same
+  group" is fair — Szykuła and Kowalski carry over — but **Miernik is first
+  author, not Kowalski**. Theorem 1 makes it universal for all finite
+  turn-based games, covering imperfect information **and randomness with
+  rational probabilities**, not just imperfect information.
 
 **What they got right:**
 - Automata-based validation is computationally efficient (O(1) per transition)
-- A real, benchmarked implementation, faster than Ludii on shared games
+- A real implementation with published benchmarks (see the caveat above)
 - Formal information set modeling (in the Regular Games follow-up only)
 
 **Why it's not enough:**
@@ -228,7 +344,8 @@ they had no implementation. All three were wrong.
 - Kowalski et al., Regular Boardgames, AAAI 2019: https://ojs.aaai.org/index.php/AAAI/article/view/3991
 - arXiv: https://arxiv.org/abs/1706.02462
 - Ludii vs RBG evaluation: https://arxiv.org/pdf/1907.00244
-- Regular Games follow-up: https://arxiv.org/pdf/2511.10593
+- Regular Games, AAAI 2026: DOI 10.1609/aaai.v40i35.40203, preprint
+  https://arxiv.org/abs/2511.10593
 
 ---
 
@@ -304,13 +421,26 @@ Everything above is a *game description* system, and that literature is
 crowded. The second half of this project — the trust column — belongs to a
 different literature, and the gap between the two is the finding.
 
-**Not one of the GDL family says who evaluates `sees`.** GDL-II's
-semantics presume a game master that computes each player's percepts
-honestly and tells no one else. That assumption is never stated as an
-assumption, because in a competition setting it is free: the referee is
-the organiser's program. Every language in the table above inherits it.
-There is no column for it in any of them, and there is no construct in any
-of them that could carry one. Our `authority.server_only` /
+**An earlier version of this document said "not one of the GDL family says
+who evaluates `sees`". That is false, and it was the most load-bearing
+error here.** Both papers say exactly who does. GDL-II (AAAI 2010) spells
+out a **Game Controller**: "Send to each r ∈ R \ {random} the set of
+percepts ... In this setup the control program knows all moves and hence
+can always compute all percepts." Schiffel and Thielscher (JAIR 49, 2014)
+name a **Game Master**: "It is straightforwardly implemented on a Game
+Master, which runs a game by collecting all moves, which allows it to
+maintain the actual game state and thus to compute all percepts."
+
+The claim survives only in its narrow form, which is still the whole gap:
+**no GDL variant models the Game Master as untrusted.** Neither paper
+considers a dishonest, compromised or adversarial Game Master; neither
+flags trust as an assumption; there is no adversary anywhere in the
+semantics. The authority is explicit and named — it is simply assumed
+honest, because in a competition it is the organiser's own program. Every
+language in the table above inherits that assumption. There is no column
+for it in any of them, and no construct that could carry one.
+
+Say "never modelled as untrusted", never "never says who". Our `authority.server_only` /
 `client_verifiable` and `trust_mode` are the part with no counterpart in
 that literature.
 
@@ -331,9 +461,12 @@ happen.)
 ### OpenSpiel (DeepMind)
 
 Games are code, not declarations, so it is not a competitor to the schema.
-It matters because it carries a careful formal model of imperfect
-information behind the implementations, and because its game list is the
-de facto benchmark set.
+Lanctot et al. (27 authors), *OpenSpiel: A Framework for Reinforcement
+Learning in Games*, arXiv:1908.09453, **2019**. It matters because its game
+list is the de facto benchmark set and because it sets out terminology and
+concepts for imperfect-information games. Do not call this "a careful
+formal model" — the paper offers "terminology, core concepts, and
+algorithms", and the stronger phrasing is not supported by it.
 
 ### Secure-computation compilers — the real neighbours
 
@@ -397,10 +530,10 @@ Two caveats kept deliberately:
 |--------|:-----------:|:-------------:|:----------:|:----------:|:--------:|:---------:|:----:|
 | GDL | Yes | No | Yes (GDL-II) | No | No | No | No |
 | boardgame.io | No | Client/Server | Yes (by hand) | Partial | No | Yes | n/a |
-| Ludii | Yes | No | Partial | Yes | Yes | Somewhat | No |
+| Ludii | Yes | No | **Yes (finer than ours)** | Yes | Yes | Yes | No |
 | Ludax | Yes | No | No | Minimal | Minimal | No | No |
-| TAG | No | No | No | Yes | No | Research | No |
-| Partake | Yes | No | No | Partial | Partial | No | No |
+| TAG | No | No | Containers only | Yes | No | Research | No |
+| Partake (not citable) | Yes | No | No | Partial | Partial | No | No |
 | Regular Boardgames | Yes | No | **No** | No | No | Yes | No |
 | Regular Games | Yes | No | Yes | No | No | Research | No |
 | Vassal | No | P2P | No | Yes | No | Yes | No |
