@@ -378,12 +378,15 @@ fn public_counter_visible_to_all() {
                 .and_then(|p| p.zones.get("score"))
                 .unwrap_or_else(|| panic!("{player_name}'s score zone"));
 
-            // Counter zones are always visible when public — they hold a value, not components
-            if let ZoneState::Counter { .. } = score_zone {
-                // Expected: counter is present and unredacted
-            } else {
+            // A public counter keeps its value. Checking only the variant
+            // would pass against a counter whose value had been stripped.
+            let ZoneState::Counter { value } = score_zone else {
                 panic!("{player_name}'s score should be a Counter zone");
-            }
+            };
+            assert!(
+                value.is_some(),
+                "{player_name}'s public score must keep its value for {viewer}",
+            );
         }
     }
 }
@@ -609,4 +612,78 @@ fn draw_visibility_does_not_change_how_a_zone_is_filtered() {
     if let ZoneState::OrderedStack { count, .. } = deck {
         assert_eq!(*count, Some(3), "the count stays");
     }
+}
+
+/// A counter's value is the whole of its contents, so a private counter that
+/// publishes its value is not private at all.
+///
+/// This is the shape the catalogue's three hidden quantities take: Power
+/// Grid's Elektro, Modern Art's money and Mafia de Cuba's stash are each a
+/// `counter` zone declared `{private: owner}`, and for each the number *is*
+/// the secret. Redaction used to clone the value through unchanged, so every
+/// opponent read it.
+#[test]
+fn a_private_counter_hides_its_value_from_everyone_else() {
+    let vectors = load_vectors();
+    let mut session = build_session(&vectors);
+    let def = build_game_definition(&vectors);
+
+    // Give the two purses different non-zero values, so that a redacted
+    // counter cannot be mistaken for one that merely holds zero.
+    for (name, amount) in [("alice", 17_i64), ("bob", 42_i64)] {
+        let player = session
+            .runtime
+            .players
+            .get_mut(name)
+            .unwrap_or_else(|| panic!("player {name}"));
+        match player.zones.get_mut("purse") {
+            Some(RuntimeZone::Counter { value }) => *value = amount,
+            other => panic!("{name}'s purse should be a counter, got {other:?}"),
+        }
+    }
+
+    let full_state = session.to_wire_state();
+
+    for viewer in &["alice", "bob"] {
+        let view = filter_for_viewer(&full_state, viewer, &def);
+        for (owner, amount) in [("alice", 17_i64), ("bob", 42_i64)] {
+            let purse = view
+                .players
+                .get(owner)
+                .and_then(|p| p.zones.get("purse"))
+                .unwrap_or_else(|| panic!("{owner}'s purse"));
+            let ZoneState::Counter { value } = purse else {
+                panic!("{owner}'s purse should stay a Counter zone");
+            };
+            if owner == *viewer {
+                assert_eq!(
+                    value.as_ref().and_then(|n| n.as_i64()),
+                    Some(amount),
+                    "{owner} must still read their own purse",
+                );
+            } else {
+                assert!(
+                    value.is_none(),
+                    "{viewer} must not read {owner}'s purse, got {value:?}",
+                );
+            }
+        }
+    }
+}
+
+/// The zone stays in the view when its value is redacted: a viewer learns
+/// that the counter exists, which is public, and not what it holds.
+#[test]
+fn a_redacted_counter_is_still_present_in_the_view() {
+    let vectors = load_vectors();
+    let session = build_session(&vectors);
+    let def = build_game_definition(&vectors);
+    let view = filter_for_viewer(&session.to_wire_state(), "alice", &def);
+
+    assert!(
+        view.players
+            .get("bob")
+            .is_some_and(|p| p.zones.contains_key("purse")),
+        "bob's purse should be listed for alice, with no value",
+    );
 }

@@ -656,3 +656,37 @@ class TestSeatPrivateSharedZone:
                 f"{viewer} must not read a zone whose audience "
                 f"this model cannot resolve"
             )
+
+
+class TestRedactedCounter:
+    """A counter's value is the whole of its contents.
+
+    Power Grid's Elektro, Modern Art's money and Mafia de Cuba's stash are
+    each a ``counter`` zone declared ``{private: owner}``, and for each the
+    number is the secret rather than the identity of anything. A redacted
+    counter therefore omits its value; it does not report zero, which a
+    client would render as a real balance.
+    """
+
+    def test_a_counter_round_trips_its_value(self) -> None:
+        zs = CounterState.from_dict({"zone_type": "counter", "value": 17})
+        assert zs.value == 17
+        assert zs.to_dict() == {"zone_type": "counter", "value": 17}
+
+    def test_a_redacted_counter_parses_with_no_value(self) -> None:
+        # This is a view a player is meant to receive, so it must not raise.
+        assert CounterState.from_dict({"zone_type": "counter"}).value is None
+
+    def test_a_redacted_counter_does_not_serialise_a_value(self) -> None:
+        assert CounterState(value=None).to_dict() == {"zone_type": "counter"}
+
+    def test_redacted_is_not_the_same_as_zero(self) -> None:
+        assert CounterState.from_dict({"zone_type": "counter"}) != CounterState.from_dict(
+            {"zone_type": "counter", "value": 0}
+        )
+
+    def test_zero_survives_the_round_trip(self) -> None:
+        # A balance of zero is a fact about the game, not an absence.
+        zs = CounterState.from_dict({"zone_type": "counter", "value": 0})
+        assert zs.value == 0
+        assert zs.to_dict() == {"zone_type": "counter", "value": 0}

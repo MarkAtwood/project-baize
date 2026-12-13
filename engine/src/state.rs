@@ -117,7 +117,15 @@ pub enum ZoneState {
         component: Option<ComponentInstance>,
     },
     Counter {
-        value: serde_json::Number,
+        /// Absent when the viewer may not read this counter.
+        ///
+        /// A counter's value *is* its contents: there is nothing else to
+        /// strip. So a hidden or private counter omits the value entirely,
+        /// the same way a redacted `Set` empties `components`. Power Grid's
+        /// Elektro, Modern Art's money and Mafia de Cuba's stash are all
+        /// counters whose value is the secret.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        value: Option<serde_json::Number>,
     },
     Track {
         positions: IndexMap<String, Vec<ComponentInstance>>,

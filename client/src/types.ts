@@ -295,7 +295,15 @@ export interface SlotState {
 
 export interface CounterState {
   readonly zone_type: "counter";
-  readonly value: number;
+  /**
+   * Absent when the viewer may not read this counter.
+   *
+   * A counter's value is the whole of its contents, so a redacted counter
+   * omits it entirely — the same way a redacted set arrives with no
+   * components. Render the zone as present but unreadable; do not treat a
+   * missing value as zero.
+   */
+  readonly value?: number;
 }
 
 export interface TrackState {

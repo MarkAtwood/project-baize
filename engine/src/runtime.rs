@@ -1430,7 +1430,7 @@ impl GameSession {
                     .map(|d| d.to_wire_instance()),
             },
             RuntimeZone::Counter { value } => ZoneState::Counter {
-                value: serde_json::Number::from(*value),
+                value: Some(serde_json::Number::from(*value)),
             },
             RuntimeZone::Track { positions } => {
                 let mut wire_positions = IndexMap::new();

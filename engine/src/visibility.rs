@@ -319,9 +319,11 @@ fn redacted_zone(zone: &ZoneState, count: u32) -> ZoneState {
             cell_fog: None,
         },
         ZoneState::SingleSlot { .. } => ZoneState::SingleSlot { component: None },
-        ZoneState::Counter { value } => ZoneState::Counter {
-            value: value.clone(),
-        },
+        // A counter's value is its contents, so redaction drops it. Leaving
+        // it in place published Power Grid's and Modern Art's money and Mafia
+        // de Cuba's stash to every opponent, each of which the definition
+        // declares private to its owner.
+        ZoneState::Counter { .. } => ZoneState::Counter { value: None },
         ZoneState::Track { .. } => ZoneState::Track {
             positions: IndexMap::new(),
         },

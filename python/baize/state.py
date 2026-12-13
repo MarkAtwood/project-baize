@@ -178,15 +178,27 @@ class SlotState:
 
 @dataclass
 class CounterState:
-    value: int | float
+    """A numeric zone.
+
+    ``value`` is ``None`` in a redacted view. A counter's value is the whole
+    of its contents, so hiding the zone means omitting the value, the way a
+    redacted set empties its components. Power Grid's Elektro, Modern Art's
+    money and Mafia de Cuba's stash are each a counter declared private to
+    its owner, and for each the number is the secret.
+    """
+
+    value: int | float | None
 
     @staticmethod
     def from_dict(d: dict[str, Any]) -> CounterState:
-        if "value" not in d:
-            raise ValueError("counter state dict missing required 'value' key")
-        return CounterState(value=d["value"])
+        # An absent value means redacted, which is a view a player is meant
+        # to receive, so it is not an error. Only an explicit null and an
+        # absent key are the same thing here.
+        return CounterState(value=d.get("value"))
 
     def to_dict(self) -> dict[str, Any]:
+        if self.value is None:
+            return {"zone_type": "counter"}
         return {"zone_type": "counter", "value": self.value}
 
 

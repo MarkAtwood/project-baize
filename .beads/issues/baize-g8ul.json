@@ -1,0 +1,14 @@
+{
+  "id": "baize-g8ul",
+  "title": "Redaction leaks zone cardinality, which is Mafia de Cuba's entire secret",
+  "description": "Every redaction path in engine/src/visibility.rs calls redacted_zone(zone_state, count), so a hidden or private zone publishes its component count to everyone. The doc comment says so plainly: 'components stripped, only count retained'.\n\nFor most games that is correct and wanted: a hand's size is public in Hearts, and a deck's remaining count is public in Carcassonne.\n\nFor mafia-de-cuba it destroys the game. The 'stash' zone is {private: owner} and its own note reads 'How many diamonds this player took. The increment is chosen in secret and stays secret.' The number IS the secret, and we hand it to every opponent.\n\nFound by checking our model against Ludii's, which separates hiding WHAT occupies a site from hiding HOW MANY things are there (its hiddenData enum has Count as an attribute independent of What). We have no such distinction: count is always published.\n\nFix needs a declaration -- something like count: public | hidden on a zone -- plus redaction honouring it, plus the Python validator, the schema, the shared vectors and the client types. Note the cryptographic side already exists: draft-atwood-mls-zt-standing is a hidden quantity with a public update count, and Mafia de Cuba is already its worked example, so the primitive is specified and only the schema and engine are missing.\n\nCheck the rest of the corpus for the same shape before fixing: any zone whose secret is a quantity rather than an identity.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "bug",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T17:47:31.225296319Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T17:54:56.732394578Z",
+  "closed_at": "2026-12-13T17:54:56.732394578Z",
+  "close_reason": "Fixed for counters, which was the whole of the real leak: all three non-public counter zones in the catalogue (power-grid/money, modern-art/money, mafia-de-cuba/stash) published their value verbatim, because redacted_zone cloned it through. ZoneState::Counter.value is now Option and redaction drops it, with matching changes in python/baize/state.py and client/src/types.ts, a fixture counter declared {private: owner}, two engine tests and five Python tests. The set-cardinality half swept clean: of 109 non-public zones only mafia-de-cuba/box needs a hidden count, and that is filed separately rather than bought with new schema vocabulary."
+}

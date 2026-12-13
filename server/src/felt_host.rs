@@ -216,9 +216,10 @@ impl HostState {
                 }
             }
             ZoneState::Counter { value, .. } => {
-                let v = value
-                    .as_i64()
-                    .unwrap_or_else(|| value.as_f64().map(|f| f as i64).unwrap_or(0));
+                let v = value.as_ref().map_or(0, |n| {
+                    n.as_i64()
+                        .unwrap_or_else(|| n.as_f64().map(|f| f as i64).unwrap_or(0))
+                });
                 ZoneHandle {
                     name: name.to_string(),
                     zone_type: 4,

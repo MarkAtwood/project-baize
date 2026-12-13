@@ -43,6 +43,12 @@
         "zone_type": "counter",
         "per_player": true,
         "visibility": "public"
+      },
+      "purse": {
+        "zone_type": "counter",
+        "per_player": true,
+        "visibility": { "private": "owner" },
+        "note": "A counter whose value is the secret: Power Grid's Elektro, Modern Art's money, Mafia de Cuba's stash. A redacted counter omits its value, because the value is all the zone holds."
       }
     },
     "components": {

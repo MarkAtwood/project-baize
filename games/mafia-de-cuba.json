@@ -9,7 +9,7 @@
     "box": {
       "zone_type": "set",
       "visibility": {"private": "holder"},
-      "note": "The cigar box of diamonds and role tokens, passed from player to player. Private to whoever holds it right now, and to nobody else: the audience moves with the box. Each player therefore learns how many diamonds are left when it reaches them, which is the running total of every take before theirs, and learns nothing about how that total was divided."
+      "note": "The cigar box of diamonds and role tokens, passed from player to player. Private to whoever holds it right now, and to nobody else: the audience moves with the box. Each player therefore learns how many diamonds are left when it reaches them, which is the running total of every take before theirs, and learns nothing about how that total was divided. Known limitation: the engine cannot resolve the role 'holder', which names neither the owner of a per-player zone nor a seat, so this zone is currently hidden from everyone including its holder, and its count is published to everyone. A travelling audience is the missing primitive."
     },
     "stash": {
       "zone_type": "counter",

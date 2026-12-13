@@ -605,6 +605,43 @@ their rule as a constraint rather than as prose, and
 `python/tests/test_trust_shapes.py` fails if one of them is ever downgraded
 to a note.
 
+### What the Engine Was Doing Meanwhile
+
+Checking this schema's visibility model against Ludii's — which separates
+hiding *what* occupies a site from hiding *how many* things are there, as an
+independent `Count` attribute — turned up a live leak in our own engine, and
+it was in exactly these three games.
+
+`redacted_zone` cloned a counter's value through unchanged. A counter holds
+nothing but its value, so a `counter` zone declared `{private: owner}` was
+**not private at all**: `power-grid`'s Elektro, `modern-art`'s money and
+`mafia-de-cuba`'s stash were published to every opponent, each in a
+definition that says in its own note that nobody else may read it. The
+cryptography for all three was specified before the engine stopped leaking
+them, which is its own small lesson about where to look for bugs.
+
+Fixed: a counter's value is now optional and redaction drops it, in the Rust
+engine, the Python package and the client types, with a `{private: owner}`
+counter added to the shared fixture so the case is pinned.
+
+**The sweep behind it.** Of 109 non-public zones in the catalogue, three are
+counters — all three were leaking, all three are fixed. Among the 88
+non-public sets and ordered stacks, exactly one needs its *cardinality*
+hidden: `mafia-de-cuba`'s `box`, where the number of diamonds left is the
+running total of every take before yours. Every other candidate turned out
+to be a count that is public by design, and the definitions say so in their
+own notes — `pit`'s offer ("the other players see the count and not the
+cards"), `love-letter`'s deck ("counting what has been played is most of the
+skill"), Catan's development deck, Ticket to Ride's destination deck.
+
+One zone in one game does not earn new schema vocabulary, so there is no
+`hide_count`. It is also the wrong fix: `box` is declared
+`{private: holder}`, and `holder` is not `owner`, not `others` and not a
+seat, so the model cannot resolve it and the zone is hidden from everyone
+*including* the holder who should read it. The real fix is a travelling
+audience, which is the same gap profile 5 leaves open for this game. Both or
+neither.
+
 ## Ordering and Races
 
 MLS gives a total order on Commits, but the DS chooses it and the DS is

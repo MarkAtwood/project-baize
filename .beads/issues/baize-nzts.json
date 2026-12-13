@@ -1,0 +1,12 @@
+{
+  "id": "baize-nzts",
+  "title": "mafia-de-cuba/box: a set whose cardinality is the secret, and {private: holder} cannot be resolved",
+  "description": "Found by the corpus sweep for baize-g8ul. Of 109 non-public zones, exactly one set or ordered_stack needs its cardinality hidden: mafia-de-cuba's 'box'.\n\nIts note: 'Each player therefore learns how many diamonds are left when it reaches them, which is the running total of every take before theirs.' So the count must be readable by the current holder and by nobody else. Redaction publishes the count to everyone, which leaks the running total of every take so far.\n\nDeliberately NOT fixed with a hide_count declaration. One zone in one game does not earn new schema vocabulary, and this zone is already unmodellable for an independent reason: its visibility is {private: holder}, and 'holder' is not owner, not others, and not a seat, so private_role_admits returns false and the zone is hidden from everyone including the holder who should read it. A hide_count flag would fix the second-order leak on a zone whose first-order visibility does not work.\n\nThe real fix is a travelling audience -- a role that resolves to whichever player currently holds a component -- which is the same gap draft-atwood-mls-zt-factions leaves open for Mafia de Cuba. Fix both together or neither.\n\nEvery other apparent hit in the sweep is a count that is public by design, and the notes say so: pit/offer ('the other players see the count and not the cards'), love-letter/deck ('counting what has been played is most of the skill'), settlers-of-catan/development_deck, ticket-to-ride/destination_deck, fury-of-dracula/dracula_trail.",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "bug",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T17:54:53.543602032Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T17:54:53.543602032Z"
+}
