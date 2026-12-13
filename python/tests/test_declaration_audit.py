@@ -115,14 +115,17 @@ class TestHiddenMeansHiddenFromEveryone:
             f"zone is mis-declared or the note is wrong: {offenders}"
         )
 
-    def test_a_zone_private_to_a_role_names_a_seat_or_a_known_role(
+    def test_a_zone_private_to_a_role_names_a_seat_or_a_declared_group(
         self, definitions: list[tuple[str, GameDefinition, dict]]
     ) -> None:
-        # "owner" and "others" are resolved per player. Anything else must
-        # be a seat the game declares, or a role the notes explain -- a
-        # typo here silently hides a zone from everyone.
+        # "owner" and "others" are resolved per player; anything else must be
+        # a seat the game declares or a group it declares. This used to carry
+        # a hardcoded allowlist of group names -- {"spies", "merlin",
+        # "werewolves", "holder"} -- which caught typos but lived in a test
+        # file, where neither engine could see it and no definition had to
+        # say anything. The groups are now declared, so this walks the
+        # declarations instead of a list maintained here.
         structural = {"owner", "others"}
-        explained = {"spies", "merlin", "werewolves", "holder"}
         offenders = []
         for name, definition, _ in definitions:
             declared = definition.game.players
@@ -132,9 +135,40 @@ class TestHiddenMeansHiddenFromEveryone:
                 if not isinstance(visibility, PrivateVisibility):
                     continue
                 role = visibility.private
-                if role in structural or role in explained or role in seats:
+                if role in structural or role in seats or role in definition.groups:
                     continue
                 offenders.append(f"{name}.{zone} is private to {role!r}")
+        assert not offenders, offenders
+
+    def test_every_declared_group_says_what_fixes_its_membership(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        # A group is a promise that an audience is real and unresolvable. The
+        # zone it points at is the state that fixes who belongs, so it has to
+        # exist for the promise to mean anything.
+        offenders = []
+        for name, definition, _ in definitions:
+            for group_name, group in definition.groups.items():
+                if group.determined_by not in definition.zones:
+                    offenders.append(
+                        f"{name}.{group_name} determined_by "
+                        f"{group.determined_by!r}, which is not a zone"
+                    )
+        assert not offenders, offenders
+
+    def test_a_group_whose_audience_is_secret_is_not_also_a_seat(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        # If the audience were a seat it would be public, and a group whose
+        # membership is declared secret would be lying. This is the check
+        # that keeps "secret" honest rather than decorative.
+        offenders = []
+        for name, definition, _ in definitions:
+            declared = definition.game.players
+            seats = set(declared) if isinstance(declared, list) else set()
+            for group_name, group in definition.groups.items():
+                if group.membership == "secret" and group_name in seats:
+                    offenders.append(f"{name}.{group_name} is a seat and a secret group")
         assert not offenders, offenders
 
 

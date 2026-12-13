@@ -21,6 +21,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "python"))
 
 from baize.definition import GameDefinition, PrivateVisibility, Zone
+from baize.error import ParseError, ValidationError
 from baize.runtime import (
     ComponentData,
     ComponentId,
@@ -631,18 +632,23 @@ class TestSeatPrivateSharedZone:
         assert zone_component_ids(code) == []
         assert code.count == 1, "the count stays"
 
-    def test_a_role_naming_no_seat_is_readable_by_nobody(self) -> None:
-        """The safe direction for an unresolvable role, and for a typo.
+    def test_a_declared_group_is_readable_by_nobody(self) -> None:
+        """The safe direction for an audience this model cannot resolve.
 
-        The catalogue also declares zones private to an audience the game's
-        own hidden state picks out: ``{private: spies}`` in The Resistance,
-        ``{private: werewolves}``, ``{private: holder}`` in Mafia de Cuba.
-        This model cannot resolve those without knowing the secret itself,
-        so it keeps them from every player rather than guessing.
+        The catalogue declares zones private to an audience the game's own
+        hidden state picks out: ``{private: spies}`` in The Resistance,
+        ``{private: werewolves}`` in Werewolf, ``{private: holder}`` in Mafia
+        de Cuba. Resolving those needs the secret they protect, so the model
+        keeps them from every player rather than guessing -- including from
+        the players who are in the group, which is the honest answer and not
+        a useful one. Delivering them is a transport's job.
         """
         vectors = load_vectors()
         vectors["game_definition"]["zones"]["secret_code"]["visibility"] = {
             "private": "spies"
+        }
+        vectors["game_definition"]["groups"] = {
+            "spies": {"membership": "secret", "determined_by": "secret_code"}
         }
         session = build_session(vectors)
         definition = build_game_definition(vectors)
@@ -656,6 +662,20 @@ class TestSeatPrivateSharedZone:
                 f"{viewer} must not read a zone whose audience "
                 f"this model cannot resolve"
             )
+
+    def test_an_undeclared_audience_is_rejected_rather_than_hidden(self) -> None:
+        """The other half of the contract, and the reason groups exist.
+
+        Hiding an unresolvable zone is safe but silent, so a group name and a
+        misspelling of ``owner`` used to be the same thing and neither was an
+        error. A game could show nobody its hidden zone and pass every check.
+        """
+        vectors = load_vectors()
+        vectors["game_definition"]["zones"]["secret_code"]["visibility"] = {
+            "private": "spies"
+        }
+        with pytest.raises((ParseError, ValidationError), match="spies"):
+            build_game_definition(vectors)
 
 
 class TestRedactedCounter:

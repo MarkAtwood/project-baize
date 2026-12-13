@@ -517,3 +517,101 @@ fn reject_movement_referencing_unknown_zone() {
     let err = result.unwrap_err();
     assert!(matches!(err, BaizeError::Validation(_)));
 }
+
+// -----------------------------------------------------------------------
+// Audiences that are not seats
+//
+// A private role that resolves to nobody used to be accepted and then hide
+// the zone from everyone, so a deliberate group and a typo for "owner" were
+// the same thing and neither produced an error. A group must now be
+// declared, which makes the difference visible in the definition.
+// -----------------------------------------------------------------------
+
+/// Set `zones.secret` private to `role`, and attach `groups` if given.
+fn with_private_zone(role: &str, groups: Option<serde_json::Value>) -> String {
+    let mut def = minimal_json();
+    def["zones"]["secret"] = serde_json::json!({
+        "zone_type": "set",
+        "visibility": { "private": role }
+    });
+    if let Some(g) = groups {
+        def["groups"] = g;
+    }
+    def.to_string()
+}
+
+#[test]
+fn reject_a_private_role_that_is_neither_seat_nor_group() {
+    let err = GameDefinition::from_json(&with_private_zone("spies", None))
+        .expect_err("a role resolving to nobody must not be accepted");
+    assert!(
+        matches!(err, BaizeError::Validation(ref m) if m.contains("spies")),
+        "the error should name the unresolvable role, got {err:?}",
+    );
+}
+
+#[test]
+fn reject_a_misspelling_of_owner() {
+    // The case the old model could not distinguish from a group: this once
+    // parsed cleanly and hid the zone from every player.
+    let err = GameDefinition::from_json(&with_private_zone("ownr", None))
+        .expect_err("a typo for owner must not be accepted");
+    assert!(matches!(err, BaizeError::Validation(_)), "got {err:?}");
+}
+
+#[test]
+fn accept_a_private_role_that_names_a_declared_group() {
+    let groups = serde_json::json!({
+        "spies": { "membership": "secret", "determined_by": "secret" }
+    });
+    GameDefinition::from_json(&with_private_zone("spies", Some(groups)))
+        .expect("a declared group is a legitimate audience");
+}
+
+#[test]
+fn accept_owner_and_others_and_a_seat_without_any_group() {
+    for role in ["owner", "others", "A"] {
+        GameDefinition::from_json(&with_private_zone(role, None))
+            .unwrap_or_else(|e| panic!("{role:?} should resolve, got {e:?}"));
+    }
+}
+
+#[test]
+fn reject_a_group_whose_determining_zone_does_not_exist() {
+    let groups = serde_json::json!({
+        "spies": { "membership": "secret", "determined_by": "no_such_zone" }
+    });
+    let err = GameDefinition::from_json(&with_private_zone("spies", Some(groups)))
+        .expect_err("determined_by must name a real zone");
+    assert!(
+        matches!(err, BaizeError::Validation(ref m) if m.contains("no_such_zone")),
+        "got {err:?}",
+    );
+}
+
+#[test]
+fn reject_a_group_no_zone_is_private_to() {
+    // A group nothing uses says nothing, and is more likely a rename left
+    // half-finished than a decision.
+    let mut def = minimal_json();
+    def["groups"] = serde_json::json!({
+        "ghosts": { "membership": "secret", "determined_by": "board" }
+    });
+    let err = GameDefinition::from_json(&def.to_string())
+        .expect_err("an unused group must not be accepted");
+    assert!(
+        matches!(err, BaizeError::Validation(ref m) if m.contains("ghosts")),
+        "got {err:?}",
+    );
+}
+
+#[test]
+fn reject_an_unknown_membership_kind() {
+    let groups = serde_json::json!({
+        "spies": { "membership": "telepathic", "determined_by": "secret" }
+    });
+    assert!(
+        GameDefinition::from_json(&with_private_zone("spies", Some(groups))).is_err(),
+        "membership is an enum of two values",
+    );
+}

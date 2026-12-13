@@ -5,6 +5,13 @@
     "players": {"min": 6, "max": 12},
     "information": "imperfect"
   },
+  "groups": {
+    "holder": {
+      "membership": "holder",
+      "determined_by": "box",
+      "note": "Whoever is holding the cigar box right now, and nobody else. The audience travels with the box rather than being fixed at the deal, so it is computable from public state and still not by a redaction function, which is deliberately given no game logic. No specified construction delivers this yet: it is the travelling audience the zero-trust binding leaves open for this game."
+    }
+  },
   "zones": {
     "box": {
       "zone_type": "set",

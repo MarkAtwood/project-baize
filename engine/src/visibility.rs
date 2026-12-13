@@ -17,13 +17,20 @@ use crate::state::{GameState, ZoneState};
 ///   it. Mastermind's codemaker knows the code they set, Scotland Yard's
 ///   Mr X knows where Mr X is, Zendo's master holds the rule.
 ///
-/// A role that is none of these and names no seat resolves to false, so the
-/// zone is readable by nobody but the server. That is deliberate: the
-/// remaining uses in the catalogue name an audience the game's own hidden
-/// state picks out -- `{private: spies}`, `{private: werewolves}`,
-/// `{private: holder}` -- and this model cannot resolve those without
-/// knowing the secret itself. Hiding such a zone from everyone is the safe
-/// reading of a declaration this function cannot honour.
+/// A role that is none of these resolves to false, so the zone is readable
+/// by nobody but the server. That is deliberate, and it is now also checked:
+/// the remaining uses in the catalogue name an audience the game's own
+/// hidden state picks out -- `{private: spies}`, `{private: werewolves}`,
+/// `{private: holder}` -- and resolving those needs the secret they protect.
+/// Each is declared as a [`crate::definition::Group`], so
+/// [`crate::definition::GameDefinition::validate`] rejects a role that is
+/// neither a seat nor a declared group, and a misspelling of `owner` can no
+/// longer pass for an audience.
+///
+/// This function still fails closed for a role it does not recognise, which
+/// validation should already have caught. Visibility can also be replaced at
+/// runtime through `visibility_overrides`, which this function reads and
+/// validation never saw, so the safe reading stays the default here.
 fn private_role_admits(role: &str, owner: Option<&str>, viewer: &str) -> bool {
     match role {
         "owner" => owner == Some(viewer),

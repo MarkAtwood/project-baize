@@ -5,6 +5,13 @@
     "players": {"min": 5, "max": 12},
     "information": "imperfect"
   },
+  "groups": {
+    "werewolves": {
+      "membership": "secret",
+      "determined_by": "pack_roster",
+      "note": "The pack, who wake together and know each other. Membership is fixed by the role deal and is the secret of the game, so it cannot be resolved from public structure. The same construction as the Resistance's spies: one read element shared by the pack."
+    }
+  },
   "zones": {
     "role": {
       "zone_type": "single_slot",

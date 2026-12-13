@@ -11,6 +11,18 @@
     ],
     "information": "imperfect"
   },
+  "groups": {
+    "spies": {
+      "membership": "secret",
+      "determined_by": "spy_roster",
+      "note": "The spies, who know each other. Membership is fixed by the role deal and is the secret the whole game is played over, so no redaction function can resolve it: deciding whether a viewer may read the roster needs the answer the roster holds. Profile 5 of the zero-trust binding delivers it by dealing each spy a card carrying the read element the other spies write under."
+    },
+    "merlin": {
+      "membership": "secret",
+      "determined_by": "merlin_knowledge",
+      "note": "The one player who sees the spies and is not seen by them. A group of one, and a group rather than a seat because which seat it is must not be public. Profile 5 gives Merlin a read element matching the spies' write element and a write element of its own that nobody reads."
+    }
+  },
   "zones": {
     "role": {
       "zone_type": "single_slot",

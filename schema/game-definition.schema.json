@@ -13,6 +13,13 @@
     "game": {
       "$ref": "#/$defs/game_metadata"
     },
+    "groups": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/group"
+      },
+      "description": "Audiences that are not seats. A zone may be private to a declared group; a private role that is neither \"owner\", nor \"others\", nor a declared player, nor a declared group is a validation error."
+    },
     "zones": {
       "type": "object",
       "additionalProperties": {
@@ -174,6 +181,25 @@
       ]
     },
 
+    "group": {
+      "type": "object",
+      "required": ["membership", "determined_by"],
+      "additionalProperties": false,
+      "description": "A named audience that is not a seat, and whose membership this engine cannot resolve. A zone private to a group is served to nobody, which is the safe reading and not a useful one: the declaration exists so that a group name is distinguishable from a misspelling of \"owner\", and so that the state fixing the audience is named for a transport that can deliver what the engine cannot.",
+      "properties": {
+        "membership": {
+          "enum": ["secret", "holder"],
+          "description": "secret: membership is fixed by hidden state and is itself a secret, so no function over public structure can resolve it -- who the spies are is the thing the roster hides. holder: membership follows whoever currently holds a component, so the audience changes hands with it; computable from public state, but not by a redaction function, which is deliberately given no game logic."
+        },
+        "determined_by": {
+          "type": "string",
+          "description": "The zone whose contents fix who belongs to this group."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
     "zone": {
       "type": "object",
       "required": ["zone_type", "visibility"],

@@ -33,6 +33,28 @@ export interface FogOfWarConfig {
   readonly remember_terrain?: boolean;
 }
 
+/** How a group's membership is fixed; see {@link Group}. */
+export type GroupMembership = "secret" | "holder";
+
+/**
+ * A named audience that is not a seat.
+ *
+ * A zone private to a group arrives redacted for every player, including
+ * members of the group: this engine cannot resolve the audience, and says so
+ * rather than guessing. Render such a zone as present and unreadable.
+ *
+ * - `secret`: membership is fixed by hidden state and is itself a secret.
+ *   Who the spies are is the thing the roster hides.
+ * - `holder`: membership follows whoever currently holds a component, so the
+ *   audience changes hands with it.
+ */
+export interface Group {
+  readonly membership: GroupMembership;
+  /** The zone whose contents fix who belongs to this group. */
+  readonly determined_by: string;
+  readonly note?: string;
+}
+
 export interface VisibilityTransition {
   readonly zone: string;
   readonly player?: string;

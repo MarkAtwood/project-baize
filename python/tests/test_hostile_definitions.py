@@ -384,3 +384,75 @@ class TestExtraFields:
         data["game"]["extra_field"] = {"nested": True}
         defn = _parse(data)
         assert defn.game.name == "Test"
+
+
+# ---------------------------------------------------------------------------
+# Audiences that are not seats
+#
+# A private role resolving to nobody used to parse cleanly and then hide the
+# zone from every player, so a deliberate group and a typo for "owner" were
+# indistinguishable and neither was an error. A group must now be declared.
+# ---------------------------------------------------------------------------
+
+def _load(data: dict) -> GameDefinition:
+    return GameDefinition.from_json(json.dumps(data), validate_schema=False)
+
+
+def _with_private_zone(role: str, groups: dict | None = None) -> dict:
+    data = _minimal_data()
+    data["zones"]["secret"] = {
+        "zone_type": "set",
+        "visibility": {"private": role},
+    }
+    if groups is not None:
+        data["groups"] = groups
+    return data
+
+
+class TestPrivateRoleResolution:
+    def test_a_role_that_is_neither_seat_nor_group_is_rejected(self) -> None:
+        with pytest.raises((ParseError, ValidationError), match="spies"):
+            _load(_with_private_zone("spies"))
+
+    def test_a_misspelling_of_owner_is_rejected(self) -> None:
+        # The case the old model could not tell from a group.
+        with pytest.raises((ParseError, ValidationError), match="ownr"):
+            _load(_with_private_zone("ownr"))
+
+    def test_a_declared_group_is_accepted(self) -> None:
+        groups = {"spies": {"membership": "secret", "determined_by": "secret"}}
+        defn = _load(_with_private_zone("spies", groups))
+        assert defn.groups["spies"].membership == "secret"
+        assert defn.groups["spies"].determined_by == "secret"
+
+    @pytest.mark.parametrize("role", ["owner", "others", "A"])
+    def test_owner_others_and_a_seat_need_no_group(self, role: str) -> None:
+        _load(_with_private_zone(role))
+
+    def test_determined_by_must_name_a_real_zone(self) -> None:
+        groups = {"spies": {"membership": "secret", "determined_by": "nowhere"}}
+        with pytest.raises((ParseError, ValidationError), match="nowhere"):
+            _load(_with_private_zone("spies", groups))
+
+    def test_a_group_no_zone_uses_is_rejected(self) -> None:
+        # More likely a rename left half-finished than a decision.
+        data = _minimal_data()
+        data["groups"] = {"ghosts": {"membership": "secret", "determined_by": "board"}}
+        with pytest.raises((ParseError, ValidationError), match="ghosts"):
+            _load(data)
+
+    def test_membership_is_an_enum_of_two_values(self) -> None:
+        groups = {"spies": {"membership": "telepathic", "determined_by": "secret"}}
+        with pytest.raises((ParseError, ValidationError)):
+            _load(_with_private_zone("spies", groups))
+
+    def test_groups_round_trip_through_to_dict(self) -> None:
+        groups = {
+            "holder": {
+                "membership": "holder",
+                "determined_by": "secret",
+                "note": "whoever has the box",
+            }
+        }
+        defn = _load(_with_private_zone("holder", groups))
+        assert json.loads(defn.to_json())["groups"] == groups

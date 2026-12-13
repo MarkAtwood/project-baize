@@ -118,6 +118,57 @@ class PrivateVisibility:
 
 Visibility = Union[VisibilityTier, PrivateVisibility]
 
+GroupMembership = Literal["secret", "holder"]
+
+
+@dataclass
+class Group:
+    """A named audience that is not a seat.
+
+    A zone private to a group is served to nobody, which is the safe reading
+    and not a useful one. The declaration exists for two reasons: so that a
+    group name is distinguishable from a misspelling of ``owner``, which
+    previously hid a zone from everyone with no error; and so that the state
+    fixing the audience is named, for a transport that can deliver what this
+    engine cannot.
+
+    ``membership`` says why the audience is unresolvable, which is what tells
+    a transport which construction it needs:
+
+    - ``secret``: membership is fixed by hidden state and is itself a secret.
+      Who the spies are is the thing the roster hides, so deciding whether a
+      viewer may read it requires the answer it protects. No function over
+      public structure can resolve this, in this language or any other.
+    - ``holder``: membership follows whoever currently holds a component, so
+      the audience changes hands. Computable from public state, unlike
+      ``secret``, but not by a redaction function, which is deliberately
+      given no access to game logic.
+    """
+
+    membership: GroupMembership
+    determined_by: str
+    note: str | None = None
+
+    @staticmethod
+    def from_dict(d: dict[str, Any]) -> Group:
+        membership = d["membership"]
+        if membership not in ("secret", "holder"):
+            raise ValueError(f"invalid group membership: {membership!r}")
+        return Group(
+            membership=membership,
+            determined_by=d["determined_by"],
+            note=d.get("note"),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "membership": self.membership,
+            "determined_by": self.determined_by,
+        }
+        if self.note is not None:
+            out["note"] = self.note
+        return out
+
 
 def _visibility_from_raw(raw: object) -> Visibility:
     if isinstance(raw, str):
@@ -1017,6 +1068,7 @@ class GameDefinition:
     visibility_transitions: list[VisibilityTransitionRule] = field(default_factory=list)
     triggers: dict[str, TriggerDef] = field(default_factory=dict)
     resources: dict[str, ResourceDef] = field(default_factory=dict)
+    groups: dict[str, Group] = field(default_factory=dict)
 
     @classmethod
     def from_json(cls, json_str: str, *, validate_schema: bool = True) -> GameDefinition:
@@ -1071,6 +1123,10 @@ class GameDefinition:
                 for k, v in d.get("resources", {}).items()
             }
 
+            groups = {
+                k: Group.from_dict(v) for k, v in d.get("groups", {}).items()
+            }
+
             defn = cls(
                 game=GameMetadata.from_dict(d["game"]),
                 zones=zones,
@@ -1089,6 +1145,7 @@ class GameDefinition:
                 visibility_transitions=vis_transitions,
                 triggers=triggers,
                 resources=resources,
+                groups=groups,
             )
             defn.validate()
             return defn
@@ -1188,6 +1245,44 @@ class GameDefinition:
                     f"visibility_transition references unknown phase {vt.phase!r}"
                 )
 
+        # Every audience a zone names must be one this model can account
+        # for. Before this check a role that was neither "owner", nor
+        # "others", nor a seat fell through to a comparison against the
+        # viewer's name, failed for everyone, and hid the zone in silence, so
+        # a deliberate group and a typo for "owner" were indistinguishable and
+        # neither produced an error.
+        seats: set[str] = (
+            set(self.game.players) if isinstance(self.game.players, list) else set()
+        )
+        for zone_name, zone in self.zones.items():
+            if not isinstance(zone.visibility, PrivateVisibility):
+                continue
+            role = zone.visibility.private
+            if role in ("owner", "others") or role in seats or role in self.groups:
+                continue
+            raise ValidationError(
+                f"zone {zone_name!r} is private to {role!r}, which is not "
+                f'"owner", not "others", not a declared player and not a '
+                f"declared group, so the zone would be hidden from everyone"
+            )
+
+        for group_name, group in self.groups.items():
+            if group.determined_by not in self.zones:
+                raise ValidationError(
+                    f"group {group_name!r} is determined_by "
+                    f"{group.determined_by!r}, which is not a declared zone"
+                )
+            used = any(
+                isinstance(z.visibility, PrivateVisibility)
+                and z.visibility.private == group_name
+                for z in self.zones.values()
+            )
+            if not used:
+                raise ValidationError(
+                    f"group {group_name!r} is declared and no zone is private "
+                    f"to it, so nothing it says can take effect"
+                )
+
         # Partnership validation
         if self.partnerships:
             seen_players: set[str] = set()
@@ -1241,4 +1336,6 @@ class GameDefinition:
             out["triggers"] = {k: v.to_dict() for k, v in self.triggers.items()}
         if self.resources:
             out["resources"] = {k: v.to_dict() for k, v in self.resources.items()}
+        if self.groups:
+            out["groups"] = {k: v.to_dict() for k, v in self.groups.items()}
         return out

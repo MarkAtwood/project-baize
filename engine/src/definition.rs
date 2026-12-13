@@ -30,6 +30,9 @@ pub struct GameDefinition {
     pub triggers: IndexMap<String, TriggerDef>,
     #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
     pub resources: IndexMap<String, ResourceDef>,
+    /// Audiences that are not seats: see [`Group`].
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub groups: IndexMap<String, Group>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -45,6 +48,48 @@ pub struct GameMetadata {
 pub enum Players {
     Named(Vec<String>),
     Range { min: u32, max: u32 },
+}
+
+/// How a group's membership is fixed.
+///
+/// Both values describe an audience that [`crate::visibility`] cannot
+/// compute, for two different reasons, and the distinction is what tells a
+/// transport which construction has to deliver the zone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GroupMembership {
+    /// Membership is fixed by hidden state, and is itself a secret.
+    ///
+    /// Who the spies are is the thing `spy_roster` exists to hide, so
+    /// deciding whether a viewer may read it requires first knowing the
+    /// answer it protects. No function over public structure can resolve
+    /// this, in this language or any other.
+    Secret,
+    /// Membership follows whoever currently holds a component.
+    ///
+    /// Mafia de Cuba's box is readable by the player holding it and by
+    /// nobody else, so the audience changes hands as the box does. This is
+    /// computable from public state, unlike `Secret`, but not by a
+    /// redaction function: that function is deliberately given no access to
+    /// game logic.
+    Holder,
+}
+
+/// A named audience whose membership the engine cannot resolve.
+///
+/// A zone private to a group is served to nobody, which is the safe reading
+/// and not a useful one: the point of declaring the group is to say that the
+/// audience is real and to name the state that fixes it, so that a transport
+/// with the right construction can deliver what this engine cannot. Without
+/// this declaration a group name and a misspelling of `owner` were the same
+/// thing, and both silently hid a zone from everybody.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Group {
+    pub membership: GroupMembership,
+    /// The zone whose contents fix who belongs to this group.
+    pub determined_by: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -824,6 +869,51 @@ impl GameDefinition {
                 return Err(BaizeError::Validation(format!(
                     "visibility_transitions[{i}] references unknown phase {:?}",
                     phase_name
+                )));
+            }
+        }
+
+        // Every audience a zone names must be one the engine can account
+        // for. Before this check a role that was neither "owner", nor
+        // "others", nor a seat fell through to a comparison against the
+        // viewer's name, failed for everyone, and hid the zone in silence --
+        // so a deliberate group and a typo for "owner" were indistinguishable
+        // and neither produced an error.
+        for (zone_name, zone) in &self.zones {
+            let Visibility::Private { private } = &zone.visibility else {
+                continue;
+            };
+            if private == "owner" || private == "others" {
+                continue;
+            }
+            if player_names.contains(&private.as_str()) {
+                continue;
+            }
+            if self.groups.contains_key(private.as_str()) {
+                continue;
+            }
+            return Err(BaizeError::Validation(format!(
+                "zone {zone_name:?} is private to {private:?}, which is not \
+                 \"owner\", not \"others\", not a declared player and not a \
+                 declared group, so the zone would be hidden from everyone"
+            )));
+        }
+
+        for (group_name, group) in &self.groups {
+            if !self.zones.contains_key(&group.determined_by) {
+                return Err(BaizeError::Validation(format!(
+                    "group {group_name:?} is determined_by {:?}, which is not a \
+                     declared zone",
+                    group.determined_by
+                )));
+            }
+            let used = self.zones.values().any(|z| {
+                matches!(&z.visibility, Visibility::Private { private } if private == group_name)
+            });
+            if !used {
+                return Err(BaizeError::Validation(format!(
+                    "group {group_name:?} is declared and no zone is private to \
+                     it, so nothing it says can take effect"
                 )));
             }
         }
