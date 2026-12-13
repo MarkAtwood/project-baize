@@ -476,9 +476,12 @@ catalogue where the natural operation is a comparison rather than a reveal,
 which is worth knowing: `guides/equality-test.md` exists and the
 greater-than case does not.
 
-**`modern-art`** puts a hidden *quantity* in the catalogue for the first
-time — money, as a private counter — and runs five auctions over it. Four
-bind. **`indian-poker`** gives the inverted deal a second game, so the
+**`modern-art`** runs five auctions over a hidden *quantity* — money, as a
+private counter. Four of the five bind. It is the second game with a
+private counter, not the first: `power-grid` already keeps each player's
+Elektro secret. In both, every increment is public — a winning bid, a
+payout from a table — and only the running total is hidden. No game in the
+catalogue changes a quantity by an amount the other players do not learn. **`indian-poker`** gives the inverted deal a second game, so the
 hardest gap no longer rests on one cooperative card game. **`zendo`** hides
 a predicate rather than a token, and is only playable at all because the
 rule is dealt from a published deck: an invented rule in natural language
