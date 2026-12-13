@@ -1,0 +1,12 @@
+{
+  "id": "baize-kx98",
+  "title": "Two definitions of Carcassonne, under two names",
+  "description": "games/carcassonne.json and games/tile-kingdoms.json are both in the corpus and are both the same game, independently written: the rule names are identical and 80 of 103 leaf paths differ. tile-kingdoms is the richer of the two -- it has component counts, tile edge properties and notes that carcassonne.json lacks -- while carcassonne.json has an edge_matching entry in client_verifiable that tile-kingdoms does not, and the two use different zone names for the deck (tile_deck against draw_pile). Each has its own test file: python/tests/test_carcassonne.py and a reference in python/tests/test_notation.py, plus EXAMPLES.md pointing at tile-kingdoms and scripts/PROMPT-build-felt.md at carcassonne.\n\nThe second name exists for no good reason. baize-xzo asked for the rename on the grounds that Carcassonne is trademarked by Hans im Glueck, and that premise does not survive contact with the project's own stated position. README.md says game rules are not subject to intellectual property protection and that trademarked names are used descriptively to identify the games whose rules are implemented, and the catalogue names Yahtzee(TM) and Zendo(TM) outright. A name is also not copyrightable subject matter at all (37 CFR 202.1(a)), and using a mark to identify the proprietor's own product is nominative use.\n\nSo the fix is one definition, named Carcassonne, consistent with the rest of the catalogue. Which content survives is a judgement call, not a mechanical merge: tile-kingdoms has more of the game in it and carcassonne.json has at least one entry it lacks, so they need reconciling rather than one being deleted. The test files need the same treatment.\n\nSee also baize-th4, which asks to rename Battleship to Naval Battle on the same premise and has not been acted on, and baize-xat, which describes Blokus as 'the game commonly known by a trademarked name' rather than naming it. All three rest on the same mistake.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "bug",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T21:56:59.652236084Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T21:56:59.652236084Z"
+}
