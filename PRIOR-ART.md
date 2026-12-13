@@ -3,6 +3,13 @@
 Comprehensive assessment of existing systems, what they got right, and why
 none of them solve the specific problem we're addressing.
 
+**Verified 2026-12-13** against primary sources. Every entry below was
+checked; nine claims were wrong, including two that this project's
+positioning rested on, and those are marked in place rather than quietly
+deleted. Vendor figures (game counts, module counts, part counts) drift
+monthly: treat every number here as "as of the verification date" and
+re-check before citing one in writing.
+
 ## The Problem Nobody Solved
 
 A declarative game description designed around the client/server trust
@@ -351,19 +358,31 @@ they had no implementation. All three were wrong.
 
 ### Vassal Engine
 
-- **Origin**: 2003-present. Open source. Large community.
+- **Origin**: began as Virtual Advanced Squad Leader (VASL) in **1996**,
+  Rodney Kinney; the generic Vassal engine was established by the end of
+  **2002**. "2003" was wrong. GNU LGPL v2.1 or later.
 - **Approach**: Shared virtual tabletop — pieces you can move, no rules.
 
 **What they got right:**
 - Battle-tested component model (counters, cards, dice, hex maps, boards)
-- Proven at scale: thousands of game modules
+- Proven at scale: **3,200+ modules** (vendor figure; the library was
+  restructured in 2025, so older counts in circulation are stale)
 - Shows that designers WANT a generic game platform
 - Module format is well-understood (ZIP with XML + images)
-- Network play works (peer-to-peer state sync)
+- Network play works, but **not peer-to-peer by default**: "Most Vassal
+  games are played in real time on the Vassal Server", which the project
+  runs. Direct P2P is an opt-in alternative requiring a preference change
+  and exchanged addresses. The server only relays — it arbitrates nothing.
 
 **Why it's not enough:**
 - Zero rules enforcement — humans must enforce rules themselves
-- State sync is "last writer wins" — no conflict resolution
+- No conflict resolution — but **not** by "last writer wins", which no
+  Vassal document describes. The real mechanism is per-action command
+  broadcast plus an explicit *manual* whole-state resync against a chosen
+  peer: "any side selection, piece movement and map selections you have
+  performed will be reset and replaced with the game information of the
+  player you synchronized to." No merge and no validation, so the
+  conclusion stands and the mechanism was mis-stated.
 - No validation, no cheating prevention
 - Legacy codebase (Java Swing era)
 - Module format is presentation-focused, not rules-focused
@@ -381,7 +400,8 @@ they had no implementation. All three were wrong.
 **What they got right:**
 - Proves massive demand for generic tabletop platform
 - Lua scripting for automation (closest to "programmable rules")
-- Workshop ecosystem (thousands of community game mods)
+- Workshop ecosystem — **tens of thousands** of mods (37,389 Board Games
+  and 28,350 Card Games items, categories overlapping)
 - Network multiplayer works
 
 **Why it's not enough:**
@@ -395,7 +415,10 @@ they had no implementation. All three were wrong.
 
 ### BoardGameArena
 
-- **Origin**: 2010. Commercial web platform. 500+ games.
+- **Origin**: 2010, Grégory Isabelli and Emmanuel Colin. **Acquired by
+  Asmodee on 11 February 2021** — this document never named an owner.
+  **1,474 games** today (1,188 public + 286 beta); "500+" was years stale,
+  and 227 were added in 2025 alone.
 - **Approach**: PHP/JS per-game implementation, centralized server.
 
 **What they got right:**
@@ -405,11 +428,25 @@ they had no implementation. All three were wrong.
 - Real-time and asynchronous play
 
 **Why it's not enough:**
-- Every game is a bespoke PHP implementation — no reusable language
+- Every game is a bespoke implementation — PHP server logic plus a
+  per-game JS/TS client — with no reusable language
 - Adding a game requires a full development project
 - Closed ecosystem (must be accepted by BGA team)
 - No declarative layer — it's just a web app framework for games
-- No client-side validation — every action round-trips to server
+- ~~No client-side validation — every action round-trips to server~~
+  **This was wrong, and it is the second-worst error in this document.**
+  BGA Studio has client-side `this.checkAction()` alongside the server's
+  `self::checkAction()`, and **client states** —
+  `this.setClientState("client_playerPicksLocation", ...)` — which resolve
+  multi-step interactions locally with no round-trip and no state change
+  visible to other players. BGA's own dev blog calls `setClientState`
+  "often the simplest, and best, choice", at the cost of duplicating
+  validation client-side.
+
+  The accurate criticism is narrower: BGA is **server-authoritative**, and
+  its client-side validation is *duplicated by hand per game* rather than
+  derived from a shared declaration. That duplication is the thing this
+  schema removes. Do not claim BGA has no client-side validation.
 
 ---
 
@@ -536,12 +573,12 @@ Two caveats kept deliberately:
 | Partake (not citable) | Yes | No | No | Partial | Partial | No | No |
 | Regular Boardgames | Yes | No | **No** | No | No | Yes | No |
 | Regular Games | Yes | No | Yes | No | No | Research | No |
-| Vassal | No | P2P | No | Yes | No | Yes | No |
+| Vassal | No | Central server (P2P optional) | No | Yes | No | Yes | No |
 | TTS | No | Client/Server | No | Physics | No | Yes | No |
-| BGA | No | Server-auth | Implicit | Bespoke | Bespoke | Yes | No |
-| Screentop.gg | No | Client/Server | No | Yes | No | Yes | No |
-| The Game Crafter | No | No | No | Yes (2967) | No | Mfg only | No |
-| Tabletopia | No | Client/Server | No | Yes | No | Yes | No |
+| BGA | No | Server-auth (+ client states) | Implicit | Bespoke | Bespoke | Yes | No |
+| Screentop.gg | No | undocumented | undocumented | Yes | No | Yes | No |
+| The Game Crafter | No | No | No | Yes (~2,900) | No | Mfg only | No |
+| Tabletopia | No | undocumented | No | Yes | No | Yes | No |
 | **Baize** | **Yes** | **Yes** | **Yes** | **Yes** | **Yes** | **Yes** | **Yes** |
 
 ## What We Steal
@@ -566,6 +603,6 @@ Two caveats kept deliberately:
 | BGA | Static material / dynamic state separation | Schema (cached) vs state (live) |
 | BGA | Deck, Stock, Zone framework primitives | Our zone types map 1:1 |
 | Ludax | Declarative → compiled execution | But target WASM, not GPU |
-| Screentop.gg | Asset→Component→Variant→Object hierarchy | Template→Type→Instance→Placement |
-| The Game Crafter | Physical form-factor catalog (2,967 pieces) | Optional `physical` metadata per component |
-| Tabletopia | Real-world dimensions, 3D mesh support | Physical size for AR/manufacturing export |
+| Screentop.gg | Component→Variant→Object hierarchy (their terms; "Asset" is an image a Variant references, not the parent — the four-level chain was our gloss) | Template→Type→Instance→Placement |
+| The Game Crafter | Physical form-factor catalog (~2,900 parts as of 2026-12; the figure drifts monthly and "2,967" matched no snapshot. The "92 meeple shapes" claim is unverifiable — drop it) | Optional `physical` metadata per component |
+| Tabletopia | Real-world dimensions ("1 world unit = 1 cm") and .OBJ mesh upload, the latter gated to Designer Pro | Physical size for AR/manufacturing export |

@@ -35,12 +35,15 @@ statement of who may be *trusted* to compute a percept, no network
 protocol. See [PRIOR-ART.md](PRIOR-ART.md) for the comparison in full,
 including the several axes on which this camp is ahead of this schema.
 
-**The platform operators** (Board Game Arena, 500+ games) built game servers
-with full rules enforcement. But every game is an imperative PHP module
-written against their proprietary framework. The rules live in server code,
-not in a portable description. The client is dumb — it renders what the
-server tells it. You can't validate a move locally, highlight legal targets,
-or play offline. And you can't take your game to another platform.
+**The platform operators** (Board Game Arena, 1,474 games, Asmodee-owned
+since 2021) built game servers with full rules enforcement. But every game
+is an imperative PHP module plus a hand-written JS/TS client, against their
+proprietary framework. The rules live in server code, not in a portable
+description. BGA *does* have client-side validation — `checkAction()` and
+client states resolve multi-step interactions locally — but it is
+**duplicated by hand, per game**, rather than derived from one declaration,
+and the server remains authoritative. You can't play offline, and you can't
+take your game to another platform.
 
 **The tabletop simulators** (Vassal, Tabletop Simulator, Screentop.gg) built
 shared digital surfaces. Vassal has been battle-tested since 2003 with
@@ -50,8 +53,8 @@ shared whiteboards where players self-police. You can't run a rated
 tournament on a system that can't detect an illegal move.
 
 **The component catalogers** (The Game Crafter, Tabletopia) built exhaustive
-taxonomies of physical game pieces — 2,967 components, 92 meeple shapes,
-dimensions in millimeters. Tabletopia added 3D rendering with real-world
+taxonomies of physical game pieces — ~2,900 catalogued parts, real-world
+dimensions ("1 world unit = 1 cm"). Tabletopia added 3D rendering with real-world
 scale. But they describe *things*, not *rules*. A catalog entry for a chess
 pawn tells you it's 34mm tall. It doesn't tell you it moves forward one
 square, captures diagonally, promotes on the eighth rank, and can be taken
