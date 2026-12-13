@@ -2,11 +2,13 @@
   "id": "baize-ilc4",
   "title": "Component facing is ignored by visibility redaction",
   "description": "Components carry facing (face_up / face_down) and transition.rs flips it, but engine/src/visibility.rs never reads it: redaction is purely per zone. So a face-down card standing in a public zone is fully visible to every viewer in the filtered state. mahjong declares exactly that -- its melds zone is public and its note says 'Concealed kan also stored here but face down' -- so a concealed kan leaks. Eleven games set facing; the ones whose face-down components live in public zones are the exposed ones. Either redaction must honour facing, or facing must be documented as decorative and those games must move the components into a private zone.",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "issue_type": "bug",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T07:52:50.108558417Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T07:52:50.108558417Z"
+  "updated_at": "2026-12-13T08:22:08.787838815Z",
+  "closed_at": "2026-12-13T08:22:08.787838815Z",
+  "close_reason": "Closed"
 }

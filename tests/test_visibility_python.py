@@ -160,6 +160,29 @@ def redacted_zone(zone: ZoneState, count: int) -> ZoneState:
     return zone
 
 
+def private_role_admits(role: str, owner: str | None, viewer: str) -> bool:
+    """Decide whether ``viewer`` may read a zone that is private to ``role``.
+
+    Mirrors ``private_role_admits`` in engine/src/visibility.rs. Three forms
+    of role are resolved, and the model has no others:
+
+    - ``"owner"``: the player whose instance of a per-player zone this is.
+    - ``"others"``: every player except that one, which is Hanabi's hand.
+    - anything else: a seat, the one player who may see it, which is
+      Mastermind's codemaker or Scotland Yard's Mr X.
+
+    A role naming no seat resolves to False, so the zone is readable by
+    nobody but the server. The catalogue's remaining uses name an audience
+    the game's own hidden state picks out, such as ``{private: spies}``,
+    and this model cannot resolve those without knowing the secret.
+    """
+    if role == "owner":
+        return owner is not None and owner == viewer
+    if role == "others":
+        return owner is not None and owner != viewer
+    return role == viewer
+
+
 def filter_for_viewer(
     full_state: GameState,
     viewer: str,
@@ -169,7 +192,8 @@ def filter_for_viewer(
 
     - public zones: all components included
     - hidden zones: components stripped, only count retained
-    - private zones (owner): owner sees contents, others see only count
+    - private zones: whoever the role admits sees the contents, everyone else
+      sees only the count; see private_role_admits for the three roles
     - server ("__server__"): sees everything
     """
     if viewer == "__server__":
@@ -192,8 +216,12 @@ def filter_for_viewer(
             count = zone_component_count(filtered.zones[zone_name])
             filtered.zones[zone_name] = redacted_zone(filtered.zones[zone_name], count)
         elif isinstance(vis, PrivateVisibility):
-            count = zone_component_count(filtered.zones[zone_name])
-            filtered.zones[zone_name] = redacted_zone(filtered.zones[zone_name], count)
+            # A shared zone has no owner, so only a seat can read it.
+            if not private_role_admits(vis.private, None, viewer):
+                count = zone_component_count(filtered.zones[zone_name])
+                filtered.zones[zone_name] = redacted_zone(
+                    filtered.zones[zone_name], count
+                )
 
     # Filter per-player zones
     for player_name, player_state in filtered.players.items():
@@ -213,8 +241,7 @@ def filter_for_viewer(
                     player_state.zones[zone_name], count
                 )
             elif isinstance(vis, PrivateVisibility):
-                is_owner = vis.private == "owner" and player_name == viewer
-                if not is_owner:
+                if not private_role_admits(vis.private, player_name, viewer):
                     count = zone_component_count(player_state.zones[zone_name])
                     player_state.zones[zone_name] = redacted_zone(
                         player_state.zones[zone_name], count
@@ -516,3 +543,116 @@ class TestNoLeaks:
         assert "card-9H" in json_str, "bob should see his own card-9H"
         assert "card-KD" in json_str, "bob should see his own card-KD"
         assert "card-AH" in json_str, "bob should see public card-AH"
+
+
+class TestInvertedPrivateZone:
+    """A zone private to "others" is the one zone its owner may not read.
+
+    Indian Poker is this with one card and Hanabi is this with five, and no
+    other visibility in the model can express it: "hidden" would keep the
+    card from everyone and "owner" would show it to exactly the wrong
+    player.
+    """
+
+    def test_owner_does_not_read_their_own_forehead(self) -> None:
+        vectors = load_vectors()
+        session = build_session(vectors)
+        definition = build_game_definition(vectors)
+        full_state = session.to_wire_state()
+
+        view = filter_for_viewer(full_state, "alice", definition)
+        alice = view.players.get("alice")
+        assert alice is not None and alice.zones is not None
+        own = alice.zones.get("forehead")
+        assert own is not None
+        assert zone_component_ids(own) == []
+        assert own.count == 1, "the count stays: alice knows a card is there"
+
+    def test_every_other_seat_reads_it(self) -> None:
+        vectors = load_vectors()
+        session = build_session(vectors)
+        definition = build_game_definition(vectors)
+        full_state = session.to_wire_state()
+
+        view = filter_for_viewer(full_state, "alice", definition)
+        bob = view.players.get("bob")
+        assert bob is not None and bob.zones is not None
+        other = bob.zones.get("forehead")
+        assert other is not None
+        assert set(zone_component_ids(other)) == {"card-8D"}
+
+    def test_the_same_from_the_other_seat(self) -> None:
+        vectors = load_vectors()
+        session = build_session(vectors)
+        definition = build_game_definition(vectors)
+        full_state = session.to_wire_state()
+
+        view = filter_for_viewer(full_state, "bob", definition)
+        bob = view.players.get("bob")
+        alice = view.players.get("alice")
+        assert bob is not None and bob.zones is not None
+        assert alice is not None and alice.zones is not None
+        own = bob.zones.get("forehead")
+        other = alice.zones.get("forehead")
+        assert own is not None and other is not None
+        assert zone_component_ids(own) == []
+        assert set(zone_component_ids(other)) == {"card-7D"}
+
+
+class TestSeatPrivateSharedZone:
+    """A shared zone private to a named seat is read by that seat alone.
+
+    Mastermind's codemaker knows the code they set and Scotland Yard's Mr X
+    knows where Mr X is. Both are shared zones naming one seat, and until
+    the role was resolved they were kept from every player, including the
+    one player whose secret it is.
+    """
+
+    def test_the_named_seat_reads_it(self) -> None:
+        vectors = load_vectors()
+        session = build_session(vectors)
+        definition = build_game_definition(vectors)
+        full_state = session.to_wire_state()
+
+        view = filter_for_viewer(full_state, "alice", definition)
+        code = view.zones.get("secret_code")
+        assert code is not None
+        assert set(zone_component_ids(code)) == {"card-AC"}
+
+    def test_every_other_seat_reads_the_count_only(self) -> None:
+        vectors = load_vectors()
+        session = build_session(vectors)
+        definition = build_game_definition(vectors)
+        full_state = session.to_wire_state()
+
+        view = filter_for_viewer(full_state, "bob", definition)
+        code = view.zones.get("secret_code")
+        assert code is not None
+        assert zone_component_ids(code) == []
+        assert code.count == 1, "the count stays"
+
+    def test_a_role_naming_no_seat_is_readable_by_nobody(self) -> None:
+        """The safe direction for an unresolvable role, and for a typo.
+
+        The catalogue also declares zones private to an audience the game's
+        own hidden state picks out: ``{private: spies}`` in The Resistance,
+        ``{private: werewolves}``, ``{private: holder}`` in Mafia de Cuba.
+        This model cannot resolve those without knowing the secret itself,
+        so it keeps them from every player rather than guessing.
+        """
+        vectors = load_vectors()
+        vectors["game_definition"]["zones"]["secret_code"]["visibility"] = {
+            "private": "spies"
+        }
+        session = build_session(vectors)
+        definition = build_game_definition(vectors)
+        full_state = session.to_wire_state()
+
+        for viewer in ("alice", "bob"):
+            view = filter_for_viewer(full_state, viewer, definition)
+            code = view.zones.get("secret_code")
+            assert code is not None
+            assert zone_component_ids(code) == [], (
+                f"{viewer} must not read a zone whose audience "
+                f"this model cannot resolve"
+            )

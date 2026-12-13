@@ -1171,6 +1171,22 @@ class GameDefinition:
                     f"visibility_transition new_visibility must be "
                     f"'public' or 'hidden', got {vt.new_visibility!r}"
                 )
+            # A transition is applied when its phase is entered and at no
+            # other time, so one without a phase can never fire, and one
+            # naming a phase this game does not have cannot either. The
+            # trigger field is a note for a reader and is deliberately not
+            # evaluated: the two engines implement different subsets of
+            # CEL, and disagreeing about visibility would show two clients
+            # different states.
+            if vt.phase is None:
+                raise ValidationError(
+                    f"visibility_transition on zone {vt.zone!r} has no phase, "
+                    f"so it could never be applied"
+                )
+            if not any(phase.name == vt.phase for phase in self.phases):
+                raise ValidationError(
+                    f"visibility_transition references unknown phase {vt.phase!r}"
+                )
 
         # Partnership validation
         if self.partnerships:

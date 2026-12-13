@@ -4,6 +4,34 @@ use crate::definition::{GameDefinition, Visibility, VisibilityTier};
 use crate::runtime::{FogState, RuntimeZone};
 use crate::state::{GameState, ZoneState};
 
+/// Decide whether `viewer` may read a zone that is private to `role`.
+///
+/// Three forms of `role` are resolved here, and the model has no others:
+///
+/// - `"owner"`: the player whose instance of a per-player zone this is. The
+///   ordinary hand.
+/// - `"others"`: every player except that one. The inverted hand -- Hanabi,
+///   where you see every hand but your own, and Indian Poker, where the card
+///   is held facing out.
+/// - anything else: a seat, read as the name of the one player who may see
+///   it. Mastermind's codemaker knows the code they set, Scotland Yard's
+///   Mr X knows where Mr X is, Zendo's master holds the rule.
+///
+/// A role that is none of these and names no seat resolves to false, so the
+/// zone is readable by nobody but the server. That is deliberate: the
+/// remaining uses in the catalogue name an audience the game's own hidden
+/// state picks out -- `{private: spies}`, `{private: werewolves}`,
+/// `{private: holder}` -- and this model cannot resolve those without
+/// knowing the secret itself. Hiding such a zone from everyone is the safe
+/// reading of a declaration this function cannot honour.
+fn private_role_admits(role: &str, owner: Option<&str>, viewer: &str) -> bool {
+    match role {
+        "owner" => owner == Some(viewer),
+        "others" => owner.is_some_and(|o| o != viewer),
+        seat => seat == viewer,
+    }
+}
+
 /// Resolve effective visibility for a zone, checking runtime overrides first.
 fn effective_visibility<'a>(
     zone_name: &str,
@@ -24,7 +52,8 @@ fn effective_visibility<'a>(
 /// Visibility rules:
 /// - public zones: all components included
 /// - hidden zones: components stripped, only count retained
-/// - private zones: owner sees contents, others see only count
+/// - private zones: whoever the role admits sees the contents, everyone else
+///   sees only the count. See [`private_role_admits`] for the three roles.
 /// - server (`"__server__"`) sees everything
 ///
 /// Runtime overrides in `full_state.visibility_overrides` take precedence
@@ -82,12 +111,16 @@ pub fn filter_for_viewer_with_fog(
                     .zones
                     .insert(zone_name.clone(), redacted_zone(zone_state, count));
             }
-            Some(Visibility::Private { .. }) => {
-                // Shared zone marked private: treat as hidden for all players
-                let count = zone_component_count(zone_state);
-                filtered
-                    .zones
-                    .insert(zone_name.clone(), redacted_zone(zone_state, count));
+            Some(Visibility::Private { private }) => {
+                // A shared zone has no owner, so "owner" and "others" name
+                // nobody and only a seat can read it: Mastermind's secret
+                // code, Scotland Yard's Mr X position, Zendo's rule.
+                if !private_role_admits(private, None, viewer) {
+                    let count = zone_component_count(zone_state);
+                    filtered
+                        .zones
+                        .insert(zone_name.clone(), redacted_zone(zone_state, count));
+                }
             }
         }
     }
@@ -115,8 +148,7 @@ pub fn filter_for_viewer_with_fog(
                         .insert(zone_name.clone(), redacted_zone(zone_state, count));
                 }
                 Some(Visibility::Private { private }) => {
-                    let is_owner = private == "owner" && player_name == viewer;
-                    if !is_owner {
+                    if !private_role_admits(private, Some(player_name), viewer) {
                         let count = zone_component_count(zone_state);
                         filtered_player
                             .zones

@@ -295,7 +295,7 @@
         },
         "draw_visibility": {
           "$ref": "#/$defs/visibility",
-          "description": "Visibility tier of items drawn from this zone."
+          "description": "Advisory: the visibility items take once drawn out of this zone. It does not change how this zone is filtered, and it need not be declared at all, because the zone an item is drawn into governs it. A zone whose next item is meant to be visible needs a separate zone for that item, as skip-bo does with stockpile_top."
         },
         "dynamic": {
           "type": "boolean",
@@ -430,7 +430,7 @@
         },
         "facing": {
           "type": "string",
-          "description": "Default facing (e.g. \"face_up\", \"face_down\")."
+          "description": "Default facing (e.g. \"face_up\", \"face_down\"). Display and rule state only. Visibility is decided per zone, so a face-down component in a public zone is visible to everyone; a component that must be secret belongs in a hidden or private zone."
         },
         "promotion": {
           "$ref": "#/$defs/promotion"
@@ -835,7 +835,7 @@
 
     "visibility_transition": {
       "type": "object",
-      "required": ["zone", "new_visibility"],
+      "required": ["zone", "new_visibility", "phase"],
       "additionalProperties": false,
       "properties": {
         "zone": {
@@ -847,20 +847,20 @@
           "description": "For per-player zones, the player whose zone instance changes."
         },
         "new_visibility": {
-          "description": "The new visibility for this zone.",
+          "description": "The new visibility for this zone. One-way: the zone keeps it for the rest of the game.",
           "type": "string",
           "enum": ["public", "hidden"]
         },
         "trigger": {
           "type": "string",
-          "description": "CEL expression or phase name that triggers this visibility change."
+          "description": "A note on what happens at that phase boundary. Not evaluated. Conditions are deliberately not supported here: the two engines implement different subsets of CEL, and disagreeing about visibility would show two clients different states. A reveal that is not at a phase boundary cannot be declared."
         },
         "phase": {
           "type": "string",
-          "description": "Phase during which this visibility change takes effect."
+          "description": "The phase whose entry applies this change. Required: a transition fires when the named phase is entered and at no other time, so one without a phase could never fire."
         }
       },
-      "description": "A rule for changing a zone's visibility during play. Triggered by phase transitions or conditions."
+      "description": "A rule for changing a zone's visibility during play, applied when a phase is entered."
     },
 
     "trigger_def": {

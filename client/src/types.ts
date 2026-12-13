@@ -37,8 +37,11 @@ export interface VisibilityTransition {
   readonly zone: string;
   readonly player?: string;
   readonly new_visibility: "public" | "hidden";
+  /** A note on what happens at that phase boundary. Not evaluated. */
   readonly trigger?: string;
-  readonly phase?: string;
+  /** Required: a transition is applied when this phase is entered, and at
+   * no other time, so one without a phase could never fire. */
+  readonly phase: string;
 }
 
 export interface GameMetadata {

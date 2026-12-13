@@ -28,6 +28,17 @@
         "capacity": 5,
         "visibility": { "private": "owner" }
       },
+      "forehead": {
+        "zone_type": "set",
+        "per_player": true,
+        "capacity": 1,
+        "visibility": { "private": "others" }
+      },
+      "secret_code": {
+        "zone_type": "set",
+        "capacity": 4,
+        "visibility": { "private": "alice" }
+      },
       "score": {
         "zone_type": "counter",
         "per_player": true,
@@ -97,6 +108,27 @@
         "component_type": "card",
         "properties": { "suit": "hearts", "rank": "7" },
         "zone": "discard",
+        "owner": null
+      },
+      {
+        "id": "card-7D",
+        "component_type": "card",
+        "properties": { "suit": "diamonds", "rank": "7" },
+        "zone": "forehead",
+        "owner": "alice"
+      },
+      {
+        "id": "card-8D",
+        "component_type": "card",
+        "properties": { "suit": "diamonds", "rank": "8" },
+        "zone": "forehead",
+        "owner": "bob"
+      },
+      {
+        "id": "card-AC",
+        "component_type": "card",
+        "properties": { "suit": "clubs", "rank": "A" },
+        "zone": "secret_code",
         "owner": null
       },
       {
@@ -302,6 +334,62 @@
           "bob": {
             "hand": ["card-5C", "card-9H", "card-KD"]
           }
+        }
+      }
+    },
+    {
+      "name": "inverted_private_zone_hidden_from_its_owner",
+      "description": "A zone private to \"others\" is the one zone its owner may not read: Alice does not see the card on her own forehead, and Bob does. Indian Poker is this, and Hanabi is this with five cards.",
+      "viewer": "alice",
+      "expected_visible": {
+        "player_zones": {
+          "bob": { "forehead": ["card-8D"] }
+        }
+      },
+      "expected_hidden": {
+        "player_zones": {
+          "alice": { "forehead": ["card-7D"] }
+        }
+      }
+    },
+    {
+      "name": "inverted_private_zone_symmetric_for_bob",
+      "description": "The same from the other seat: Bob reads Alice's forehead and not his own.",
+      "viewer": "bob",
+      "expected_visible": {
+        "player_zones": {
+          "alice": { "forehead": ["card-7D"] }
+        }
+      },
+      "expected_hidden": {
+        "player_zones": {
+          "bob": { "forehead": ["card-8D"] }
+        }
+      }
+    },
+    {
+      "name": "seat_private_shared_zone_visible_to_that_seat",
+      "description": "A shared zone private to a named seat is read by that seat and nobody else. Mastermind's codemaker knows the code they set; here the seat is alice.",
+      "viewer": "alice",
+      "expected_visible": {
+        "zones": {
+          "secret_code": ["card-AC"]
+        }
+      },
+      "expected_hidden": {
+        "zones": {}
+      }
+    },
+    {
+      "name": "seat_private_shared_zone_hidden_from_other_seats",
+      "description": "Every other seat sees the count and none of the contents.",
+      "viewer": "bob",
+      "expected_visible": {
+        "zones": {}
+      },
+      "expected_hidden": {
+        "zones": {
+          "secret_code": ["card-AC"]
         }
       }
     },

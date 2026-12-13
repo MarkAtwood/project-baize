@@ -440,3 +440,173 @@ fn filtered_view_never_leaks_hidden_component_properties() {
     );
     assert!(json.contains("card-AH"), "alice should see public card-AH");
 }
+
+#[test]
+fn inverted_private_zone_is_hidden_from_its_owner() {
+    // A zone private to "others" is the one zone its owner may not read.
+    // Indian Poker is this with one card, Hanabi with five, and no other
+    // visibility in the model can express it: "hidden" would keep it from
+    // everyone and "owner" would show it to exactly the wrong player.
+    let vectors = load_vectors();
+    let session = build_session(&vectors);
+    let def = build_game_definition(&vectors);
+    let full_state = session.to_wire_state();
+
+    let alice_view = filter_for_viewer(&full_state, "alice", &def);
+
+    let own = alice_view
+        .players
+        .get("alice")
+        .and_then(|p| p.zones.get("forehead"))
+        .expect("alice should have a forehead zone");
+    let own_ids: HashSet<String> = zone_component_ids(own).into_iter().collect();
+    assert!(
+        !own_ids.contains("card-7D"),
+        "alice must not read the card on her own forehead"
+    );
+    if let ZoneState::Set { count, .. } = own {
+        assert_eq!(
+            *count,
+            Some(1),
+            "the count stays: alice knows a card is there"
+        );
+    }
+
+    let other = alice_view
+        .players
+        .get("bob")
+        .and_then(|p| p.zones.get("forehead"))
+        .expect("bob should have a forehead zone");
+    let other_ids: HashSet<String> = zone_component_ids(other).into_iter().collect();
+    assert!(
+        other_ids.contains("card-8D"),
+        "alice must read the card on bob's forehead"
+    );
+}
+
+#[test]
+fn a_shared_zone_private_to_a_seat_is_read_by_that_seat_alone() {
+    // Mastermind's codemaker knows the code they set, and Scotland Yard's
+    // Mr X knows where Mr X is. Both are shared zones naming one seat, and
+    // before the role was resolved they were kept from every player,
+    // including the one player whose secret it is.
+    let vectors = load_vectors();
+    let session = build_session(&vectors);
+    let def = build_game_definition(&vectors);
+    let full_state = session.to_wire_state();
+
+    let alice_view = filter_for_viewer(&full_state, "alice", &def);
+    let code = alice_view
+        .zones
+        .get("secret_code")
+        .expect("secret_code zone");
+    let code_ids: HashSet<String> = zone_component_ids(code).into_iter().collect();
+    assert!(
+        code_ids.contains("card-AC"),
+        "the seat the zone names must read it"
+    );
+
+    let bob_view = filter_for_viewer(&full_state, "bob", &def);
+    let code = bob_view.zones.get("secret_code").expect("secret_code zone");
+    let code_ids: HashSet<String> = zone_component_ids(code).into_iter().collect();
+    assert!(
+        code_ids.is_empty(),
+        "every other seat reads the count and no contents"
+    );
+    if let ZoneState::Set { count, .. } = code {
+        assert_eq!(*count, Some(1), "the count stays");
+    }
+}
+
+#[test]
+fn a_private_role_naming_no_seat_is_readable_by_nobody() {
+    // The catalogue also declares zones private to an audience the game's
+    // own hidden state picks out: {private: spies} in The Resistance,
+    // {private: werewolves}, {private: holder} in Mafia de Cuba. This model
+    // cannot resolve those without knowing the secret, so it keeps them
+    // from every player rather than guessing. A typo in a role name lands
+    // here too, which is the safe direction for a typo to fail.
+    let vectors = load_vectors();
+    let mut def_value = vectors["game_definition"].clone();
+    def_value["zones"]["secret_code"]["visibility"] = serde_json::json!({ "private": "spies" });
+    let mut patched = vectors.clone();
+    patched["game_definition"] = def_value;
+
+    let session = build_session(&patched);
+    let def = build_game_definition(&patched);
+    let full_state = session.to_wire_state();
+
+    for viewer in ["alice", "bob"] {
+        let view = filter_for_viewer(&full_state, viewer, &def);
+        let code = view.zones.get("secret_code").expect("secret_code zone");
+        assert!(
+            zone_component_ids(code).is_empty(),
+            "{viewer} must not read a zone whose audience this model cannot resolve"
+        );
+    }
+}
+
+#[test]
+fn a_face_down_component_in_a_public_zone_is_still_visible() {
+    // Deliberate, and the reason Stratego's ranks and Mahjong's concealed
+    // kan had to become private zones rather than face-down components:
+    // redaction works per zone and never reads a component's facing. A
+    // reader who assumes otherwise writes a definition that leaks, so the
+    // assumption is pinned here rather than left to be discovered.
+    let vectors = load_vectors();
+    let mut session = build_session(&vectors);
+    let def = build_game_definition(&vectors);
+
+    // Turn a card in the public community zone face down.
+    let cid = session
+        .runtime
+        .components
+        .iter()
+        .find(|c| c.string_id == "card-AH")
+        .map(|c| c.id)
+        .expect("card-AH exists");
+    session
+        .runtime
+        .components
+        .get_mut(cid)
+        .expect("card-AH")
+        .facing = Some(Facing::FaceDown);
+
+    let full_state = session.to_wire_state();
+    for viewer in ["alice", "bob"] {
+        let view = filter_for_viewer(&full_state, viewer, &def);
+        let community = view.zones.get("community").expect("community zone");
+        assert!(
+            zone_component_ids(community).contains(&"card-AH".to_string()),
+            "{viewer} sees a face-down card in a public zone: facing is \
+             display and rule state, not secrecy"
+        );
+    }
+}
+
+#[test]
+fn draw_visibility_does_not_change_how_a_zone_is_filtered() {
+    // draw_visibility describes what items become once drawn out, which the
+    // zone they are drawn into already governs. It is advisory, so a hidden
+    // zone that declares a public draw stays hidden in full: the next item
+    // is not exposed. Carcassonne and Scrabble depend on that -- neither
+    // deck may show its next tile -- and Skip-Bo, whose top stock card is
+    // genuinely visible, needs a zone of its own for that one card.
+    let vectors = load_vectors();
+    let mut patched = vectors.clone();
+    patched["game_definition"]["zones"]["deck"]["draw_visibility"] = serde_json::json!("public");
+
+    let session = build_session(&patched);
+    let def = build_game_definition(&patched);
+    let full_state = session.to_wire_state();
+
+    let view = filter_for_viewer(&full_state, "alice", &def);
+    let deck = view.zones.get("deck").expect("deck zone");
+    assert!(
+        zone_component_ids(deck).is_empty(),
+        "a hidden zone declaring a public draw still hides every item"
+    );
+    if let ZoneState::OrderedStack { count, .. } = deck {
+        assert_eq!(*count, Some(3), "the count stays");
+    }
+}

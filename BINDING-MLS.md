@@ -49,7 +49,7 @@ mapping cannot carry.
 | `request_random` → `RandomResult` | Commit-reveal run + `RunOutput` | randomness §Uniform Integers |
 | Claim window timeout | Run deadline + abort with blame | core §Aborting a Run |
 | `timeout_result` | What a post-seal abort means | core requires the application to define this |
-| Time control (`seconds`, `increment`) | — | No construction; see "What Needs a Trusted Server" |
+| Time control (DESIGN.md item 9, not yet in the schema) | — | No construction; see "What Needs a Trusted Server" |
 
 ## Visibility Is the Hinge
 
@@ -171,14 +171,23 @@ cards a player chooses are private to them, then become private to the
 recipient while the passer still knows them. That is Sushi Go's hand pass,
 in a game that shipped long before.
 
-**Hidden state the zone model cannot carry (1 game, open).** `mahjong`
-declares its `melds` zone public and notes that a concealed kan sits there
-face down. Components do carry `facing`, and `transition.rs` flips it, but
-`visibility.rs` never reads it: redaction is per zone only. So a face-down
-component in a public zone is visible to everyone in the filtered state.
-Tracked as a bug; the fix is either to honour `facing` in redaction or to
-move those components into a private zone. The same blind spot is why
-Stratego's ranks had nowhere to go in the first place.
+**Hidden state the zone model cannot carry (1 game).** `mahjong` declared
+its `melds` zone public and noted that a concealed kan sat there face down.
+Components do carry `facing`, and `transition.rs` flips it, but
+`visibility.rs` never reads it: redaction is per zone only, so a face-down
+component in a public zone was visible to everyone in the filtered state.
+The same blind spot is why Stratego's ranks had nowhere to go in the first
+place.
+
+The fix is in the definition, not the engine. Making redaction depend on
+`facing` would mean a per-component visibility layer in both engines, in
+the wire format, in the client and in the shared vectors, to serve exactly
+one group of four tiles — and it would put secrecy in a field that any
+transition may flip. The kan now has its own per-player zone private to its
+owner, the schema says in as many words that `facing` is display and rule
+state and never secrecy, and an engine test asserts that a face-down
+component in a public zone is still visible to everyone, so that the
+decision is pinned where someone would otherwise re-derive it as a bug.
 
 **Reveals are prose, not declarations.** The schema has
 `visibility_transitions`, both engines implement it, the client types it —
@@ -188,8 +197,18 @@ was recorded nowhere a machine could read. Bridge's dummy is now declared,
 because it happens at a phase boundary, which is all either engine
 supports: both match on the phase being entered and ignore the schema's
 `trigger` field entirely. Scotland Yard's reveals on turns 3, 8, 13 and 18
-therefore still cannot be declared, which is filed as a bug against the
-engines rather than worked around in the definition.
+therefore still cannot be declared.
+
+`trigger` is now documented as a note and nothing more, and a transition
+with no phase is rejected at parse time by both engines instead of silently
+never firing. The alternative — evaluating `trigger` as a condition — was
+rejected on a parity ground that matters more here than the lost
+expressiveness: the Rust engine embeds a full CEL interpreter and the
+Python engine a hand-written subset of it, so a condition the one accepts
+and the other does not would show two clients different states. An
+expressiveness gap that is written down is safer than a divergence that is
+not, and a scheduled reveal remains the one thing in this schema that the
+binding wants and cannot read.
 
 **What this means for the numbers above.** They moved: the audit converted
 five `hidden` declarations into private ones and added four zones. More
@@ -523,7 +542,7 @@ heaviest tables are heavy: mahjong's 136-tile wall across four players, and
 scrabble's 100 tiles, each re-run on every reshuffle. Core Open Issue 4
 asks whether large groups should keep only a hash in the GroupContext.
 
-Perfect-information games cost nothing: 24 of the 76 definitions declare an
+Perfect-information games cost nothing: 24 of the 77 definitions declare an
 empty `server_only`, and for those an MLS group is a pure sequencer with no
 component enabled.
 
@@ -533,18 +552,29 @@ Three things, and only three. Each is scoped as narrowly as the evidence
 allows: in every case the *game* binds, and it is a specific service around
 it that does not.
 
-**1. Clocks faster than correspondence.** `time_control` with `seconds` and
-`increment` needs continuously attributable elapsed time per move. The core
-draft offers deadlines, a local-clock margin, and signed time proofs from
-drand or Roughtime for aborts — good enough for turn timeouts and claim
-windows, far too coarse for blitz or bullet. Chess itself is a
-zero-authority game; only its tournament clock needs a trusted timekeeper.
+**1. Clocks faster than correspondence.** No definition declares a time
+control and the schema has no field for one; this is a gap against
+DESIGN.md item 9, which plans a declared `time_control` type and settles
+the question by giving the server the clock ("Server owns clock state and
+enforcement"). A clock needs continuously attributable elapsed time per
+move. The core draft offers deadlines, a local-clock margin, and signed
+time proofs from drand or Roughtime for aborts — good enough for turn
+timeouts and claim windows, far too coarse for blitz or bullet. Chess
+itself is a zero-authority game; only its tournament clock needs a trusted
+timekeeper.
 
-**2. First-to-act races.** Uno's jump-in asks which of two players acted
-first. Commit order answers with the DS's preference, which is not a fair
-answer. Mahjong escapes because its rules resolve ties without timing; a
-rule that genuinely means "fastest hand wins" cannot be run zero-trust and
-should be declared server-only.
+**2. First-to-act races.** Three definitions open a claim window, and the
+window itself is not the problem: `mahjong` ranks ron over kan over pon
+over chi and breaks what remains by seat, so its rules resolve every tie
+without consulting arrival time. `cheat` and `coup` leave one tie each that
+rank cannot break — two players calling a bluff at the same moment, where
+it matters which of them called, because the caller takes the pile or loses
+the influence. Commit order answers with the DS's preference, which is not
+a fair answer; a seat-order tie-break would be, and is a rule change rather
+than a protocol. (Uno is widely played with a jump-in, which would be a
+genuine race; this catalogue's `uno` has no trigger and no claim window, so
+it binds as declared.) A rule that genuinely means "fastest hand wins"
+cannot be run zero-trust and should be declared server-only.
 
 `pit` is in the catalogue for this reason and no other. Its deal needs
 nothing unusual, and everything after the deal is a race: offers match

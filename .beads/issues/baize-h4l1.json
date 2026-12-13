@@ -1,0 +1,12 @@
+{
+  "id": "baize-h4l1",
+  "title": "tests/vectors/visibility.json test_cases are never executed",
+  "description": "Both visibility harnesses load only game_definition and setup from the vector file and then hand-write their assertions. The 15 entries under test_cases are documentation: no code reads them. Either drive both harnesses from test_cases, so that adding a case adds coverage in both languages at once, or stop calling them test cases.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T08:22:08.878962556Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T08:22:08.878962556Z"
+}

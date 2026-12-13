@@ -32,12 +32,19 @@
       "visibility": "public",
       "note": "Player's discard river in order of play. Claimed tiles are marked."
     },
+    "concealed_melds": {
+      "zone_type": "set",
+      "per_player": true,
+      "capacity": "unlimited",
+      "visibility": {"private": "owner"},
+      "note": "Concealed kan: four identical tiles that score as a set while staying unknown to the other players until the hand is scored. Private to its owner, which is the only way this model keeps something secret, and unlike the open melds it is not shown when it is declared."
+    },
     "melds": {
       "zone_type": "set",
       "per_player": true,
       "capacity": "unlimited",
       "visibility": "public",
-      "note": "Open melds (chi, pon, open kan) are public. Concealed kan also stored here but face down."
+      "note": "Open melds only: chi, pon and open kan, all turned up for the rest of the hand. A closed kan is not here; it has a zone of its own. It used to sit here, marked as turned over, which kept nothing back: redaction is decided per zone and reads no component's facing."
     },
     "dora_indicators": {
       "zone_type": "set",

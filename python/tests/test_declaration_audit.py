@@ -97,17 +97,18 @@ class TestHiddenMeansHiddenFromEveryone:
     def test_no_public_zone_claims_to_hide_its_contents(
         self, definitions: list[tuple[str, GameDefinition, dict]]
     ) -> None:
-        # Mahjong's melds zone is the live exception: a concealed kan is
-        # face down in a public zone, and redaction ignores component
-        # facing, so it leaks. Tracked as a bug rather than silenced here.
-        known = {("mahjong", "melds")}
+        # There is no exception list. Mahjong's melds zone was the one
+        # entry: a concealed kan sat face down in a public zone, and
+        # redaction reads no component's facing, so it leaked to everyone.
+        # The kan has its own private zone now, which is the only way this
+        # model keeps something secret.
         offenders = []
         for name, _, raw in definitions:
             for zone, body in raw["zones"].items():
                 if body["visibility"] != "public":
                     continue
                 note = body.get("note") or ""
-                if HIDING.search(note) and (name, zone) not in known:
+                if HIDING.search(note):
                     offenders.append(f"{name}.{zone}: {note[:70]}")
         assert not offenders, (
             "public zones whose notes claim to hide something; either the "

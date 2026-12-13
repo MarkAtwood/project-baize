@@ -37,8 +37,13 @@
       "per_player": true,
       "capacity": 30,
       "visibility": "hidden",
-      "draw_visibility": "public",
-      "note": "Player stockpile. Only top card is visible. 30 cards for 2-4 players, 20 for 5-6 (configurable). First to empty wins."
+      "note": "The face-down remainder of a player's stockpile, unknown to everyone including its owner. 30 cards for 2-4 players, 20 for 5-6 (configurable). First to empty their stockpile wins. The one card that is visible is stockpile_top; this zone used to carry draw_visibility: public and a note saying the top card showed, and draw_visibility changes nothing about how a zone is filtered."
+    },
+    "stockpile_top": {
+      "zone_type": "single_slot",
+      "per_player": true,
+      "visibility": "public",
+      "note": "The turned-up card of a player's stockpile, which everyone can see and only its owner may play. A zone of its own because visibility is per zone: the card that is visible and the cards that are not cannot share one."
     },
     "hand": {
       "zone_type": "set",

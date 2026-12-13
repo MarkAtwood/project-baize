@@ -129,8 +129,8 @@ Partnership declarations with team win propagation. Dynamic visibility
 transitions triggered by phase changes. Fog of war with per-cell
 per-player visibility (unexplored/visible/fogged), vision range
 computation, and cell-level state filtering. Action triggers with
-claim windows for reactive turns (Mahjong chi/pon/ron, Uno jump-in,
-auction raise-or-pass).
+claim windows for reactive turns (Mahjong chi/pon/ron, Cheat's
+call, Coup's challenge-or-block).
 
 Wargame primitives implemented: terrain movement costs, combat
 resolution tables, and zones of control as Felt extensions with a

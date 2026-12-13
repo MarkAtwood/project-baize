@@ -2,11 +2,13 @@
   "id": "baize-bb8f",
   "title": "visibility_transition trigger and condition are parsed and ignored",
   "description": "Both engines apply a visibility transition only when its phase field matches the phase being entered: engine/src/transition.rs apply_visibility_transitions filters on vt.phase, and python/baize/runtime.py _apply_visibility_transitions does the same. The schema also defines trigger (a CEL expression or phase name) and the claim_window-style condition, and neither engine reads trigger at all. So a reveal that happens anywhere but a phase boundary cannot be declared: Scotland Yard reveals Mr X on turns 3, 8, 13 and 18, and that schedule has to live in a note. Either evaluate trigger as CEL, or drop the field and document that reveals are phase-boundary only. Found while auditing why no definition used visibility_transitions at all.",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "issue_type": "bug",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T07:58:19.356129673Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T07:58:19.356129673Z"
+  "updated_at": "2026-12-13T08:22:08.834050299Z",
+  "closed_at": "2026-12-13T08:22:08.834050299Z",
+  "close_reason": "Closed"
 }

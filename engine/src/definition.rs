@@ -808,13 +808,23 @@ impl GameDefinition {
                     vt.new_visibility
                 )));
             }
-            if let Some(ref phase_name) = vt.phase {
-                if !self.phases.iter().any(|p| p.name == *phase_name) {
-                    return Err(BaizeError::Validation(format!(
-                        "visibility_transitions[{i}] references unknown phase {:?}",
-                        phase_name
-                    )));
-                }
+            // A transition is applied when its phase is entered and at no
+            // other time, so one without a phase can never fire. Rejecting
+            // it here turns a rule that silently does nothing into a parse
+            // error. The `trigger` field is a note for a reader and is
+            // deliberately not evaluated: the two engines implement
+            // different subsets of CEL, and disagreeing about visibility
+            // would show two clients different states.
+            let Some(ref phase_name) = vt.phase else {
+                return Err(BaizeError::Validation(format!(
+                    "visibility_transitions[{i}] has no phase, so it could never be applied"
+                )));
+            };
+            if !self.phases.iter().any(|p| p.name == *phase_name) {
+                return Err(BaizeError::Validation(format!(
+                    "visibility_transitions[{i}] references unknown phase {:?}",
+                    phase_name
+                )));
             }
         }
 
