@@ -1,1 +1,2 @@
 {"id":"01a26e51-b308-79e1-9be4-87891f0dc68f","issue_id":"baize-mrjq","event_type":"created","actor":"Mark Atwood","old_value":"","new_value":"","created_at":"2026-12-13T07:32:57.736648603Z"}
+{"id":"01a27162-a0fc-780d-8f17-e796db86dbd2","issue_id":"baize-mrjq","event_type":"closed","actor":"Mark Atwood","old_value":"","new_value":"Fixed: Python Authority now carries trust_mode, verified against the 14 games that set it.","created_at":"2026-12-13T21:50:18.876529536Z"}

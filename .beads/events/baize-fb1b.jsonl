@@ -1,0 +1,2 @@
+{"id":"01a27162-a782-74bf-a704-3b402c460234","issue_id":"baize-fb1b","event_type":"created","actor":"Mark Atwood","old_value":"","new_value":"","created_at":"2026-12-13T21:50:20.546312782Z"}
+{"id":"01a27162-c801-72bf-8b90-997b0abf0899","issue_id":"baize-fb1b","event_type":"closed","actor":"Mark Atwood","old_value":"","new_value":"Filed and fixed in the same change; kept as the record of why the passthrough exists.","created_at":"2026-12-13T21:50:28.865181389Z"}

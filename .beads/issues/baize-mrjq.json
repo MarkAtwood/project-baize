@@ -2,11 +2,13 @@
   "id": "baize-mrjq",
   "title": "Python Authority drops trust_mode; Rust keeps it",
   "description": "schema/game-definition.schema.json defines authority.trust_mode and engine/src/definition.rs parses it into Authority.trust_mode. python/baize/definition.py's Authority has server_only, client_verifiable and wasm_required only, so from_dict silently drops trust_mode and to_dict never writes it. Any game that declares a trust mode round-trips through the Python engine as if it had none. Twelve games added in baize-kwh0 declare trust_mode: trusted_server, so the gap now has twelve more instances. The Rust round-trip test passes because it compares the second pass against the first, not against the source.",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "issue_type": "bug",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T07:32:57.730392966Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T07:32:57.730392966Z"
+  "updated_at": "2026-12-13T21:50:17.726524453Z",
+  "closed_at": "2026-12-13T21:50:17.726524453Z",
+  "close_reason": "Fixed: Python Authority now carries trust_mode, verified against the 14 games that set it."
 }

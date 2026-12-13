@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any, Literal, Union
 
@@ -667,6 +667,21 @@ class MovementPrimitive:
 # Zone
 # ---------------------------------------------------------------------------
 
+
+def _extra_keys(cls: type, d: dict[str, Any]) -> dict[str, Any]:
+    """Keys the schema permits on `cls` but the dataclass does not model.
+
+    The schema leaves additionalProperties open on zone, component, phase,
+    rule and end_condition. Games have used that permission and both
+    engines used to discard whatever they found: Ogre's component stats,
+    Snakes and Ladders' actual snakes and ladders, and `note` on most
+    rules were parsed and thrown away. Capturing them keeps a definition
+    that goes through an engine the same definition that came in.
+    """
+    known = {f.name for f in fields(cls)} - {"extra"}
+    return {k: v for k, v in d.items() if k not in known}
+
+
 @dataclass
 class Zone:
     zone_type: ZoneTypeName
@@ -697,6 +712,10 @@ class Zone:
     storage: str | None = None  # "dense" or "sparse"
     stacking_limit: int | None = None
     fog_of_war: FogOfWarConfig | None = None
+
+    # Keys the schema permits but this dataclass does not model: see
+    # _extra_keys.
+    extra: dict[str, Any] = field(default_factory=dict)
 
     @staticmethod
     def from_dict(d: dict[str, Any]) -> Zone:
@@ -751,6 +770,7 @@ class Zone:
             storage=d.get("storage"),
             stacking_limit=stacking_limit,
             fog_of_war=fog_of_war,
+            extra=_extra_keys(Zone, d),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -810,6 +830,7 @@ class Zone:
             out["stacking_limit"] = self.stacking_limit
         if self.fog_of_war is not None:
             out["fog_of_war"] = self.fog_of_war.to_dict()
+        out.update(self.extra)
         return out
 
 
@@ -845,6 +866,10 @@ class Component:
     adds: Any | None = None
     note: str | None = None
 
+    # Keys the schema permits but this dataclass does not model: see
+    # _extra_keys.
+    extra: dict[str, Any] = field(default_factory=dict)
+
     @staticmethod
     def from_dict(d: dict[str, Any]) -> Component:
         movement_raw = d.get("movement", [])
@@ -872,6 +897,7 @@ class Component:
             supply=d.get("supply"),
             adds=d.get("adds"),
             note=d.get("note"),
+            extra=_extra_keys(Component, d),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -914,6 +940,7 @@ class Component:
             out["adds"] = self.adds
         if self.note is not None:
             out["note"] = self.note
+        out.update(self.extra)
         return out
 
 
@@ -979,6 +1006,14 @@ class Phase:
     ends_when: str | None = None
     then: str | None = None
     resolve: str | None = None
+    # Why this phase exists, in prose. Root leans on these: fifteen phases
+    # across four asymmetric factions, where the note is often the only
+    # thing distinguishing one faction's turn from another's.
+    note: str | None = None
+
+    # Keys the schema permits but this dataclass does not model: see
+    # _extra_keys.
+    extra: dict[str, Any] = field(default_factory=dict)
 
     @staticmethod
     def from_dict(d: dict[str, Any]) -> Phase:
@@ -995,6 +1030,8 @@ class Phase:
             ends_when=d.get("ends_when"),
             then=d.get("then"),
             resolve=d.get("resolve"),
+            note=d.get("note"),
+            extra=_extra_keys(Phase, d),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -1021,6 +1058,9 @@ class Phase:
             out["then"] = self.then
         if self.resolve is not None:
             out["resolve"] = self.resolve
+        if self.note is not None:
+            out["note"] = self.note
+        out.update(self.extra)
         return out
 
 
@@ -1039,6 +1079,13 @@ class Rule:
     effect: str | None = None
     requires: list[str] = field(default_factory=list)
     server_resolves: str | None = None
+    # Why this rule exists, or what the rulebook says, in prose. Used by
+    # many games and dropped by both engines until now.
+    note: str | None = None
+
+    # Keys the schema permits but this dataclass does not model: see
+    # _extra_keys.
+    extra: dict[str, Any] = field(default_factory=dict)
 
     @staticmethod
     def from_dict(d: dict[str, Any]) -> Rule:
@@ -1052,6 +1099,8 @@ class Rule:
             effect=d.get("effect"),
             requires=d.get("requires", []),
             server_resolves=d.get("server_resolves"),
+            note=d.get("note"),
+            extra=_extra_keys(Rule, d),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -1074,6 +1123,9 @@ class Rule:
             out["requires"] = self.requires
         if self.server_resolves is not None:
             out["server_resolves"] = self.server_resolves
+        if self.note is not None:
+            out["note"] = self.note
+        out.update(self.extra)
         return out
 
 
@@ -1087,6 +1139,13 @@ class EndCondition:
     condition: str
     player: str | None = None
     name: str | None = None
+    # Why this condition exists, in prose. Dropped by both engines until
+    # now, like Phase.note; no game uses it yet.
+    note: str | None = None
+
+    # Keys the schema permits but this dataclass does not model: see
+    # _extra_keys.
+    extra: dict[str, Any] = field(default_factory=dict)
 
     @staticmethod
     def from_dict(d: dict[str, Any]) -> EndCondition:
@@ -1099,6 +1158,8 @@ class EndCondition:
             condition=d["condition"],
             player=d.get("player"),
             name=d.get("name"),
+            note=d.get("note"),
+            extra=_extra_keys(EndCondition, d),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -1110,6 +1171,9 @@ class EndCondition:
             out["player"] = self.player
         if self.name is not None:
             out["name"] = self.name
+        if self.note is not None:
+            out["note"] = self.note
+        out.update(self.extra)
         return out
 
 
@@ -1122,6 +1186,11 @@ class Authority:
     server_only: list[str]
     client_verifiable: list[str]
     wasm_required: list[str] = field(default_factory=list)
+    # How hidden-state trust is provided: "trusted_server" or
+    # "mental_poker". Rust has always carried it; Python parsed the
+    # definition and dropped it, so every export silently switched a
+    # mental-poker game back to the default.
+    trust_mode: str | None = None
 
     @staticmethod
     def from_dict(d: dict[str, Any]) -> Authority:
@@ -1133,6 +1202,7 @@ class Authority:
             server_only=d["server_only"],
             client_verifiable=d["client_verifiable"],
             wasm_required=d.get("wasm_required", []),
+            trust_mode=d.get("trust_mode"),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -1142,6 +1212,8 @@ class Authority:
         }
         if self.wasm_required:
             out["wasm_required"] = self.wasm_required
+        if self.trust_mode is not None:
+            out["trust_mode"] = self.trust_mode
         return out
 
 

@@ -1,0 +1,14 @@
+{
+  "id": "baize-fb1b",
+  "title": "Schema permits extra keys on five defs; engines now preserve them",
+  "description": "Record of the root cause behind baize-mugl and the losses found with it, in case the passthrough is ever questioned.\n\nThe schema leaves additionalProperties open on zone, component, phase, rule and end_condition. That is deliberate. Games used the permission and both engines discarded everything they found there.\n\nWhat was being lost, found by a new test rather than by reading: note on most rules across many games; Ogre's component stats (attack, defense, move, range on six unit types) and its rule descriptions; Snakes and Ladders' instances maps, which are the actual snakes and the actual ladders and therefore the whole game; and a requires list on one of Zendo's phases.\n\nFixed by capturing unmodelled keys rather than by adding fields one at a time: serde(flatten) into an IndexMap in Rust, and a dict populated from the dataclass's own field names in Python, so the known-key set cannot drift from the struct. note stays a typed field on Phase, Rule and EndCondition, matching Zone which already had one, with the passthrough as the net for everything else.\n\nThe reason this went unnoticed is worth keeping. python/tests/test_roundtrip.py said so in its own docstring: it compared the second round trip with the first, allowing the first parse to normalize. A field is dropped on the first parse, so the test was blind to exactly this by construction. engine/tests/definition_roundtrip passed for the same reason from the other side -- both engines dropped the same keys, and agreeing to lose data is not agreement. The new test asserts that no key carrying data in the source file is absent after ONE round trip, with $schema excluded as not being game data.",
+  "status": "closed",
+  "priority": 3,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T21:50:20.191542783Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T21:50:28.056850416Z",
+  "closed_at": "2026-12-13T21:50:28.056850416Z",
+  "close_reason": "Filed and fixed in the same change; kept as the record of why the passthrough exists."
+}

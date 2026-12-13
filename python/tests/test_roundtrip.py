@@ -88,3 +88,48 @@ def test_definition_to_json_method_roundtrip(game_json: tuple[str, str]) -> None
     assert serialized1 == serialized2, (
         f"[{name}] to_json() round-trip not identical"
     )
+
+
+def _leaf_paths(node: object, path: str = "") -> set[str]:
+    """Every path in a definition that carries data.
+
+    Empty containers and None are skipped: dropping those is the
+    normalization the idempotence test above allows for.
+    """
+    out: set[str] = set()
+    if isinstance(node, dict):
+        for k, v in node.items():
+            out |= _leaf_paths(v, f"{path}.{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            out |= _leaf_paths(v, f"{path}[{i}]")
+    elif node is not None and node != "" and node != []:
+        out.add(path)
+    return out
+
+
+def test_first_pass_loses_no_field(game_json: tuple[str, str]) -> None:
+    """No key with data in the source is missing after ONE round trip.
+
+    The idempotence test above cannot catch a dropped field, because the
+    first parse is where a field is dropped and the test only compares the
+    passes after it. That blind spot hid three real bugs: `library` was
+    parsed and never written, `trust_mode` was dropped by Python while Rust
+    kept it, and `note` on a phase was dropped by both engines -- which the
+    Rust round-trip test also passed, both sides losing it identically.
+    Agreeing to lose data is not agreement.
+    """
+    name, raw_json = game_json
+    source = json.loads(raw_json)
+    parsed = json.loads(
+        GameDefinition.from_json(raw_json, validate_schema=False).to_json()
+    )
+    # $schema points at the JSON Schema and is not game data.
+    lost = {
+        p for p in _leaf_paths(source) - _leaf_paths(parsed)
+        if p != ".$schema"
+    }
+    assert not lost, (
+        f"[{name}] round trip lost {len(lost)} field(s): "
+        f"{sorted(lost)[:12]}"
+    )

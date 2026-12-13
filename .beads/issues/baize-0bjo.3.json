@@ -2,13 +2,15 @@
   "id": "baize-0bjo.3",
   "title": "verify_game does not check a shuffle is a permutation",
   "description": "apply_shuffle_step checks only the prev-hash chain and deck length; record_deal stores the claimed plaintext unchecked; verify_game decrypts only the dealt cards against the claim that was recorded. Nothing checks the final deck decrypts to a permutation of the original, so the first shuffler (which sees the plaintext deck) can replace every card and no check fires. With all keys revealed at showdown, decrypt each step's output and compare its multiset with its input.",
-  "status": "open",
+  "status": "closed",
   "priority": 1,
   "issue_type": "bug",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T06:28:23.103077573Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T06:28:23.103077573Z",
+  "updated_at": "2026-12-13T21:50:29.080453614Z",
+  "closed_at": "2026-12-13T21:50:29.080453614Z",
+  "close_reason": "Fixed. verify_game now decrypts every shuffle step's output with the keys of everyone who has encrypted up to that point and checks the plaintext multiset against the original deck, so a substituted deck fails wherever it was substituted. Two tests: test_substituted_deck_is_rejected builds the attack the hash chain cannot catch -- the first shuffler encrypts five copies of card 0, every later step chains honestly onto the forgery, and each dealt card decrypts to exactly what was recorded, so the per-card check passes and only the multiset check fires. test_permutation_check_accepts_repeated_shuffles confirms an honest run still verifies when a player shuffles twice, which is why the decrypt count is per-player rather than per-step. The code's own comment admitted the gap: 'We can't verify the shuffle order without the RNG seed, but we can verify the hashes chain correctly.'",
   "dependencies": [
     {
       "issue_id": "baize-0bjo.3",

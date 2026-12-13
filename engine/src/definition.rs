@@ -444,6 +444,16 @@ pub struct Zone {
     /// Fog of war configuration for per-cell per-player visibility.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fog_of_war: Option<FogOfWarConfig>,
+    /// Keys the schema permits but this struct does not model.
+    ///
+    /// The schema leaves `additionalProperties` open on this definition,
+    /// games have used that permission, and both engines used to discard
+    /// whatever they found there: Ogre's component stats, Snakes and
+    /// Ladders' actual snakes and ladders, and `note` on most rules were
+    /// all parsed and thrown away. Capturing them keeps a definition that
+    /// goes through an engine the same definition that came in.
+    #[serde(flatten)]
+    pub extra: IndexMap<String, serde_json::Value>,
 }
 
 /// Configuration for fog of war on a grid zone.
@@ -589,6 +599,16 @@ pub struct Component {
     pub adds: Option<serde_json::Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// Keys the schema permits but this struct does not model.
+    ///
+    /// The schema leaves `additionalProperties` open on this definition,
+    /// games have used that permission, and both engines used to discard
+    /// whatever they found there: Ogre's component stats, Snakes and
+    /// Ladders' actual snakes and ladders, and `note` on most rules were
+    /// all parsed and thrown away. Capturing them keeps a definition that
+    /// goes through an engine the same definition that came in.
+    #[serde(flatten)]
+    pub extra: IndexMap<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -759,6 +779,26 @@ pub struct Phase {
     pub then: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resolve: Option<String>,
+    /// Why this phase exists, in prose.
+    ///
+    /// Root leans on these: fifteen phases across four asymmetric
+    /// factions, where the note is often the only thing distinguishing
+    /// one faction's turn from another's. Both engines parsed the key and
+    /// dropped it, so a definition that round-tripped through either came
+    /// back unreadable, and the round-trip test passed because both sides
+    /// dropped it identically.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    /// Keys the schema permits but this struct does not model.
+    ///
+    /// The schema leaves `additionalProperties` open on this definition,
+    /// games have used that permission, and both engines used to discard
+    /// whatever they found there: Ogre's component stats, Snakes and
+    /// Ladders' actual snakes and ladders, and `note` on most rules were
+    /// all parsed and thrown away. Capturing them keeps a definition that
+    /// goes through an engine the same definition that came in.
+    #[serde(flatten)]
+    pub extra: IndexMap<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -790,6 +830,23 @@ pub struct Rule {
     pub requires: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub server_resolves: Option<String>,
+    /// Why this rule exists, or what the rulebook says, in prose.
+    ///
+    /// Used by many games and dropped by both engines until now, which is
+    /// how the gap was found: a test that no field with data is lost in
+    /// one round trip, rather than that two round trips agree.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    /// Keys the schema permits but this struct does not model.
+    ///
+    /// The schema leaves `additionalProperties` open on this definition,
+    /// games have used that permission, and both engines used to discard
+    /// whatever they found there: Ogre's component stats, Snakes and
+    /// Ladders' actual snakes and ladders, and `note` on most rules were
+    /// all parsed and thrown away. Capturing them keeps a definition that
+    /// goes through an engine the same definition that came in.
+    #[serde(flatten)]
+    pub extra: IndexMap<String, serde_json::Value>,
 }
 
 // --- Triggers ---
@@ -857,6 +914,20 @@ pub struct EndCondition {
     pub player: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// Why this condition exists, in prose. Dropped by both engines
+    /// until now, like [`Phase::note`]; no game uses it yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    /// Keys the schema permits but this struct does not model.
+    ///
+    /// The schema leaves `additionalProperties` open on this definition,
+    /// games have used that permission, and both engines used to discard
+    /// whatever they found there: Ogre's component stats, Snakes and
+    /// Ladders' actual snakes and ladders, and `note` on most rules were
+    /// all parsed and thrown away. Capturing them keeps a definition that
+    /// goes through an engine the same definition that came in.
+    #[serde(flatten)]
+    pub extra: IndexMap<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

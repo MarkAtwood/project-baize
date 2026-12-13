@@ -361,8 +361,20 @@ pub fn verify_game(
     // Rebuild the deck
     let original_deck = build_deck(deck_size)?;
 
-    // Verify shuffle chain hashes
+    // The plaintext multiset every step must preserve. A shuffle permutes
+    // and encrypts; it is not allowed to change which cards are present.
+    let mut expected_plaintexts = original_deck.clone();
+    expected_plaintexts.sort();
+
+    // Verify the hash chain, and that each step's output still decrypts to
+    // the original deck. The chain alone proves only that nobody rewrote
+    // history, not that the history was honest: the first shuffler sees the
+    // plaintext deck, so without this check it could substitute every card
+    // and the chain would agree with itself.
     let mut current_deck = original_deck;
+    // How many times each player has encrypted so far. A player's decrypt
+    // key must be applied once per encryption to undo them all.
+    let mut encryptions: HashMap<&str, usize> = HashMap::new();
     for (step_idx, step) in shuffle_history.iter().enumerate() {
         let expected_prev_hash = hash_deck(&current_deck);
         if step.prev_hash != expected_prev_hash {
@@ -371,8 +383,45 @@ pub fn verify_game(
                 step.player, step.prev_hash
             )));
         }
-        // We can't verify the shuffle order without the RNG seed,
-        // but we can verify the hashes chain correctly.
+        if step.deck.len() != deck_size {
+            return Err(BaizeError::IllegalAction(format!(
+                "shuffle step {step_idx} ({}) changed the deck size: expected {deck_size}, got {}",
+                step.player,
+                step.deck.len()
+            )));
+        }
+
+        if !players.iter().any(|(name, _)| *name == step.player) {
+            return Err(BaizeError::IllegalAction(format!(
+                "shuffle step {step_idx} is by {}, who is not a player",
+                step.player
+            )));
+        }
+        *encryptions.entry(step.player.as_str()).or_insert(0) += 1;
+
+        // Undo every encryption applied so far, in any order: SRA commutes.
+        let mut plaintexts: Vec<BigUint> = step.deck.clone();
+        for (name, times) in &encryptions {
+            let kp = players
+                .iter()
+                .find(|(n, _)| n == name)
+                .map(|(_, kp)| *kp)
+                .expect("player recorded as having encrypted");
+            for card in &mut plaintexts {
+                for _ in 0..*times {
+                    *card = sra_decrypt(card, &kp.decrypt_key, p);
+                }
+            }
+        }
+        plaintexts.sort();
+        if plaintexts != expected_plaintexts {
+            return Err(BaizeError::IllegalAction(format!(
+                "shuffle step {step_idx} ({}) is not a permutation of the deck: \
+                 it decrypts to a different multiset of cards",
+                step.player
+            )));
+        }
+
         current_deck = step.deck.clone();
     }
 
@@ -750,6 +799,79 @@ mod tests {
         let verify_result = verify_game(5, &players, &history, &dealt, &p);
         assert!(verify_result.is_ok());
         assert!(verify_result.unwrap());
+    }
+
+    /// The attack the hash chain alone does not stop.
+    ///
+    /// The first shuffler holds the plaintext deck. If verification checks
+    /// only that each step's prev_hash matches the deck before it, that
+    /// shuffler can encrypt a deck of its own choosing -- here, five copies
+    /// of card 0 -- and the chain agrees with itself all the way to
+    /// showdown, because every later step honestly chains onto the forgery.
+    #[test]
+    fn test_substituted_deck_is_rejected() {
+        let p = modp_2048_prime();
+        let mut rng = test_rng();
+        let kp_a = generate_keypair(&mut rng, &p).unwrap();
+        let kp_b = generate_keypair(&mut rng, &p).unwrap();
+        let players = vec![("Alice", &kp_a), ("Bob", &kp_b)];
+
+        let original = build_deck(5).unwrap();
+        let forged_plaintexts = vec![original[0].clone(); 5];
+        let alice_deck: Vec<BigUint> = forged_plaintexts
+            .iter()
+            .map(|c| sra_encrypt(c, &kp_a.encrypt_key, &p))
+            .collect();
+        let step_a = ShuffleStep {
+            player: "Alice".to_string(),
+            prev_hash: hash_deck(&original),
+            step_hash: hash_deck(&alice_deck),
+            deck: alice_deck.clone(),
+        };
+
+        // Bob shuffles honestly on top of the forgery.
+        let bob_deck: Vec<BigUint> = alice_deck
+            .iter()
+            .map(|c| sra_encrypt(c, &kp_b.encrypt_key, &p))
+            .collect();
+        let step_b = ShuffleStep {
+            player: "Bob".to_string(),
+            prev_hash: hash_deck(&alice_deck),
+            step_hash: hash_deck(&bob_deck),
+            deck: bob_deck.clone(),
+        };
+        let history = vec![step_a, step_b];
+
+        // Every dealt card decrypts to exactly what was recorded, so the
+        // per-card check passes: the lie is in the deck, not in the deal.
+        let card_0 = deal_card_with_keys(&bob_deck[0], &[&kp_b.decrypt_key], &kp_a.decrypt_key, &p);
+        assert_eq!(card_0, original[0]);
+        let mut dealt = HashMap::new();
+        dealt.insert(0, ("Alice".to_string(), card_0));
+
+        let err = verify_game(5, &players, &history, &dealt, &p).unwrap_err();
+        assert!(
+            err.to_string().contains("not a permutation"),
+            "expected a permutation failure, got: {err}"
+        );
+    }
+
+    /// An honest run must still verify once the permutation check is on,
+    /// including when a player shuffles more than once.
+    #[test]
+    fn test_permutation_check_accepts_repeated_shuffles() {
+        let p = modp_2048_prime();
+        let mut rng = test_rng();
+        let kp_a = generate_keypair(&mut rng, &p).unwrap();
+        let kp_b = generate_keypair(&mut rng, &p).unwrap();
+        let players = vec![("Alice", &kp_a), ("Bob", &kp_b)];
+        let order = vec![("Alice", &kp_a), ("Bob", &kp_b), ("Alice", &kp_a)];
+
+        let (_final_deck, history) = full_shuffle(&mut rng, 5, &order, &p).unwrap();
+        assert_eq!(history.len(), 3);
+
+        let dealt = HashMap::new();
+        assert!(verify_game(5, &players, &history, &dealt, &p).unwrap());
     }
 
     #[test]
