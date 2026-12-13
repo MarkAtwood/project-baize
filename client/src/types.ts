@@ -439,6 +439,15 @@ export interface Authority {
   readonly server_only: readonly string[];
   readonly client_verifiable: readonly string[];
   readonly wasm_required?: readonly string[];
+  /**
+   * Argument names in authority entries that refer to nothing declared:
+   * which row, which direction, how many players. Declaring them is what
+   * lets the engines' reference check have teeth, because a parameter and a
+   * typo are otherwise indistinguishable.
+   */
+  readonly parameters?: readonly string[];
+  /** "trusted_server" (default) or "mental_poker". */
+  readonly trust_mode?: string;
 }
 
 export interface BettingRound {

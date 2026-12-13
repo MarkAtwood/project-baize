@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Power Grid",
-    "players": { "min": 2, "max": 6 },
+    "players": {
+      "min": 2,
+      "max": 6
+    },
     "information": "imperfect"
   },
   "zones": {
@@ -10,63 +13,226 @@
       "zone_type": "graph",
       "visibility": "public",
       "nodes": [
-        "flensburg", "kiel", "hamburg", "cuxhaven", "hannover",
-        "bremen", "schwerin", "rostock", "torgelow", "berlin",
-        "magdeburg", "dresden", "leipzig", "erfurt", "kassel",
-        "dortmund", "essen", "duisburg", "muenster", "frankfurt"
+        "flensburg",
+        "kiel",
+        "hamburg",
+        "cuxhaven",
+        "hannover",
+        "bremen",
+        "schwerin",
+        "rostock",
+        "torgelow",
+        "berlin",
+        "magdeburg",
+        "dresden",
+        "leipzig",
+        "erfurt",
+        "kassel",
+        "dortmund",
+        "essen",
+        "duisburg",
+        "muenster",
+        "frankfurt"
       ],
       "edges": [
-        ["flensburg", "kiel"],
-        ["kiel", "hamburg"],
-        ["hamburg", "cuxhaven"],
-        ["hamburg", "hannover"],
-        ["hamburg", "schwerin"],
-        ["cuxhaven", "bremen"],
-        ["bremen", "hannover"],
-        ["schwerin", "rostock"],
-        ["schwerin", "torgelow"],
-        ["schwerin", "magdeburg"],
-        ["rostock", "torgelow"],
-        ["torgelow", "berlin"],
-        ["berlin", "magdeburg"],
-        ["berlin", "dresden"],
-        ["magdeburg", "hannover"],
-        ["magdeburg", "leipzig"],
-        ["dresden", "leipzig"],
-        ["leipzig", "erfurt"],
-        ["erfurt", "kassel"],
-        ["kassel", "hannover"],
-        ["kassel", "dortmund"],
-        ["kassel", "frankfurt"],
-        ["hannover", "muenster"],
-        ["muenster", "dortmund"],
-        ["muenster", "essen"],
-        ["dortmund", "essen"],
-        ["dortmund", "frankfurt"],
-        ["essen", "duisburg"],
-        ["duisburg", "muenster"]
+        [
+          "flensburg",
+          "kiel"
+        ],
+        [
+          "kiel",
+          "hamburg"
+        ],
+        [
+          "hamburg",
+          "cuxhaven"
+        ],
+        [
+          "hamburg",
+          "hannover"
+        ],
+        [
+          "hamburg",
+          "schwerin"
+        ],
+        [
+          "cuxhaven",
+          "bremen"
+        ],
+        [
+          "bremen",
+          "hannover"
+        ],
+        [
+          "schwerin",
+          "rostock"
+        ],
+        [
+          "schwerin",
+          "torgelow"
+        ],
+        [
+          "schwerin",
+          "magdeburg"
+        ],
+        [
+          "rostock",
+          "torgelow"
+        ],
+        [
+          "torgelow",
+          "berlin"
+        ],
+        [
+          "berlin",
+          "magdeburg"
+        ],
+        [
+          "berlin",
+          "dresden"
+        ],
+        [
+          "magdeburg",
+          "hannover"
+        ],
+        [
+          "magdeburg",
+          "leipzig"
+        ],
+        [
+          "dresden",
+          "leipzig"
+        ],
+        [
+          "leipzig",
+          "erfurt"
+        ],
+        [
+          "erfurt",
+          "kassel"
+        ],
+        [
+          "kassel",
+          "hannover"
+        ],
+        [
+          "kassel",
+          "dortmund"
+        ],
+        [
+          "kassel",
+          "frankfurt"
+        ],
+        [
+          "hannover",
+          "muenster"
+        ],
+        [
+          "muenster",
+          "dortmund"
+        ],
+        [
+          "muenster",
+          "essen"
+        ],
+        [
+          "dortmund",
+          "essen"
+        ],
+        [
+          "dortmund",
+          "frankfurt"
+        ],
+        [
+          "essen",
+          "duisburg"
+        ],
+        [
+          "duisburg",
+          "muenster"
+        ]
       ],
       "node_properties": {
-        "flensburg":  { "region": "north", "label": "Flensburg" },
-        "kiel":       { "region": "north", "label": "Kiel" },
-        "hamburg":    { "region": "north", "label": "Hamburg" },
-        "cuxhaven":   { "region": "north", "label": "Cuxhaven" },
-        "hannover":   { "region": "north", "label": "Hannover" },
-        "bremen":     { "region": "north", "label": "Bremen" },
-        "schwerin":   { "region": "east", "label": "Schwerin" },
-        "rostock":    { "region": "east", "label": "Rostock" },
-        "torgelow":   { "region": "east", "label": "Torgelow" },
-        "berlin":     { "region": "east", "label": "Berlin" },
-        "magdeburg":  { "region": "east", "label": "Magdeburg" },
-        "dresden":    { "region": "south", "label": "Dresden" },
-        "leipzig":    { "region": "south", "label": "Leipzig" },
-        "erfurt":     { "region": "south", "label": "Erfurt" },
-        "kassel":     { "region": "central", "label": "Kassel" },
-        "dortmund":   { "region": "west", "label": "Dortmund" },
-        "essen":      { "region": "west", "label": "Essen" },
-        "duisburg":   { "region": "west", "label": "Duisburg" },
-        "muenster":   { "region": "west", "label": "Muenster" },
-        "frankfurt":  { "region": "central", "label": "Frankfurt" }
+        "flensburg": {
+          "region": "north",
+          "label": "Flensburg"
+        },
+        "kiel": {
+          "region": "north",
+          "label": "Kiel"
+        },
+        "hamburg": {
+          "region": "north",
+          "label": "Hamburg"
+        },
+        "cuxhaven": {
+          "region": "north",
+          "label": "Cuxhaven"
+        },
+        "hannover": {
+          "region": "north",
+          "label": "Hannover"
+        },
+        "bremen": {
+          "region": "north",
+          "label": "Bremen"
+        },
+        "schwerin": {
+          "region": "east",
+          "label": "Schwerin"
+        },
+        "rostock": {
+          "region": "east",
+          "label": "Rostock"
+        },
+        "torgelow": {
+          "region": "east",
+          "label": "Torgelow"
+        },
+        "berlin": {
+          "region": "east",
+          "label": "Berlin"
+        },
+        "magdeburg": {
+          "region": "east",
+          "label": "Magdeburg"
+        },
+        "dresden": {
+          "region": "south",
+          "label": "Dresden"
+        },
+        "leipzig": {
+          "region": "south",
+          "label": "Leipzig"
+        },
+        "erfurt": {
+          "region": "south",
+          "label": "Erfurt"
+        },
+        "kassel": {
+          "region": "central",
+          "label": "Kassel"
+        },
+        "dortmund": {
+          "region": "west",
+          "label": "Dortmund"
+        },
+        "essen": {
+          "region": "west",
+          "label": "Essen"
+        },
+        "duisburg": {
+          "region": "west",
+          "label": "Duisburg"
+        },
+        "muenster": {
+          "region": "west",
+          "label": "Muenster"
+        },
+        "frankfurt": {
+          "region": "central",
+          "label": "Frankfurt"
+        }
       },
       "note": "Simplified Germany map with 20 cities in 5 regions (north, east, south, central, west). Connection costs between cities are in the library section."
     },
@@ -102,7 +268,9 @@
     "money": {
       "zone_type": "counter",
       "per_player": true,
-      "visibility": { "private": "owner" },
+      "visibility": {
+        "private": "owner"
+      },
       "note": "Each player's Elektro (currency). Starting money: 50. Hidden from opponents."
     },
     "coal_supply": {
@@ -172,10 +340,72 @@
       "owner": "neutral",
       "count": 42,
       "properties": {
-        "min_bid": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 42, 44, 46, 50],
-        "fuel_type": ["coal", "oil", "hybrid", "garbage", "uranium", "wind"],
-        "fuel_cost": [1, 2, 3],
-        "capacity": [1, 2, 3, 4, 5, 6, 7]
+        "min_bid": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          42,
+          44,
+          46,
+          50
+        ],
+        "fuel_type": [
+          "coal",
+          "oil",
+          "hybrid",
+          "garbage",
+          "uranium",
+          "wind"
+        ],
+        "fuel_cost": [
+          1,
+          2,
+          3
+        ],
+        "capacity": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       },
       "note": "Power plants numbered 3-50. Each has a minimum bid price, fuel type, fuel consumption rate, and number of cities it can power. Hybrid plants accept coal or oil."
     },
@@ -324,7 +554,10 @@
       "auction_resolution(bids)",
       "resource_market_pricing(supply_levels)",
       "restock_resources(step, player_count)",
-      "step_advancement"
+      "step_advancement",
+      "reorder_players(cities_connected, highest_plant)",
+      "power_cities(player_plants, player_resources)",
+      "earn_income(cities_powered)"
     ],
     "client_verifiable": [
       "bid(plant, amount)",
@@ -336,6 +569,23 @@
     "wasm_required": [
       "dijkstra_shortest_path(city_network, source, target)",
       "resource_market_price_calculation(supply_levels, quantity)"
+    ],
+    "parameters": [
+      "amount",
+      "bids",
+      "city",
+      "highest_plant",
+      "network",
+      "plant",
+      "plant_set",
+      "player_count",
+      "player_resources",
+      "quantity",
+      "resource_type",
+      "source",
+      "step",
+      "supply_levels",
+      "target"
     ]
   }
 }

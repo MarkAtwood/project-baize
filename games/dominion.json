@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Dominion",
-    "players": {"min": 2, "max": 4},
+    "players": {
+      "min": 2,
+      "max": 4
+    },
     "information": "imperfect"
   },
   "zones": {
@@ -23,7 +26,9 @@
     },
     "hand": {
       "zone_type": "set",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "capacity": "unlimited",
       "note": "Five cards drawn from the player's own deck at the end of each turn."
@@ -65,18 +70,42 @@
         ]
       },
       "types": {
-        "copper": {"note": "Treasure, cost 0, worth 1."},
-        "silver": {"note": "Treasure, cost 3, worth 2."},
-        "gold": {"note": "Treasure, cost 6, worth 3."},
-        "estate": {"note": "Victory, cost 2, worth 1 point."},
-        "duchy": {"note": "Victory, cost 5, worth 3 points."},
-        "province": {"note": "Victory, cost 8, worth 6 points."},
-        "village": {"note": "Action, cost 3, +1 card +2 actions."},
-        "smithy": {"note": "Action, cost 4, +3 cards."},
-        "militia": {"note": "Attack, cost 4, other players discard down to 3."},
-        "moat": {"note": "Reaction, cost 2, +2 cards or blocks an attack."},
-        "market": {"note": "Action, cost 5, +1 card +1 action +1 buy +1 coin."},
-        "curse": {"note": "Curse, cost 0, worth -1 point."}
+        "copper": {
+          "note": "Treasure, cost 0, worth 1."
+        },
+        "silver": {
+          "note": "Treasure, cost 3, worth 2."
+        },
+        "gold": {
+          "note": "Treasure, cost 6, worth 3."
+        },
+        "estate": {
+          "note": "Victory, cost 2, worth 1 point."
+        },
+        "duchy": {
+          "note": "Victory, cost 5, worth 3 points."
+        },
+        "province": {
+          "note": "Victory, cost 8, worth 6 points."
+        },
+        "village": {
+          "note": "Action, cost 3, +1 card +2 actions."
+        },
+        "smithy": {
+          "note": "Action, cost 4, +3 cards."
+        },
+        "militia": {
+          "note": "Attack, cost 4, other players discard down to 3."
+        },
+        "moat": {
+          "note": "Reaction, cost 2, +2 cards or blocks an attack."
+        },
+        "market": {
+          "note": "Action, cost 5, +1 card +1 action +1 buy +1 coin."
+        },
+        "curse": {
+          "note": "Curse, cost 0, worth -1 point."
+        }
       },
       "note": "Counts per pile are fixed and public. A player's collection grows out of the supply, so by the end of the game every player's deck contents are common knowledge."
     }
@@ -160,7 +189,9 @@
     "server_only": [
       "shuffle(deck)",
       "reshuffle",
-      "draw(deck, hand, 5)"
+      "draw(deck, hand, 5)",
+      "build_starting_decks(supply, deck)",
+      "discard_all(play_area, discard)"
     ],
     "client_verifiable": [
       "play_action",

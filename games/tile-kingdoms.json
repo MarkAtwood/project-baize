@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Tile Kingdoms",
-    "players": { "min": 2, "max": 5 },
+    "players": {
+      "min": 2,
+      "max": 5
+    },
     "information": "imperfect"
   },
   "zones": {
@@ -40,7 +43,11 @@
       "owner": "neutral",
       "count": 72,
       "properties": {
-        "edges": ["city", "road", "field"],
+        "edges": [
+          "city",
+          "road",
+          "field"
+        ],
         "has_pennant": false,
         "has_monastery": false
       },
@@ -55,9 +62,15 @@
   "turn_order": {
     "type": "round_robin",
     "actions_per_turn": [
-      { "draw_tile": 1 },
-      { "place_tile": 1 },
-      { "place_meeple": "0 or 1" }
+      {
+        "draw_tile": 1
+      },
+      {
+        "place_tile": 1
+      },
+      {
+        "place_meeple": "0 or 1"
+      }
     ],
     "mandatory": true
   },
@@ -142,7 +155,9 @@
   ],
   "notation": {
     "special_moves": {
-      "pass": {"action_type": "pass"}
+      "pass": {
+        "action_type": "pass"
+      }
     }
   },
   "authority": {
@@ -164,7 +179,13 @@
       "road_scoring",
       "monastery_scoring",
       "field_scoring",
-      "majority_resolution"
+      "majority_resolution",
+      "wasm:check_completed_features(play_area)"
+    ],
+    "parameters": [
+      "feature",
+      "position",
+      "rotation"
     ]
   },
   "wasm_module": "tile-kingdoms.wasm"

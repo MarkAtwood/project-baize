@@ -2,7 +2,11 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Clue",
-    "players": ["Scarlet", "Plum", "Green"],
+    "players": [
+      "Scarlet",
+      "Plum",
+      "Green"
+    ],
     "information": "imperfect"
   },
   "zones": {
@@ -10,59 +14,174 @@
       "zone_type": "graph",
       "visibility": "public",
       "nodes": [
-        "kitchen", "ballroom", "conservatory",
-        "billiard_room", "library", "study",
-        "hall", "lounge", "dining_room",
-        "kitchen_ballroom", "ballroom_conservatory",
-        "kitchen_dining_room", "ballroom_billiard_room",
-        "conservatory_library", "dining_room_lounge",
-        "billiard_room_hall", "library_study",
-        "lounge_hall", "hall_study"
+        "kitchen",
+        "ballroom",
+        "conservatory",
+        "billiard_room",
+        "library",
+        "study",
+        "hall",
+        "lounge",
+        "dining_room",
+        "kitchen_ballroom",
+        "ballroom_conservatory",
+        "kitchen_dining_room",
+        "ballroom_billiard_room",
+        "conservatory_library",
+        "dining_room_lounge",
+        "billiard_room_hall",
+        "library_study",
+        "lounge_hall",
+        "hall_study"
       ],
       "edges": [
-        ["kitchen", "kitchen_ballroom"],
-        ["kitchen_ballroom", "ballroom"],
-        ["ballroom", "ballroom_conservatory"],
-        ["ballroom_conservatory", "conservatory"],
-        ["kitchen", "kitchen_dining_room"],
-        ["kitchen_dining_room", "dining_room"],
-        ["ballroom", "ballroom_billiard_room"],
-        ["ballroom_billiard_room", "billiard_room"],
-        ["conservatory", "conservatory_library"],
-        ["conservatory_library", "library"],
-        ["dining_room", "dining_room_lounge"],
-        ["dining_room_lounge", "lounge"],
-        ["billiard_room", "billiard_room_hall"],
-        ["billiard_room_hall", "hall"],
-        ["library", "library_study"],
-        ["library_study", "study"],
-        ["lounge", "lounge_hall"],
-        ["lounge_hall", "hall"],
-        ["hall", "hall_study"],
-        ["hall_study", "study"],
-        ["kitchen", "study"],
-        ["conservatory", "lounge"]
+        [
+          "kitchen",
+          "kitchen_ballroom"
+        ],
+        [
+          "kitchen_ballroom",
+          "ballroom"
+        ],
+        [
+          "ballroom",
+          "ballroom_conservatory"
+        ],
+        [
+          "ballroom_conservatory",
+          "conservatory"
+        ],
+        [
+          "kitchen",
+          "kitchen_dining_room"
+        ],
+        [
+          "kitchen_dining_room",
+          "dining_room"
+        ],
+        [
+          "ballroom",
+          "ballroom_billiard_room"
+        ],
+        [
+          "ballroom_billiard_room",
+          "billiard_room"
+        ],
+        [
+          "conservatory",
+          "conservatory_library"
+        ],
+        [
+          "conservatory_library",
+          "library"
+        ],
+        [
+          "dining_room",
+          "dining_room_lounge"
+        ],
+        [
+          "dining_room_lounge",
+          "lounge"
+        ],
+        [
+          "billiard_room",
+          "billiard_room_hall"
+        ],
+        [
+          "billiard_room_hall",
+          "hall"
+        ],
+        [
+          "library",
+          "library_study"
+        ],
+        [
+          "library_study",
+          "study"
+        ],
+        [
+          "lounge",
+          "lounge_hall"
+        ],
+        [
+          "lounge_hall",
+          "hall"
+        ],
+        [
+          "hall",
+          "hall_study"
+        ],
+        [
+          "hall_study",
+          "study"
+        ],
+        [
+          "kitchen",
+          "study"
+        ],
+        [
+          "conservatory",
+          "lounge"
+        ]
       ],
       "node_properties": {
-        "kitchen":           { "type": "room" },
-        "ballroom":          { "type": "room" },
-        "conservatory":      { "type": "room" },
-        "billiard_room":     { "type": "room" },
-        "library":           { "type": "room" },
-        "study":             { "type": "room" },
-        "hall":              { "type": "room" },
-        "lounge":            { "type": "room" },
-        "dining_room":       { "type": "room" },
-        "kitchen_ballroom":        { "type": "hallway" },
-        "ballroom_conservatory":   { "type": "hallway" },
-        "kitchen_dining_room":     { "type": "hallway" },
-        "ballroom_billiard_room":  { "type": "hallway" },
-        "conservatory_library":    { "type": "hallway" },
-        "dining_room_lounge":      { "type": "hallway" },
-        "billiard_room_hall":      { "type": "hallway" },
-        "library_study":           { "type": "hallway" },
-        "lounge_hall":             { "type": "hallway" },
-        "hall_study":              { "type": "hallway" }
+        "kitchen": {
+          "type": "room"
+        },
+        "ballroom": {
+          "type": "room"
+        },
+        "conservatory": {
+          "type": "room"
+        },
+        "billiard_room": {
+          "type": "room"
+        },
+        "library": {
+          "type": "room"
+        },
+        "study": {
+          "type": "room"
+        },
+        "hall": {
+          "type": "room"
+        },
+        "lounge": {
+          "type": "room"
+        },
+        "dining_room": {
+          "type": "room"
+        },
+        "kitchen_ballroom": {
+          "type": "hallway"
+        },
+        "ballroom_conservatory": {
+          "type": "hallway"
+        },
+        "kitchen_dining_room": {
+          "type": "hallway"
+        },
+        "ballroom_billiard_room": {
+          "type": "hallway"
+        },
+        "conservatory_library": {
+          "type": "hallway"
+        },
+        "dining_room_lounge": {
+          "type": "hallway"
+        },
+        "billiard_room_hall": {
+          "type": "hallway"
+        },
+        "library_study": {
+          "type": "hallway"
+        },
+        "lounge_hall": {
+          "type": "hallway"
+        },
+        "hall_study": {
+          "type": "hallway"
+        }
       },
       "note": "9 rooms connected by hallways. Secret passages: kitchen-study, conservatory-lounge (direct edges between rooms)."
     },
@@ -75,7 +194,9 @@
     "hand": {
       "zone_type": "set",
       "per_player": true,
-      "visibility": { "private": "owner" },
+      "visibility": {
+        "private": "owner"
+      },
       "note": "Each player's dealt cards, visible only to that player."
     },
     "deck": {
@@ -89,7 +210,10 @@
       "owner": "per_player",
       "count": 1,
       "movement": [
-        { "primitive": "move_to", "target_zone": "board" }
+        {
+          "primitive": "move_to",
+          "target_zone": "board"
+        }
       ],
       "note": "Each player's token on the board graph."
     },
@@ -97,12 +221,12 @@
       "owner": "neutral",
       "count": 6,
       "types": {
-        "knife":       {},
+        "knife": {},
         "candlestick": {},
-        "revolver":    {},
-        "rope":        {},
-        "lead_pipe":   {},
-        "wrench":      {}
+        "revolver": {},
+        "rope": {},
+        "lead_pipe": {},
+        "wrench": {}
       },
       "one_of_each": true,
       "note": "Weapon tokens placed in rooms. Moved during suggestions."
@@ -111,12 +235,12 @@
       "owner": "neutral",
       "count": 6,
       "types": {
-        "scarlet":  {},
-        "plum":     {},
-        "green":    {},
-        "mustard":  {},
-        "white":    {},
-        "peacock":  {}
+        "scarlet": {},
+        "plum": {},
+        "green": {},
+        "mustard": {},
+        "white": {},
+        "peacock": {}
       },
       "one_of_each": true,
       "note": "Six suspect cards for dealing and deduction."
@@ -125,12 +249,12 @@
       "owner": "neutral",
       "count": 6,
       "types": {
-        "knife":       {},
+        "knife": {},
         "candlestick": {},
-        "revolver":    {},
-        "rope":        {},
-        "lead_pipe":   {},
-        "wrench":      {}
+        "revolver": {},
+        "rope": {},
+        "lead_pipe": {},
+        "wrench": {}
       },
       "one_of_each": true,
       "note": "Six weapon cards for dealing and deduction."
@@ -139,15 +263,15 @@
       "owner": "neutral",
       "count": 9,
       "types": {
-        "kitchen":         {},
-        "ballroom":        {},
-        "conservatory":    {},
-        "billiard_room":   {},
-        "library":         {},
-        "study":           {},
-        "hall":            {},
-        "lounge":          {},
-        "dining_room":     {}
+        "kitchen": {},
+        "ballroom": {},
+        "conservatory": {},
+        "billiard_room": {},
+        "library": {},
+        "study": {},
+        "hall": {},
+        "lounge": {},
+        "dining_room": {}
       },
       "one_of_each": true,
       "note": "Nine room cards for dealing and deduction."
@@ -155,11 +279,21 @@
   },
   "turn_order": {
     "type": "round_robin",
-    "players": ["Scarlet", "Plum", "Green"],
+    "players": [
+      "Scarlet",
+      "Plum",
+      "Green"
+    ],
     "actions_per_turn": [
-      { "move": 1 },
-      { "suggest": "0 or 1" },
-      { "accuse": "0 or 1" }
+      {
+        "move": 1
+      },
+      {
+        "suggest": "0 or 1"
+      },
+      {
+        "accuse": "0 or 1"
+      }
     ]
   },
   "phases": [
@@ -251,6 +385,14 @@
       "move_to(player_token, destination)",
       "suggest(suspect, weapon, room)",
       "show_card(card)"
+    ],
+    "parameters": [
+      "card",
+      "destination",
+      "remaining_cards",
+      "room",
+      "suspect",
+      "weapon"
     ]
   }
 }

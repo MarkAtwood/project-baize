@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Indian Poker",
-    "players": {"min": 2, "max": 6},
+    "players": {
+      "min": 2,
+      "max": 6
+    },
     "information": "imperfect"
   },
   "zones": {
@@ -13,7 +16,9 @@
     },
     "forehead": {
       "zone_type": "single_slot",
-      "visibility": {"private": "others"},
+      "visibility": {
+        "private": "others"
+      },
       "per_player": true,
       "note": "The card every player holds against their own forehead. Everyone can see it except the player holding it, which is the inverted deal. Hanabi is the other game in the catalog with this zone shape, and that one is cooperative; this one is a betting game, so the same shape has to survive players who want each other to be wrong."
     },
@@ -121,7 +126,8 @@
       "shuffle(deck)",
       "deal_to_forehead(1)",
       "no_looking",
-      "reveal_all"
+      "reveal_all",
+      "collect_ante(chips, pot)"
     ],
     "client_verifiable": [
       "bet_action",

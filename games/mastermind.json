@@ -2,13 +2,18 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Mastermind",
-    "players": ["codemaker", "codebreaker"],
+    "players": [
+      "codemaker",
+      "codebreaker"
+    ],
     "information": "imperfect"
   },
   "zones": {
     "secret_code": {
       "zone_type": "ordered_stack",
-      "visibility": {"private": "codemaker"},
+      "visibility": {
+        "private": "codemaker"
+      },
       "capacity": 4,
       "note": "The 4-peg secret code, private to the codemaker who set it. It was declared hidden, which in this model means no player sees it at all -- a different game, the one where the engine picks the code. With a codemaker seat at the table the code is theirs to know, and the obligation is that every piece of feedback is consistent with the code they committed to."
     },
@@ -35,12 +40,24 @@
       "owner": "shared",
       "count": "unlimited",
       "types": {
-        "red":    {"note": "Color peg."},
-        "blue":   {"note": "Color peg."},
-        "green":  {"note": "Color peg."},
-        "yellow": {"note": "Color peg."},
-        "white":  {"note": "Color peg."},
-        "black":  {"note": "Color peg."}
+        "red": {
+          "note": "Color peg."
+        },
+        "blue": {
+          "note": "Color peg."
+        },
+        "green": {
+          "note": "Color peg."
+        },
+        "yellow": {
+          "note": "Color peg."
+        },
+        "white": {
+          "note": "Color peg."
+        },
+        "black": {
+          "note": "Color peg."
+        }
       },
       "note": "Code and guess pegs. 6 colors available. Duplicates allowed in a code."
     },
@@ -48,15 +65,22 @@
       "owner": "shared",
       "count": "unlimited",
       "types": {
-        "black": {"note": "Right color in the right position."},
-        "white": {"note": "Right color in the wrong position."}
+        "black": {
+          "note": "Right color in the right position."
+        },
+        "white": {
+          "note": "Right color in the wrong position."
+        }
       },
       "note": "Key pegs placed by the server after each guess to provide feedback."
     }
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["codemaker", "codebreaker"],
+    "players": [
+      "codemaker",
+      "codebreaker"
+    ],
     "actions_per_turn": 1,
     "mandatory": true
   },
@@ -112,7 +136,10 @@
     ],
     "client_verifiable": [
       "guess(peg, peg, peg, peg)",
-      "guess_counter <= 10"
+      "guess_limit"
+    ],
+    "parameters": [
+      "guess"
     ]
   }
 }

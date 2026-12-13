@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Senet",
-    "players": ["Cone", "Spool"],
+    "players": [
+      "Cone",
+      "Spool"
+    ],
     "information": "perfect"
   },
   "zones": {
@@ -11,12 +14,30 @@
       "length": 30,
       "visibility": "public",
       "cell_properties": {
-        "14": { "name": "House of Rebirth", "rebirth": true },
-        "25": { "name": "House of Beauty", "mandatory_stop": true },
-        "26": { "name": "House of Water", "hazard": true },
-        "27": { "name": "House of Three Truths", "exit_throw": 3 },
-        "28": { "name": "House of Re-Atoum", "exit_throw": 2 },
-        "29": { "name": "Exit", "exit_throw": 1 }
+        "14": {
+          "name": "House of Rebirth",
+          "rebirth": true
+        },
+        "25": {
+          "name": "House of Beauty",
+          "mandatory_stop": true
+        },
+        "26": {
+          "name": "House of Water",
+          "hazard": true
+        },
+        "27": {
+          "name": "House of Three Truths",
+          "exit_throw": 3
+        },
+        "28": {
+          "name": "House of Re-Atoum",
+          "exit_throw": 2
+        },
+        "29": {
+          "name": "Exit",
+          "exit_throw": 1
+        }
       },
       "note": "30 squares in S-pattern: row 1 (squares 1-10) left-to-right, row 2 (squares 11-20) right-to-left, row 3 (squares 21-30) left-to-right. Positions indexed 0-29 (displayed 1-30)."
     },
@@ -50,7 +71,13 @@
       "owner": "shared",
       "count": 1,
       "properties": {
-        "faces": [1, 2, 3, 4, 5],
+        "faces": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
         "distribution": "4 flat sticks thrown: 0 flat-up=5, 1 flat-up=1, 2 flat-up=2, 3 flat-up=3, 4 flat-up=4"
       },
       "note": "4 two-sided sticks (one flat, one round). Count flat-side-up sticks. Probabilities: P(0)=1/16, P(1)=4/16, P(2)=6/16, P(3)=4/16, P(4)=1/16. Values 1, 4, and 5 grant an extra turn."
@@ -58,7 +85,10 @@
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["Cone", "Spool"],
+    "players": [
+      "Cone",
+      "Spool"
+    ],
     "mandatory": true
   },
   "phases": [
@@ -146,6 +176,9 @@
       "validate_protection",
       "validate_swap",
       "validate_special_squares"
+    ],
+    "parameters": [
+      "throw_value"
     ]
   }
 }

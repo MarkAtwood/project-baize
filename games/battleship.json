@@ -2,30 +2,87 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Battleship",
-    "players": ["player_1", "player_2"],
+    "players": [
+      "player_1",
+      "player_2"
+    ],
     "information": "imperfect"
   },
   "zones": {
     "ocean": {
       "zone_type": "grid",
-      "dimensions": [10, 10],
+      "dimensions": [
+        10,
+        10
+      ],
       "per_player": true,
-      "visibility": { "private": "owner" },
+      "visibility": {
+        "private": "owner"
+      },
       "labels": {
-        "files": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
-        "ranks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        "files": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J"
+        ],
+        "ranks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
       },
       "adjacency": "orthogonal_4",
       "note": "Ship placements. Only the owner can see their own ships."
     },
     "target": {
       "zone_type": "grid",
-      "dimensions": [10, 10],
+      "dimensions": [
+        10,
+        10
+      ],
       "per_player": true,
-      "visibility": { "private": "owner" },
+      "visibility": {
+        "private": "owner"
+      },
       "labels": {
-        "files": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
-        "ranks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        "files": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J"
+        ],
+        "ranks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
       },
       "adjacency": "orthogonal_4",
       "note": "Attack record. Hit and miss pegs placed here by the server after each fire action."
@@ -42,11 +99,21 @@
       "owner": "per_player",
       "one_of_each": true,
       "types": {
-        "carrier": { "span": 5 },
-        "battleship": { "span": 4 },
-        "cruiser": { "span": 3 },
-        "submarine": { "span": 3 },
-        "destroyer": { "span": 2 }
+        "carrier": {
+          "span": 5
+        },
+        "battleship": {
+          "span": 4
+        },
+        "cruiser": {
+          "span": 3
+        },
+        "submarine": {
+          "span": 3
+        },
+        "destroyer": {
+          "span": 2
+        }
       },
       "note": "Each ship is a single multi-cell component spanning multiple grid cells. Orientation is specified at placement time. Engine tracks hit_count property; ship is sunk when hit_count equals span."
     },
@@ -54,15 +121,22 @@
       "owner": "per_player",
       "count": "unlimited",
       "types": {
-        "hit": { "color": "red" },
-        "miss": { "color": "white" }
+        "hit": {
+          "color": "red"
+        },
+        "miss": {
+          "color": "white"
+        }
       },
       "note": "Placed on the attacker target grid by the server after resolving a fire action."
     }
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["player_1", "player_2"],
+    "players": [
+      "player_1",
+      "player_2"
+    ],
     "actions_per_turn": 1,
     "mandatory": true
   },
@@ -127,6 +201,12 @@
     "client_verifiable": [
       "fire(cell)",
       "place_ship(ship_type, start_cell, orientation)"
+    ],
+    "parameters": [
+      "cell",
+      "orientation",
+      "ship_type",
+      "start_cell"
     ]
   }
 }

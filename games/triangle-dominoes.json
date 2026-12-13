@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Triangle Dominoes",
-    "players": { "min": 2, "max": 4 },
+    "players": {
+      "min": 2,
+      "max": 4
+    },
     "information": "imperfect"
   },
   "zones": {
@@ -18,7 +21,9 @@
     },
     "hand": {
       "zone_type": "set",
-      "visibility": { "private": "owner" },
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "note": "Each player's private hand of triangular tiles."
     },
@@ -39,10 +44,34 @@
       "owner": "neutral",
       "count": 56,
       "properties": {
-        "edge_a": [0, 1, 2, 3, 4, 5],
-        "edge_b": [0, 1, 2, 3, 4, 5],
-        "edge_c": [0, 1, 2, 3, 4, 5],
-        "orientation": ["up", "down"]
+        "edge_a": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "edge_b": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "edge_c": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "orientation": [
+          "up",
+          "down"
+        ]
       },
       "note": "Triangular tile with three numbered edges (0-5). 56 unique tiles: all sorted combinations (edge_a <= edge_b <= edge_c). Orientation (up/down) is set when placed to fit the triangular tiling pattern."
     }
@@ -55,7 +84,10 @@
   "phases": [
     {
       "name": "deal",
-      "server_action": ["shuffle(pool)", "deal(pool, hand, count:7)"],
+      "server_action": [
+        "shuffle(pool)",
+        "deal(pool, hand, count:7)"
+      ],
       "note": "Server shuffles the pool and deals 7 tiles to each player's hand."
     },
     {
@@ -98,12 +130,18 @@
     "draw_from_pool": {
       "action": "draw(pool, hand, count:1)",
       "definition": "If no legal placement exists, draw one tile from the pool. Turn ends after drawing.",
-      "requires": ["no_legal_play", "!pool_empty"]
+      "requires": [
+        "no_legal_play",
+        "!pool_empty"
+      ]
     },
     "pass": {
       "action": "pass",
       "definition": "Pass the turn. Only legal when no tile in hand can be legally placed and the pool is empty.",
-      "requires": ["no_legal_play", "pool_empty"]
+      "requires": [
+        "no_legal_play",
+        "pool_empty"
+      ]
     },
     "placement_scoring": {
       "trigger": "after tile placement",
@@ -152,7 +190,13 @@
       "edge_matching_validation",
       "valid_placement_enumeration",
       "region_completion_detection",
-      "region_bonus_scoring"
+      "region_bonus_scoring",
+      "wasm:score_placed_tile(board, score)"
+    ],
+    "parameters": [
+      "orientation",
+      "position",
+      "rotation"
     ]
   },
   "wasm_module": "triangle-dominoes.wasm"

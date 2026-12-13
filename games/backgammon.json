@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Backgammon",
-    "players": ["White", "Black"],
+    "players": [
+      "White",
+      "Black"
+    ],
     "information": "perfect"
   },
   "zones": {
@@ -50,14 +53,24 @@
       "owner": "shared",
       "count": 2,
       "properties": {
-        "faces": [1, 2, 3, 4, 5, 6]
+        "faces": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
       },
       "note": "Two standard six-sided dice rolled each turn"
     }
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["White", "Black"],
+    "players": [
+      "White",
+      "Black"
+    ],
     "mandatory": true
   },
   "phases": [
@@ -99,7 +112,9 @@
       "effect": "checker enters opponent's home board at the point matching the die value"
     },
     "bearing_off": {
-      "requires": ["all 15 of the player's checkers are in their home board (points 1-6 for White, 19-24 for Black)"],
+      "requires": [
+        "all 15 of the player's checkers are in their home board (points 1-6 for White, 19-24 for Black)"
+      ],
       "action": "move(checker, board -> bearing_off, by:die_value)",
       "constraints": [
         "a checker on the point matching the die value may be borne off",
@@ -134,8 +149,13 @@
     "move_separator": "/",
     "hit_marker": "*",
     "special_moves": {
-      "bar": {"action_type": "enter", "from": "bar"},
-      "off": {"action_type": "bear_off"}
+      "bar": {
+        "action_type": "enter",
+        "from": "bar"
+      },
+      "off": {
+        "action_type": "bear_off"
+      }
     }
   },
   "authority": {
@@ -149,6 +169,10 @@
       "hit(opponent_checker -> bar)",
       "validate_blocked_point",
       "validate_must_use_all_dice"
+    ],
+    "parameters": [
+      "die_value",
+      "opponent_checker"
     ]
   }
 }

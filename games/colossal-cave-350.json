@@ -2,7 +2,9 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Colossal Cave Adventure (350 points)",
-    "players": ["adventurer"],
+    "players": [
+      "adventurer"
+    ],
     "information": "perfect"
   },
   "zones": {
@@ -59,56 +61,206 @@
         "dead_end_maze"
       ],
       "edges": [
-        ["building", "road"],
-        ["road", "valley"],
-        ["road", "forest"],
-        ["valley", "forest"],
-        ["valley", "slit"],
-        ["slit", "depression"],
-        ["depression", "entrance"],
-        ["entrance", "cobbles"],
-        ["cobbles", "debris"],
-        ["debris", "awkward_canyon"],
-        ["awkward_canyon", "bird_chamber"],
-        ["bird_chamber", "pit_top"],
-        ["pit_top", "hall_of_mists"],
-        ["hall_of_mists", "hall_of_mountain_king"],
-        ["hall_of_mountain_king", "west_side_chamber"],
-        ["hall_of_mountain_king", "south_side_chamber"],
-        ["hall_of_mists", "y2"],
-        ["hall_of_mists", "jumble"],
-        ["jumble", "window_on_pit"],
-        ["y2", "jumble"],
-        ["y2", "plover_room"],
-        ["hall_of_mountain_king", "long_hall"],
-        ["long_hall", "cross_over"],
-        ["long_hall", "dead_end_14"],
-        ["cross_over", "complex_junction"],
-        ["complex_junction", "bedquilt"],
-        ["complex_junction", "dirty_passage"],
-        ["dirty_passage", "brink_of_pit"],
-        ["brink_of_pit", "low_passage"],
-        ["low_passage", "dead_end_13"],
-        ["bedquilt", "swiss_cheese"],
-        ["swiss_cheese", "slab_room"],
-        ["slab_room", "secret_canyon_n"],
-        ["secret_canyon_n", "secret_canyon_s"],
-        ["secret_canyon_s", "troll_bridge"],
-        ["troll_bridge", "volcano_view"],
-        ["plover_room", "dark_room"],
-        ["dark_room", "shell_room"],
-        ["shell_room", "ragged_corridor"],
-        ["ragged_corridor", "reservoir"],
-        ["reservoir", "pirates_lair"],
-        ["bedquilt", "maze_1"],
-        ["maze_1", "maze_2"],
-        ["maze_2", "maze_3"],
-        ["maze_3", "maze_4"],
-        ["maze_4", "maze_5"],
-        ["maze_5", "dead_end_maze"],
-        ["maze_1", "maze_3"],
-        ["maze_2", "maze_5"],
-        ["maze_3", "maze_5"]
+        [
+          "building",
+          "road"
+        ],
+        [
+          "road",
+          "valley"
+        ],
+        [
+          "road",
+          "forest"
+        ],
+        [
+          "valley",
+          "forest"
+        ],
+        [
+          "valley",
+          "slit"
+        ],
+        [
+          "slit",
+          "depression"
+        ],
+        [
+          "depression",
+          "entrance"
+        ],
+        [
+          "entrance",
+          "cobbles"
+        ],
+        [
+          "cobbles",
+          "debris"
+        ],
+        [
+          "debris",
+          "awkward_canyon"
+        ],
+        [
+          "awkward_canyon",
+          "bird_chamber"
+        ],
+        [
+          "bird_chamber",
+          "pit_top"
+        ],
+        [
+          "pit_top",
+          "hall_of_mists"
+        ],
+        [
+          "hall_of_mists",
+          "hall_of_mountain_king"
+        ],
+        [
+          "hall_of_mountain_king",
+          "west_side_chamber"
+        ],
+        [
+          "hall_of_mountain_king",
+          "south_side_chamber"
+        ],
+        [
+          "hall_of_mists",
+          "y2"
+        ],
+        [
+          "hall_of_mists",
+          "jumble"
+        ],
+        [
+          "jumble",
+          "window_on_pit"
+        ],
+        [
+          "y2",
+          "jumble"
+        ],
+        [
+          "y2",
+          "plover_room"
+        ],
+        [
+          "hall_of_mountain_king",
+          "long_hall"
+        ],
+        [
+          "long_hall",
+          "cross_over"
+        ],
+        [
+          "long_hall",
+          "dead_end_14"
+        ],
+        [
+          "cross_over",
+          "complex_junction"
+        ],
+        [
+          "complex_junction",
+          "bedquilt"
+        ],
+        [
+          "complex_junction",
+          "dirty_passage"
+        ],
+        [
+          "dirty_passage",
+          "brink_of_pit"
+        ],
+        [
+          "brink_of_pit",
+          "low_passage"
+        ],
+        [
+          "low_passage",
+          "dead_end_13"
+        ],
+        [
+          "bedquilt",
+          "swiss_cheese"
+        ],
+        [
+          "swiss_cheese",
+          "slab_room"
+        ],
+        [
+          "slab_room",
+          "secret_canyon_n"
+        ],
+        [
+          "secret_canyon_n",
+          "secret_canyon_s"
+        ],
+        [
+          "secret_canyon_s",
+          "troll_bridge"
+        ],
+        [
+          "troll_bridge",
+          "volcano_view"
+        ],
+        [
+          "plover_room",
+          "dark_room"
+        ],
+        [
+          "dark_room",
+          "shell_room"
+        ],
+        [
+          "shell_room",
+          "ragged_corridor"
+        ],
+        [
+          "ragged_corridor",
+          "reservoir"
+        ],
+        [
+          "reservoir",
+          "pirates_lair"
+        ],
+        [
+          "bedquilt",
+          "maze_1"
+        ],
+        [
+          "maze_1",
+          "maze_2"
+        ],
+        [
+          "maze_2",
+          "maze_3"
+        ],
+        [
+          "maze_3",
+          "maze_4"
+        ],
+        [
+          "maze_4",
+          "maze_5"
+        ],
+        [
+          "maze_5",
+          "dead_end_maze"
+        ],
+        [
+          "maze_1",
+          "maze_3"
+        ],
+        [
+          "maze_2",
+          "maze_5"
+        ],
+        [
+          "maze_3",
+          "maze_5"
+        ]
       ],
       "node_properties": {
         "building": {
@@ -500,7 +652,9 @@
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["adventurer"],
+    "players": [
+      "adventurer"
+    ],
     "actions_per_turn": 1,
     "mandatory": true
   },
@@ -612,6 +766,10 @@
       "use(bird, snake)",
       "use(rope, pit_obstacle)",
       "give(treasure, troll)"
+    ],
+    "parameters": [
+      "item",
+      "treasure"
     ]
   }
 }

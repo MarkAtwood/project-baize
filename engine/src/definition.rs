@@ -960,9 +960,136 @@ pub struct Authority {
     pub client_verifiable: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub wasm_required: Vec<String>,
+    /// Argument names that refer to nothing declared: which row, which
+    /// direction, how many players.
+    ///
+    /// Declaring them is what gives [`Authority::check_references`] its
+    /// teeth. Without the list every unresolved argument would have to be
+    /// tolerated, because a parameter and a typo look alike; with it, a name
+    /// that is neither resolvable nor declared is a mistake.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parameters: Vec<String>,
     /// How hidden-state trust is provided: "trusted_server" (default) or "mental_poker".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trust_mode: Option<String>,
+}
+
+impl Authority {
+    /// Every entry across all three lists.
+    pub fn entries(&self) -> impl Iterator<Item = &str> {
+        self.server_only
+            .iter()
+            .chain(&self.client_verifiable)
+            .chain(&self.wasm_required)
+            .map(String::as_str)
+    }
+
+    /// Split one entry into its verb and its argument atoms.
+    ///
+    /// An entry is either an operation -- a verb and parenthesised arguments,
+    /// as `deal(draw_deck, hand, 2)` -- or a bare capability naming an aspect
+    /// of the game whose verifiability is claimed, as `battle_resolution`. A
+    /// capability yields no atoms.
+    ///
+    /// Three argument idioms are flattened to the atoms they contain: a named
+    /// argument `count:1` yields its value, a flow `bar -> board` yields both
+    /// ends, and a path `board/cell` is left whole for the caller to resolve
+    /// by its head.
+    ///
+    /// Returns `None` if the entry does not parse. The schema enforces the
+    /// same grammar as a pattern, so a definition that validated cannot get
+    /// here with an unparseable entry; this reports it rather than panicking
+    /// for callers that build a definition in memory.
+    pub fn parse_entry(entry: &str) -> Option<(&str, Vec<&str>)> {
+        let e = entry.trim();
+        let Some(open) = e.find('(') else {
+            return (!e.is_empty()).then_some((e, Vec::new()));
+        };
+        let close = e.rfind(')')?;
+        if close < open {
+            return None;
+        }
+        let verb = e[..open].trim();
+        let mut atoms = Vec::new();
+        for arg in e[open + 1..close].split(',') {
+            let arg = arg.trim();
+            if arg.is_empty() {
+                continue;
+            }
+            // A named argument contributes its value, not its label: the
+            // label is part of the verb's shape rather than a reference.
+            let arg = match arg.split_once(':') {
+                Some((_, value)) => value.trim(),
+                None => arg,
+            };
+            for part in arg.split("->") {
+                let part = part.trim();
+                if !part.is_empty() {
+                    atoms.push(part);
+                }
+            }
+        }
+        Some((verb, atoms))
+    }
+
+    /// Whether an atom is a literal rather than a reference: `2`, or `2d6`.
+    pub fn is_literal(atom: &str) -> bool {
+        if !atom.is_empty() && atom.bytes().all(|b| b.is_ascii_digit()) {
+            return true;
+        }
+        match atom.split_once('d') {
+            Some((n, sides)) => {
+                !n.is_empty()
+                    && !sides.is_empty()
+                    && n.bytes().all(|b| b.is_ascii_digit())
+                    && sides.bytes().all(|b| b.is_ascii_digit())
+            }
+            None => false,
+        }
+    }
+
+    /// Check that every argument names something.
+    ///
+    /// `known` holds the declared zones, components and players. An argument
+    /// passes if it is a literal, if it resolves against `known` -- by its
+    /// head, so `board/cell` needs only `board` -- or if it is declared in
+    /// [`Authority::parameters`]. Anything else is a reference to nothing,
+    /// which is what this exists to catch: `games/root.json` once listed
+    /// `roll(battle_dice)` with no such component anywhere, and the test
+    /// covering it asserted only that some entry contained "roll".
+    pub fn check_references(
+        &self,
+        known: &std::collections::HashSet<&str>,
+    ) -> crate::error::Result<()> {
+        use crate::error::BaizeError;
+
+        for entry in self.entries() {
+            let Some((verb, atoms)) = Self::parse_entry(entry) else {
+                return Err(BaizeError::Validation(format!(
+                    "authority entry {entry:?} does not parse as a verb with arguments or a bare capability"
+                )));
+            };
+            if verb.is_empty() {
+                return Err(BaizeError::Validation(format!(
+                    "authority entry {entry:?} has no verb"
+                )));
+            }
+            for atom in atoms {
+                if Self::is_literal(atom) {
+                    continue;
+                }
+                let head = atom.split('/').next().unwrap_or(atom);
+                if known.contains(head) || self.parameters.iter().any(|p| p == head) {
+                    continue;
+                }
+                return Err(BaizeError::Validation(format!(
+                    "authority entry {entry:?} names {head:?}, which is not a declared \
+                     zone, component or player, and is not listed in authority.parameters"
+                )));
+            }
+        }
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1424,6 +1551,63 @@ impl GameDefinition {
                             }
                         }
                     }
+                }
+            }
+        }
+
+        // Authority: every argument must name something. The schema enforces
+        // the grammar's shape as a pattern; only here is there a definition to
+        // resolve references against.
+        let mut known: std::collections::HashSet<&str> = self
+            .zones
+            .keys()
+            .chain(self.components.keys())
+            .map(String::as_str)
+            .collect();
+        known.extend(player_names.iter().copied());
+        self.authority.check_references(&known)?;
+
+        // A phase that declares a server_action is saying the server does that
+        // thing, so authority.server_only -- which exists to enumerate exactly
+        // what the server does -- must name it. Twenty phases across the corpus
+        // declared one that appeared nowhere in the list, and nothing could
+        // report it.
+        for phase in &self.phases {
+            let actions: &[String] = match &phase.server_action {
+                Some(ServerAction::Single(a)) => std::slice::from_ref(a),
+                Some(ServerAction::Multiple(a)) => a,
+                None => &[],
+            };
+            for action in actions {
+                // The declaration may carry arguments or be a CEL expression;
+                // what has to appear in the list is the verb.
+                let Some((verb, _)) = Authority::parse_entry(action) else {
+                    continue;
+                };
+                if verb.is_empty() || verb.contains(' ') {
+                    continue;
+                }
+                // A wasm: action is satisfied by wasm_required instead: the
+                // server runs the module, and the list that names module work
+                // is the one that should hold it.
+                let lists: &[&Vec<String>] = if verb.starts_with("wasm:") {
+                    &[&self.authority.server_only, &self.authority.wasm_required]
+                } else {
+                    &[&self.authority.server_only]
+                };
+                let covered = lists.iter().any(|list| {
+                    list.iter().any(|e| {
+                        Authority::parse_entry(e).is_some_and(|(v, _)| {
+                            v == verb || v == verb.trim_start_matches("wasm:")
+                        })
+                    })
+                });
+                if !covered {
+                    return Err(BaizeError::Validation(format!(
+                        "phase {:?} declares server_action {verb:?}, which is not in \
+                         authority.server_only",
+                        phase.name
+                    )));
                 }
             }
         }

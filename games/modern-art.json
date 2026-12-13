@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Modern Art",
-    "players": {"min": 3, "max": 5},
+    "players": {
+      "min": 3,
+      "max": 5
+    },
     "information": "imperfect"
   },
   "zones": {
@@ -13,20 +16,26 @@
     },
     "hand": {
       "zone_type": "set",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "capacity": "unlimited",
       "note": "Paintings a player may auction. Which artists a player holds is the private information that drives every bid."
     },
     "money": {
       "zone_type": "counter",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "note": "A hidden quantity rather than a hidden identity, and the only one in the catalog. Nobody may know what anyone can afford, which is what makes a sealed bid worth sealing."
     },
     "sealed_bid": {
       "zone_type": "single_slot",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "note": "One secret amount per player in a one-offer auction. Opened together; the highest wins and pays. The losing bids are revealed by the rules as printed, and the game plays just as well if only the winner and the price come out, which is the stronger thing to provide."
     },
@@ -165,6 +174,9 @@
       "double_auction",
       "round_ends_on_fifth",
       "score_round"
+    ],
+    "parameters": [
+      "round_size"
     ],
     "trust_mode": "trusted_server"
   }

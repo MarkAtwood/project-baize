@@ -2,36 +2,82 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Stratego",
-    "players": ["red", "blue"],
+    "players": [
+      "red",
+      "blue"
+    ],
     "information": "imperfect"
   },
   "zones": {
     "board": {
       "zone_type": "grid",
-      "dimensions": [10, 10],
+      "dimensions": [
+        10,
+        10
+      ],
       "visibility": "public",
       "adjacency": "orthogonal_4",
       "stacking_limit": 1,
       "labels": {
-        "files": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"],
-        "ranks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        "files": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j"
+        ],
+        "ranks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
       },
       "cell_properties": {
-        "2,4": { "terrain": "lake" },
-        "3,4": { "terrain": "lake" },
-        "2,5": { "terrain": "lake" },
-        "3,5": { "terrain": "lake" },
-        "6,4": { "terrain": "lake" },
-        "7,4": { "terrain": "lake" },
-        "6,5": { "terrain": "lake" },
-        "7,5": { "terrain": "lake" }
+        "2,4": {
+          "terrain": "lake"
+        },
+        "3,4": {
+          "terrain": "lake"
+        },
+        "2,5": {
+          "terrain": "lake"
+        },
+        "3,5": {
+          "terrain": "lake"
+        },
+        "6,4": {
+          "terrain": "lake"
+        },
+        "7,4": {
+          "terrain": "lake"
+        },
+        "6,5": {
+          "terrain": "lake"
+        },
+        "7,5": {
+          "terrain": "lake"
+        }
       },
       "note": "10x10 board with two 2x2 impassable lakes in the center. Piece positions are public: everyone sees that a piece stands on a cell and whose it is. What the piece is lives in the army zone."
     },
     "army": {
       "zone_type": "set",
       "per_player": true,
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "capacity": 40,
       "note": "Which rank stands on which of this player's cells, private to its owner. The hidden state of Stratego is not a hidden zone of pieces but a secret assignment of ranks to public positions, and this is where the model puts it: the board says where, this says what. Fixed at setup and opened one entry at a time by combat."
     },
@@ -46,65 +92,113 @@
     "marshal": {
       "owner": "per_player",
       "count": 1,
-      "properties": { "rank": "10" },
+      "properties": {
+        "rank": "10"
+      },
       "movement": [
-        { "primitive": "step", "direction": "orthogonal", "distance": 1 }
+        {
+          "primitive": "step",
+          "direction": "orthogonal",
+          "distance": 1
+        }
       ]
     },
     "general": {
       "owner": "per_player",
       "count": 1,
-      "properties": { "rank": "9" },
+      "properties": {
+        "rank": "9"
+      },
       "movement": [
-        { "primitive": "step", "direction": "orthogonal", "distance": 1 }
+        {
+          "primitive": "step",
+          "direction": "orthogonal",
+          "distance": 1
+        }
       ]
     },
     "colonel": {
       "owner": "per_player",
       "count": 2,
-      "properties": { "rank": "8" },
+      "properties": {
+        "rank": "8"
+      },
       "movement": [
-        { "primitive": "step", "direction": "orthogonal", "distance": 1 }
+        {
+          "primitive": "step",
+          "direction": "orthogonal",
+          "distance": 1
+        }
       ]
     },
     "major": {
       "owner": "per_player",
       "count": 3,
-      "properties": { "rank": "7" },
+      "properties": {
+        "rank": "7"
+      },
       "movement": [
-        { "primitive": "step", "direction": "orthogonal", "distance": 1 }
+        {
+          "primitive": "step",
+          "direction": "orthogonal",
+          "distance": 1
+        }
       ]
     },
     "captain": {
       "owner": "per_player",
       "count": 4,
-      "properties": { "rank": "6" },
+      "properties": {
+        "rank": "6"
+      },
       "movement": [
-        { "primitive": "step", "direction": "orthogonal", "distance": 1 }
+        {
+          "primitive": "step",
+          "direction": "orthogonal",
+          "distance": 1
+        }
       ]
     },
     "lieutenant": {
       "owner": "per_player",
       "count": 4,
-      "properties": { "rank": "5" },
+      "properties": {
+        "rank": "5"
+      },
       "movement": [
-        { "primitive": "step", "direction": "orthogonal", "distance": 1 }
+        {
+          "primitive": "step",
+          "direction": "orthogonal",
+          "distance": 1
+        }
       ]
     },
     "sergeant": {
       "owner": "per_player",
       "count": 4,
-      "properties": { "rank": "4" },
+      "properties": {
+        "rank": "4"
+      },
       "movement": [
-        { "primitive": "step", "direction": "orthogonal", "distance": 1 }
+        {
+          "primitive": "step",
+          "direction": "orthogonal",
+          "distance": 1
+        }
       ]
     },
     "miner": {
       "owner": "per_player",
       "count": 5,
-      "properties": { "rank": "3" },
+      "properties": {
+        "rank": "3"
+      },
       "movement": [
-        { "primitive": "step", "direction": "orthogonal", "distance": 1 }
+        {
+          "primitive": "step",
+          "direction": "orthogonal",
+          "distance": 1
+        }
       ],
       "special": "defuses_bombs",
       "note": "Miners can defuse (capture) Bombs instead of being destroyed by them."
@@ -112,18 +206,29 @@
     "scout": {
       "owner": "per_player",
       "count": 8,
-      "properties": { "rank": "2" },
+      "properties": {
+        "rank": "2"
+      },
       "movement": [
-        { "primitive": "slide", "direction": "orthogonal" }
+        {
+          "primitive": "slide",
+          "direction": "orthogonal"
+        }
       ],
       "note": "Scouts can move any number of unoccupied cells in a straight orthogonal line."
     },
     "spy": {
       "owner": "per_player",
       "count": 1,
-      "properties": { "rank": "1" },
+      "properties": {
+        "rank": "1"
+      },
       "movement": [
-        { "primitive": "step", "direction": "orthogonal", "distance": 1 }
+        {
+          "primitive": "step",
+          "direction": "orthogonal",
+          "distance": 1
+        }
       ],
       "special": "kills_marshal_on_attack",
       "note": "The Spy defeats the Marshal only when the Spy initiates the attack."
@@ -131,19 +236,26 @@
     "bomb": {
       "owner": "per_player",
       "count": 6,
-      "properties": { "rank": "0" },
+      "properties": {
+        "rank": "0"
+      },
       "note": "Bombs are immobile. Any piece attacking a Bomb is destroyed, except Miners which defuse the Bomb."
     },
     "flag": {
       "owner": "per_player",
       "count": 1,
-      "properties": { "rank": "0" },
+      "properties": {
+        "rank": "0"
+      },
       "note": "The Flag is immobile. Capturing the opponent Flag wins the game."
     }
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["red", "blue"],
+    "players": [
+      "red",
+      "blue"
+    ],
     "actions_per_turn": 1,
     "mandatory": true
   },
@@ -253,6 +365,16 @@
     "client_verifiable": [
       "move(from_cell, to_cell)",
       "place_piece(piece_type, cell)"
+    ],
+    "parameters": [
+      "attacker_cell",
+      "cell",
+      "defender_cell",
+      "from_cell",
+      "piece_type",
+      "placements",
+      "player",
+      "to_cell"
     ]
   }
 }

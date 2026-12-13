@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Gin Rummy",
-    "players": ["P1", "P2"],
+    "players": [
+      "P1",
+      "P2"
+    ],
     "information": "imperfect"
   },
   "zones": {
@@ -21,7 +24,9 @@
       "zone_type": "set",
       "per_player": true,
       "capacity": 11,
-      "visibility": { "private": "owner" },
+      "visibility": {
+        "private": "owner"
+      },
       "note": "Player hand. Holds 10 cards normally, 11 after drawing before discarding."
     },
     "melds": {
@@ -43,19 +48,59 @@
       "count": 52,
       "facing": "face_down",
       "properties": {
-        "suit": ["hearts", "diamonds", "clubs", "spades"],
-        "rank": ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"],
-        "rank_value": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10]
+        "suit": [
+          "hearts",
+          "diamonds",
+          "clubs",
+          "spades"
+        ],
+        "rank": [
+          "A",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "J",
+          "Q",
+          "K"
+        ],
+        "rank_value": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          10,
+          10,
+          10
+        ]
       },
       "note": "Standard 52-card deck. Ace low (value 1). Face cards worth 10 for deadwood."
     }
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["P1", "P2"],
+    "players": [
+      "P1",
+      "P2"
+    ],
     "actions_per_turn": [
-      { "draw": 1 },
-      { "discard": 1 }
+      {
+        "draw": 1
+      },
+      {
+        "discard": 1
+      }
     ],
     "mandatory": true
   },
@@ -98,12 +143,16 @@
     "knock": {
       "definition": "Declare knock when deadwood value <= 10 after discarding",
       "action": "knock",
-      "requires": ["deadwood(hand) <= 10"]
+      "requires": [
+        "deadwood(hand) <= 10"
+      ]
     },
     "gin": {
       "definition": "Declare gin when all 10 cards form melds (deadwood == 0)",
       "action": "gin",
-      "requires": ["deadwood(hand) == 0"],
+      "requires": [
+        "deadwood(hand) == 0"
+      ],
       "effect": "gin_bonus(25)"
     },
     "lay_off": {
@@ -153,14 +202,27 @@
       "meld_validation",
       "deadwood_calculation",
       "score_calculation"
+    ],
+    "parameters": [
+      "meld"
     ]
   },
   "wasm_module": "gin_rummy.wasm",
   "notation": {
     "piece_symbols": {
-      "A": "A", "2": "2", "3": "3", "4": "4", "5": "5",
-      "6": "6", "7": "7", "8": "8", "9": "9", "10": "T",
-      "J": "J", "Q": "Q", "K": "K"
+      "A": "A",
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "6": "6",
+      "7": "7",
+      "8": "8",
+      "9": "9",
+      "10": "T",
+      "J": "J",
+      "Q": "Q",
+      "K": "K"
     }
   }
 }

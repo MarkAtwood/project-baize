@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Texas Hold'em",
-    "players": { "min": 2, "max": 10 },
+    "players": {
+      "min": 2,
+      "max": 10
+    },
     "information": "imperfect"
   },
   "zones": {
@@ -22,7 +25,9 @@
       "zone_type": "set",
       "per_player": true,
       "capacity": 2,
-      "visibility": { "private": "owner" },
+      "visibility": {
+        "private": "owner"
+      },
       "note": "hole cards, only owner sees"
     },
     "pot": {
@@ -44,8 +49,27 @@
     "card": {
       "registry": "standard:french-52",
       "properties": {
-        "suit": ["hearts", "diamonds", "clubs", "spades"],
-        "rank": ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+        "suit": [
+          "hearts",
+          "diamonds",
+          "clubs",
+          "spades"
+        ],
+        "rank": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "J",
+          "Q",
+          "K",
+          "A"
+        ]
       },
       "facing": "face_down",
       "count": 52
@@ -107,7 +131,13 @@
     "high_card"
   ],
   "betting_round": {
-    "actions": ["fold", "check", "call", "raise", "all_in"],
+    "actions": [
+      "fold",
+      "check",
+      "call",
+      "raise",
+      "all_in"
+    ],
     "ends_when": "all active players have acted and bets are equal"
   },
   "end_conditions": [
@@ -136,6 +166,9 @@
       "call()",
       "raise(amount)",
       "hand_comparison()"
+    ],
+    "parameters": [
+      "amount"
     ]
   }
 }

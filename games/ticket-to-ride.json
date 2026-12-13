@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Ticket to Ride",
-    "players": ["red", "blue"],
+    "players": [
+      "red",
+      "blue"
+    ],
     "information": "imperfect"
   },
   "zones": {
@@ -19,7 +22,9 @@
     "hand": {
       "zone_type": "set",
       "per_player": true,
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "note": "Player's train cards, hidden from opponent."
     },
     "destination_deck": {
@@ -30,7 +35,9 @@
     "destination_tickets": {
       "zone_type": "set",
       "per_player": true,
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "capacity": 3,
       "note": "Tickets held face down all game. Each names two cities and a value, and at the end it adds its value if this player's routes connect them and subtracts it if they do not. A player's final score therefore moves by an amount nobody else knew was coming, and the move can be downwards."
     },
@@ -62,21 +69,111 @@
       ],
       "edges": [],
       "node_properties": {
-        "seattle-portland": {"city_a": "seattle", "city_b": "portland", "color": "green", "length": 1, "points": 1},
-        "seattle-calgary": {"city_a": "seattle", "city_b": "calgary", "color": "any", "length": 4, "points": 7},
-        "portland-san-francisco": {"city_a": "portland", "city_b": "san-francisco", "color": "pink", "length": 3, "points": 4},
-        "portland-salt-lake-city": {"city_a": "portland", "city_b": "salt-lake-city", "color": "blue", "length": 3, "points": 4},
-        "san-francisco-los-angeles": {"city_a": "san-francisco", "city_b": "los-angeles", "color": "yellow", "length": 2, "points": 2},
-        "los-angeles-phoenix": {"city_a": "los-angeles", "city_b": "phoenix", "color": "any", "length": 3, "points": 4},
-        "los-angeles-las-vegas": {"city_a": "los-angeles", "city_b": "las-vegas", "color": "any", "length": 2, "points": 2},
-        "phoenix-denver": {"city_a": "phoenix", "city_b": "denver", "color": "white", "length": 3, "points": 4},
-        "phoenix-el-paso": {"city_a": "phoenix", "city_b": "el-paso", "color": "any", "length": 3, "points": 4},
-        "las-vegas-salt-lake-city": {"city_a": "las-vegas", "city_b": "salt-lake-city", "color": "orange", "length": 3, "points": 4},
-        "salt-lake-city-denver": {"city_a": "salt-lake-city", "city_b": "denver", "color": "red", "length": 2, "points": 2},
-        "salt-lake-city-calgary": {"city_a": "salt-lake-city", "city_b": "calgary", "color": "any", "length": 3, "points": 4},
-        "denver-el-paso": {"city_a": "denver", "city_b": "el-paso", "color": "green", "length": 4, "points": 7},
-        "denver-omaha": {"city_a": "denver", "city_b": "omaha", "color": "pink", "length": 4, "points": 7},
-        "calgary-omaha": {"city_a": "calgary", "city_b": "omaha", "color": "any", "length": 4, "points": 7}
+        "seattle-portland": {
+          "city_a": "seattle",
+          "city_b": "portland",
+          "color": "green",
+          "length": 1,
+          "points": 1
+        },
+        "seattle-calgary": {
+          "city_a": "seattle",
+          "city_b": "calgary",
+          "color": "any",
+          "length": 4,
+          "points": 7
+        },
+        "portland-san-francisco": {
+          "city_a": "portland",
+          "city_b": "san-francisco",
+          "color": "pink",
+          "length": 3,
+          "points": 4
+        },
+        "portland-salt-lake-city": {
+          "city_a": "portland",
+          "city_b": "salt-lake-city",
+          "color": "blue",
+          "length": 3,
+          "points": 4
+        },
+        "san-francisco-los-angeles": {
+          "city_a": "san-francisco",
+          "city_b": "los-angeles",
+          "color": "yellow",
+          "length": 2,
+          "points": 2
+        },
+        "los-angeles-phoenix": {
+          "city_a": "los-angeles",
+          "city_b": "phoenix",
+          "color": "any",
+          "length": 3,
+          "points": 4
+        },
+        "los-angeles-las-vegas": {
+          "city_a": "los-angeles",
+          "city_b": "las-vegas",
+          "color": "any",
+          "length": 2,
+          "points": 2
+        },
+        "phoenix-denver": {
+          "city_a": "phoenix",
+          "city_b": "denver",
+          "color": "white",
+          "length": 3,
+          "points": 4
+        },
+        "phoenix-el-paso": {
+          "city_a": "phoenix",
+          "city_b": "el-paso",
+          "color": "any",
+          "length": 3,
+          "points": 4
+        },
+        "las-vegas-salt-lake-city": {
+          "city_a": "las-vegas",
+          "city_b": "salt-lake-city",
+          "color": "orange",
+          "length": 3,
+          "points": 4
+        },
+        "salt-lake-city-denver": {
+          "city_a": "salt-lake-city",
+          "city_b": "denver",
+          "color": "red",
+          "length": 2,
+          "points": 2
+        },
+        "salt-lake-city-calgary": {
+          "city_a": "salt-lake-city",
+          "city_b": "calgary",
+          "color": "any",
+          "length": 3,
+          "points": 4
+        },
+        "denver-el-paso": {
+          "city_a": "denver",
+          "city_b": "el-paso",
+          "color": "green",
+          "length": 4,
+          "points": 7
+        },
+        "denver-omaha": {
+          "city_a": "denver",
+          "city_b": "omaha",
+          "color": "pink",
+          "length": 4,
+          "points": 7
+        },
+        "calgary-omaha": {
+          "city_a": "calgary",
+          "city_b": "omaha",
+          "color": "any",
+          "length": 4,
+          "points": 7
+        }
       },
       "note": "Each node represents a route between two cities. Occupant marks the player who claimed it."
     }
@@ -86,7 +183,17 @@
       "owner": "neutral",
       "count": 80,
       "properties": {
-        "color": ["red", "orange", "yellow", "green", "blue", "pink", "white", "black", "wild"]
+        "color": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue",
+          "pink",
+          "white",
+          "black",
+          "wild"
+        ]
       },
       "note": "Train cards: 10 each of 8 colors (80) plus wildcards dealt separately. The 'wild' color matches any route color."
     },
@@ -94,7 +201,14 @@
       "owner": "neutral",
       "count": 10,
       "properties": {
-        "value": [4, 5, 7, 8, 9, 11]
+        "value": [
+          4,
+          5,
+          7,
+          8,
+          9,
+          11
+        ]
       },
       "note": "Ten tickets over the eleven cities, each worth 4 to 11 points. The deck's contents are published with the map, so every player knows the space of tickets the others might hold."
     },
@@ -106,14 +220,21 @@
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["red", "blue"],
+    "players": [
+      "red",
+      "blue"
+    ],
     "actions_per_turn": 1,
     "mandatory": true
   },
   "phases": [
     {
       "name": "setup",
-      "server_action": ["shuffle(deck)", "shuffle(destination_deck)", "deal(destination_deck, destination_tickets, 2)"],
+      "server_action": [
+        "shuffle(deck)",
+        "shuffle(destination_deck)",
+        "deal(destination_deck, destination_tickets, 2)"
+      ],
       "note": "Server shuffles both decks, deals 4 train cards to each player, and deals 2 destination tickets to each player privately. Tickets are kept for the whole game: there is no discard step at this board size."
     },
     {
@@ -151,7 +272,10 @@
     },
     "draw_destination_ticket": {
       "action": "draw(destination_deck, destination_tickets, count:1)",
-      "requires": ["destination_deck.count >= 1", "destination_tickets.count < 3"],
+      "requires": [
+        "destination_deck.count >= 1",
+        "destination_tickets.count < 3"
+      ],
       "effect": "draw the top destination ticket privately",
       "definition": "Take one more destination ticket instead of this turn's other actions.",
       "note": "A private deal from a hidden deck. The other players see that a ticket was taken and learn nothing about which, so they cannot tell whether the player's plans just changed."
@@ -201,6 +325,9 @@
       "draw(deck, hand)",
       "claim(route)",
       "final_score"
+    ],
+    "parameters": [
+      "route"
     ]
   }
 }

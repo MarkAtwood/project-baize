@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Skip-Bo",
-    "players": { "min": 2, "max": 6 },
+    "players": {
+      "min": 2,
+      "max": 6
+    },
     "information": "imperfect"
   },
   "zones": {
@@ -49,7 +52,9 @@
       "zone_type": "set",
       "per_player": true,
       "capacity": 5,
-      "visibility": { "private": "owner" },
+      "visibility": {
+        "private": "owner"
+      },
       "note": "Player hand. Draw up to 5 cards at start of turn."
     },
     "discard_1": {
@@ -83,8 +88,36 @@
       "count": 162,
       "facing": "face_down",
       "properties": {
-        "value": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "skip-bo"],
-        "points": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0]
+        "value": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "skip-bo"
+        ],
+        "points": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          0
+        ]
       },
       "note": "162 cards: 12 each of values 1-12 (144 numbered) plus 18 Skip-Bo wild cards. Wild cards can substitute for any value."
     }
@@ -186,7 +219,8 @@
       "shuffle(draw_pile)",
       "deal(draw_pile, stockpile)",
       "reshuffle_completed_pile(building_pile, draw_pile)",
-      "hidden_stockpile_state"
+      "hidden_stockpile_state",
+      "flip_top(stockpile, stockpile_top)"
     ],
     "client_verifiable": [
       "building_sequence_check",
@@ -194,6 +228,9 @@
       "draw_count_validation",
       "mandatory_discard_check",
       "stockpile_empty_win_check"
+    ],
+    "parameters": [
+      "building_pile"
     ]
   }
 }

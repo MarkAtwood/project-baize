@@ -2,17 +2,65 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Love Letter",
-    "players": {"min": 2, "max": 4},
+    "players": {
+      "min": 2,
+      "max": 4
+    },
     "information": "imperfect"
   },
   "presentation": {
     "style": "cards",
     "table": {
-      "deck":   { "at": [4, 3, 1, 1.5], "arrange": "pile", "label": "Deck" },
-      "burned": { "at": [5.5, 3, 3, 1.5], "arrange": "spread", "label": "Out of round" },
-      "hand":   { "at": [3, 6, 3, 1.5], "arrange": "fan", "seat": "self" },
-      "played": { "at": [0, 0, 3, 1.5], "arrange": "spread", "seat": "opponents" },
-      "tokens": { "at": [9, 0, 1, 1], "seat": "opponents", "label": "Favour" }
+      "deck": {
+        "at": [
+          4,
+          3,
+          1,
+          1.5
+        ],
+        "arrange": "pile",
+        "label": "Deck"
+      },
+      "burned": {
+        "at": [
+          5.5,
+          3,
+          3,
+          1.5
+        ],
+        "arrange": "spread",
+        "label": "Out of round"
+      },
+      "hand": {
+        "at": [
+          3,
+          6,
+          3,
+          1.5
+        ],
+        "arrange": "fan",
+        "seat": "self"
+      },
+      "played": {
+        "at": [
+          0,
+          0,
+          3,
+          1.5
+        ],
+        "arrange": "spread",
+        "seat": "opponents"
+      },
+      "tokens": {
+        "at": [
+          9,
+          0,
+          1,
+          1
+        ],
+        "seat": "opponents",
+        "label": "Favour"
+      }
     },
     "appearance": {
       "card": {
@@ -20,19 +68,42 @@
         "fill": "#f3ead8",
         "label": "{value}",
         "faces": {
-          "face_down": { "fill": "#7a2d3f", "label": "" }
+          "face_down": {
+            "fill": "#7a2d3f",
+            "label": ""
+          }
         }
       }
     },
     "interaction": {
-      "gestures": { "hand": "drag_or_tap", "played": "none", "tokens": "none" },
+      "gestures": {
+        "hand": "drag_or_tap",
+        "played": "none",
+        "tokens": "none"
+      },
       "sequences": {
         "play_card": [
-          { "pick": "component", "from": "hand", "prompt": "Which card?" },
-          { "pick": "player", "optional": true, "prompt": "Against whom?" },
+          {
+            "pick": "component",
+            "from": "hand",
+            "prompt": "Which card?"
+          },
+          {
+            "pick": "player",
+            "optional": true,
+            "prompt": "Against whom?"
+          },
           {
             "pick": "option",
-            "options": ["2", "3", "4", "5", "6", "7", "8"],
+            "options": [
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8"
+            ],
             "optional": true,
             "prompt": "Guess a card"
           }
@@ -59,7 +130,9 @@
     },
     "hand": {
       "zone_type": "set",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "capacity": 2,
       "note": "One card, two while taking a turn."
@@ -94,14 +167,30 @@
         ]
       },
       "types": {
-        "guard": {"note": "Rank 1, five copies. Name a rank: if a chosen player holds it they are out."},
-        "priest": {"note": "Rank 2, two copies. Look at one player's hand, privately."},
-        "baron": {"note": "Rank 3, two copies. Compare hands privately with one player; the lower rank is out."},
-        "handmaid": {"note": "Rank 4, two copies. Immune until your next turn."},
-        "prince": {"note": "Rank 5, two copies. A chosen player discards their hand and draws."},
-        "king": {"note": "Rank 6, one copy. Trade hands with a chosen player."},
-        "countess": {"note": "Rank 7, one copy. Must be played if you also hold a king or prince."},
-        "princess": {"note": "Rank 8, one copy. Out if you ever discard it."}
+        "guard": {
+          "note": "Rank 1, five copies. Name a rank: if a chosen player holds it they are out."
+        },
+        "priest": {
+          "note": "Rank 2, two copies. Look at one player's hand, privately."
+        },
+        "baron": {
+          "note": "Rank 3, two copies. Compare hands privately with one player; the lower rank is out."
+        },
+        "handmaid": {
+          "note": "Rank 4, two copies. Immune until your next turn."
+        },
+        "prince": {
+          "note": "Rank 5, two copies. A chosen player discards their hand and draws."
+        },
+        "king": {
+          "note": "Rank 6, one copy. Trade hands with a chosen player."
+        },
+        "countess": {
+          "note": "Rank 7, one copy. Must be played if you also hold a king or prince."
+        },
+        "princess": {
+          "note": "Rank 8, one copy. Out if you ever discard it."
+        }
       }
     }
   },
@@ -189,7 +278,8 @@
   "authority": {
     "server_only": [
       "shuffle(deck)",
-      "set_aside(1)",
+      "set_aside(deck, aside, 1)",
+      "burn_face_up(deck, burned)",
       "deal(deck, hand, 1)",
       "guard_guess",
       "priest_look",
@@ -200,7 +290,7 @@
       "draw_then_play",
       "king_trade",
       "handmaid_immunity",
-      "burn_face_up(3 at two players)"
+      "burned_cards_are_public"
     ],
     "trust_mode": "trusted_server"
   }

@@ -197,6 +197,11 @@ const POKER_IMPERFECT: &str = r#"{
         "pot": {
             "zone_type": "counter",
             "visibility": "public"
+        },
+        "discard": {
+            "zone_type": "ordered_stack",
+            "visibility": "hidden",
+            "note": "Burned cards. The authority block named this zone and the fixture did not declare it, which is what the reference check in Authority::check_references now reports."
         }
     },
     "components": {
@@ -225,7 +230,8 @@ const POKER_IMPERFECT: &str = r#"{
     ],
     "authority": {
         "server_only": ["shuffle(deck)", "deal(deck, hand)", "burn(deck, discard)", "reveal(deck, community)"],
-        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)", "hand_comparison()"]
+        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)", "hand_comparison()"],
+        "parameters": ["amount"]
     }
 }"#;
 

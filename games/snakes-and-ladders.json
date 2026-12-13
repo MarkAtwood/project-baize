@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Snakes and Ladders",
-    "players": ["P1", "P2"],
+    "players": [
+      "P1",
+      "P2"
+    ],
     "information": "perfect"
   },
   "zones": {
@@ -21,7 +24,10 @@
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["P1", "P2"],
+    "players": [
+      "P1",
+      "P2"
+    ],
     "actions_per_turn": 1,
     "mandatory": true
   },
@@ -37,15 +43,30 @@
     "snakes": {
       "definition": "landing on a snake head moves the token to the snake's tail",
       "instances": {
-        "16": 6, "47": 26, "49": 11, "56": 53, "62": 19,
-        "64": 60, "87": 24, "93": 73, "95": 75, "98": 78
+        "16": 6,
+        "47": 26,
+        "49": 11,
+        "56": 53,
+        "62": 19,
+        "64": 60,
+        "87": 24,
+        "93": 73,
+        "95": 75,
+        "98": 78
       }
     },
     "ladders": {
       "definition": "landing on a ladder bottom moves the token to the ladder's top",
       "instances": {
-        "1": 38, "4": 14, "9": 31, "21": 42, "28": 84,
-        "36": 44, "51": 67, "71": 91, "80": 100
+        "1": 38,
+        "4": 14,
+        "9": 31,
+        "21": 42,
+        "28": 84,
+        "36": 44,
+        "51": 67,
+        "71": 91,
+        "80": 100
       }
     }
   },
@@ -58,7 +79,12 @@
     }
   ],
   "authority": {
-    "server_only": ["roll_dice(d6)"],
-    "client_verifiable": []
+    "server_only": [
+      "roll_dice(d6)"
+    ],
+    "client_verifiable": [],
+    "parameters": [
+      "d6"
+    ]
   }
 }

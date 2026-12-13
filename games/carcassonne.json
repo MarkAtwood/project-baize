@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Carcassonne",
-    "players": ["Red", "Blue"],
+    "players": [
+      "Red",
+      "Blue"
+    ],
     "information": "imperfect"
   },
   "zones": {
@@ -15,7 +18,10 @@
     },
     "board": {
       "zone_type": "grid",
-      "dimensions": [20, 20],
+      "dimensions": [
+        20,
+        20
+      ],
       "visibility": "public",
       "adjacency": "orthogonal_4",
       "cell_type": "tile_slot",
@@ -40,7 +46,11 @@
       "owner": "neutral",
       "count": 30,
       "properties": {
-        "edge_types": ["city", "road", "field"],
+        "edge_types": [
+          "city",
+          "road",
+          "field"
+        ],
         "has_monastery": false,
         "has_pennant": false
       },
@@ -54,11 +64,20 @@
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["Red", "Blue"],
+    "players": [
+      "Red",
+      "Blue"
+    ],
     "actions_per_turn": [
-      { "draw_tile": 1 },
-      { "place_tile": 1 },
-      { "place_meeple": "0 or 1" }
+      {
+        "draw_tile": 1
+      },
+      {
+        "place_tile": 1
+      },
+      {
+        "place_meeple": "0 or 1"
+      }
     ],
     "mandatory": true
   },
@@ -163,7 +182,13 @@
       "road_scoring",
       "monastery_scoring",
       "field_scoring",
-      "majority_resolution"
+      "majority_resolution",
+      "wasm:check_completed_features(board)"
+    ],
+    "parameters": [
+      "feature",
+      "position",
+      "rotation"
     ]
   },
   "wasm_module": "carcassonne.wasm"

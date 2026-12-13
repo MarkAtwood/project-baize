@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Mafia de Cuba",
-    "players": {"min": 6, "max": 12},
+    "players": {
+      "min": 6,
+      "max": 12
+    },
     "information": "imperfect"
   },
   "groups": {
@@ -15,18 +18,24 @@
   "zones": {
     "box": {
       "zone_type": "set",
-      "visibility": {"private": "holder"},
+      "visibility": {
+        "private": "holder"
+      },
       "note": "The cigar box of diamonds and role tokens, passed from player to player. Private to whoever holds it right now, and to nobody else: the audience moves with the box. Each player therefore learns how many diamonds are left when it reaches them, which is the running total of every take before theirs, and learns nothing about how that total was divided. Known limitation: the engine cannot resolve the role 'holder', which names neither the owner of a per-player zone nor a seat, so this zone is currently hidden from everyone including its holder, and its count is published to everyone. A travelling audience is the missing primitive."
     },
     "stash": {
       "zone_type": "counter",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "note": "How many diamonds this player took. The increment is chosen in secret and stays secret: no other player sees it, now or at the end unless this player is caught. The one quantity in the catalog that grows by an amount the other players cannot observe."
     },
     "role_token": {
       "zone_type": "single_slot",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "note": "A player may take one role token from the box instead of diamonds. The box's contents are public at the start, so everyone knows which roles exist and how many; who took which is secret, and it is first come as the box passes rather than a deal."
     },
@@ -51,11 +60,21 @@
       "owner": "neutral",
       "count": 6,
       "types": {
-        "henchman": {"note": "Loyal. Wins with the godfather. Several copies."},
-        "driver": {"note": "Loyal. Learns nothing but may not be interrogated first."},
-        "fbi_agent": {"note": "Wins if the godfather recovers no diamonds."},
-        "suspicious_man": {"note": "Wins only if interrogated."},
-        "conspirator": {"note": "Wins if the godfather accuses a loyal player."}
+        "henchman": {
+          "note": "Loyal. Wins with the godfather. Several copies."
+        },
+        "driver": {
+          "note": "Loyal. Learns nothing but may not be interrogated first."
+        },
+        "fbi_agent": {
+          "note": "Wins if the godfather recovers no diamonds."
+        },
+        "suspicious_man": {
+          "note": "Wins only if interrogated."
+        },
+        "conspirator": {
+          "note": "Wins if the godfather accuses a loyal player."
+        }
       },
       "note": "Taken from the box rather than dealt. A player who takes a role takes no diamonds, so the choice itself is information nobody else gets."
     }
@@ -146,8 +165,9 @@
   ],
   "authority": {
     "server_only": [
-      "fill_box(diamonds, roles)",
-      "take(diamonds | role)",
+      "fill_box(diamond, role)",
+      "take(diamond)",
+      "take(role)",
       "count_returned",
       "takes_sum_to_the_shortfall",
       "non_negative_take",
@@ -157,6 +177,9 @@
     "client_verifiable": [
       "diamonds_or_a_role",
       "interrogation_ends_the_round"
+    ],
+    "parameters": [
+      "player"
     ],
     "trust_mode": "trusted_server"
   }

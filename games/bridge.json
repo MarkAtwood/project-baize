@@ -2,7 +2,12 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Contract Bridge",
-    "players": ["North", "East", "South", "West"],
+    "players": [
+      "North",
+      "East",
+      "South",
+      "West"
+    ],
     "information": "imperfect"
   },
   "zones": {
@@ -16,7 +21,9 @@
       "zone_type": "set",
       "per_player": true,
       "capacity": 13,
-      "visibility": { "private": "owner" },
+      "visibility": {
+        "private": "owner"
+      },
       "note": "Each player's hand of 13 cards. The dummy's becomes public when play begins, which visibility_transitions declares rather than describes: it is a phase boundary, which is the only kind of reveal either engine can apply."
     },
     "current_trick": {
@@ -46,8 +53,27 @@
       "owner": "neutral",
       "count": 52,
       "properties": {
-        "suit": ["clubs", "diamonds", "hearts", "spades"],
-        "rank": ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+        "suit": [
+          "clubs",
+          "diamonds",
+          "hearts",
+          "spades"
+        ],
+        "rank": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "J",
+          "Q",
+          "K",
+          "A"
+        ]
       },
       "facing": "face_down",
       "note": "Standard 52-card deck. Suits ordered: clubs < diamonds < hearts < spades (for trump ranking)."
@@ -55,7 +81,12 @@
   },
   "turn_order": {
     "type": "round_robin",
-    "players": ["North", "East", "South", "West"]
+    "players": [
+      "North",
+      "East",
+      "South",
+      "West"
+    ]
   },
   "phases": [
     {
@@ -193,14 +224,28 @@
     ],
     "wasm_required": [
       "score_contract(tricks_won, contract, doubled_state)"
+    ],
+    "parameters": [
+      "contract",
+      "doubled_state",
+      "led_suit",
+      "level",
+      "strain",
+      "tricks_won"
     ]
   },
   "notation": {
     "piece_symbols": {},
     "special_moves": {
-      "P": { "action_type": "pass" },
-      "X": { "action_type": "double" },
-      "XX": { "action_type": "redouble" }
+      "P": {
+        "action_type": "pass"
+      },
+      "X": {
+        "action_type": "double"
+      },
+      "XX": {
+        "action_type": "redouble"
+      }
     }
   }
 }

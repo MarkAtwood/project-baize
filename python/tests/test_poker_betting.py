@@ -67,7 +67,8 @@ POKER_JSON = """{
     ],
     "authority": {
         "server_only": ["shuffle(deck)"],
-        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)"]
+        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)"],
+        "parameters": ["amount"]
     }
 }"""
 
@@ -103,7 +104,8 @@ TWO_PLAYER_JSON = """{
     ],
     "authority": {
         "server_only": [],
-        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)"]
+        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)"],
+        "parameters": ["amount"]
     }
 }"""
 

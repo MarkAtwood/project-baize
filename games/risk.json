@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Risk",
-    "players": { "min": 2, "max": 3 },
+    "players": {
+      "min": 2,
+      "max": 3
+    },
     "information": "imperfect"
   },
   "zones": {
@@ -24,39 +27,132 @@
         "ashen_waste"
       ],
       "edges": [
-        ["eastern_frontier", "northern_pass"],
-        ["eastern_frontier", "central_plains"],
-        ["northern_pass", "western_reach"],
-        ["northern_pass", "central_plains"],
-        ["western_reach", "central_plains"],
-        ["central_plains", "iron_coast"],
-        ["central_plains", "silver_hills"],
-        ["iron_coast", "silver_hills"],
-        ["iron_coast", "crimson_vale"],
-        ["silver_hills", "crimson_vale"],
-        ["silver_hills", "stormhold"],
-        ["crimson_vale", "stormhold"],
-        ["stormhold", "old_forest"],
-        ["stormhold", "sunken_marsh"],
-        ["old_forest", "sunken_marsh"],
-        ["old_forest", "dragon_peak"],
-        ["sunken_marsh", "dragon_peak"],
-        ["sunken_marsh", "ashen_waste"],
-        ["dragon_peak", "ashen_waste"]
+        [
+          "eastern_frontier",
+          "northern_pass"
+        ],
+        [
+          "eastern_frontier",
+          "central_plains"
+        ],
+        [
+          "northern_pass",
+          "western_reach"
+        ],
+        [
+          "northern_pass",
+          "central_plains"
+        ],
+        [
+          "western_reach",
+          "central_plains"
+        ],
+        [
+          "central_plains",
+          "iron_coast"
+        ],
+        [
+          "central_plains",
+          "silver_hills"
+        ],
+        [
+          "iron_coast",
+          "silver_hills"
+        ],
+        [
+          "iron_coast",
+          "crimson_vale"
+        ],
+        [
+          "silver_hills",
+          "crimson_vale"
+        ],
+        [
+          "silver_hills",
+          "stormhold"
+        ],
+        [
+          "crimson_vale",
+          "stormhold"
+        ],
+        [
+          "stormhold",
+          "old_forest"
+        ],
+        [
+          "stormhold",
+          "sunken_marsh"
+        ],
+        [
+          "old_forest",
+          "sunken_marsh"
+        ],
+        [
+          "old_forest",
+          "dragon_peak"
+        ],
+        [
+          "sunken_marsh",
+          "dragon_peak"
+        ],
+        [
+          "sunken_marsh",
+          "ashen_waste"
+        ],
+        [
+          "dragon_peak",
+          "ashen_waste"
+        ]
       ],
       "node_properties": {
-        "eastern_frontier":  { "continent": "northlands", "continent_bonus": 3 },
-        "northern_pass":     { "continent": "northlands", "continent_bonus": 3 },
-        "western_reach":     { "continent": "northlands", "continent_bonus": 3 },
-        "central_plains":    { "continent": "northlands", "continent_bonus": 3 },
-        "iron_coast":        { "continent": "midlands", "continent_bonus": 5 },
-        "silver_hills":      { "continent": "midlands", "continent_bonus": 5 },
-        "crimson_vale":      { "continent": "midlands", "continent_bonus": 5 },
-        "stormhold":         { "continent": "midlands", "continent_bonus": 5 },
-        "old_forest":        { "continent": "southlands", "continent_bonus": 7 },
-        "sunken_marsh":      { "continent": "southlands", "continent_bonus": 7 },
-        "dragon_peak":       { "continent": "southlands", "continent_bonus": 7 },
-        "ashen_waste":       { "continent": "southlands", "continent_bonus": 7 }
+        "eastern_frontier": {
+          "continent": "northlands",
+          "continent_bonus": 3
+        },
+        "northern_pass": {
+          "continent": "northlands",
+          "continent_bonus": 3
+        },
+        "western_reach": {
+          "continent": "northlands",
+          "continent_bonus": 3
+        },
+        "central_plains": {
+          "continent": "northlands",
+          "continent_bonus": 3
+        },
+        "iron_coast": {
+          "continent": "midlands",
+          "continent_bonus": 5
+        },
+        "silver_hills": {
+          "continent": "midlands",
+          "continent_bonus": 5
+        },
+        "crimson_vale": {
+          "continent": "midlands",
+          "continent_bonus": 5
+        },
+        "stormhold": {
+          "continent": "midlands",
+          "continent_bonus": 5
+        },
+        "old_forest": {
+          "continent": "southlands",
+          "continent_bonus": 7
+        },
+        "sunken_marsh": {
+          "continent": "southlands",
+          "continent_bonus": 7
+        },
+        "dragon_peak": {
+          "continent": "southlands",
+          "continent_bonus": 7
+        },
+        "ashen_waste": {
+          "continent": "southlands",
+          "continent_bonus": 7
+        }
       },
       "note": "12 territories in 3 continents (northlands: 4, midlands: 4, southlands: 4). Adjacency edges define which territories can attack each other."
     },
@@ -68,7 +164,9 @@
     "cards": {
       "zone_type": "set",
       "per_player": true,
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "capacity": 5,
       "note": "Territory cards held in secret, one earned per turn in which the player took at least one territory. A matching set trades for armies, so holding cards is a reinforcement nobody else can see coming. The only hidden information in Risk, and it was missing from this definition while the game still declared itself imperfect."
     }
@@ -78,7 +176,12 @@
       "owner": "neutral",
       "count": 14,
       "properties": {
-        "symbol": ["infantry", "cavalry", "artillery", "wild"]
+        "symbol": [
+          "infantry",
+          "cavalry",
+          "artillery",
+          "wild"
+        ]
       },
       "note": "Twelve cards, one per territory, with a symbol each, plus two wilds. Three of a kind or one of each trades for armies."
     },
@@ -119,7 +222,10 @@
     },
     "trade_cards": {
       "action": "trade_cards(card_a, card_b, card_c)",
-      "requires": ["three cards of the same symbol OR one of each symbol", "cards are in this player's hand"],
+      "requires": [
+        "three cards of the same symbol OR one of each symbol",
+        "cards are in this player's hand"
+      ],
       "effect": "reveal the three cards, return them to the deck, and receive the next set bonus in armies",
       "constraint": "trade_bonus == 4 + 2 * sets_already_traded",
       "note": "The reveal is public and so is the bonus, so the increment to a player's army count is not secret. What was secret is when it was coming, which is enough to change how everyone else attacks."
@@ -181,6 +287,15 @@
       "place(army, map/territory)",
       "attack(source, target)",
       "move(army, source, target)"
+    ],
+    "parameters": [
+      "attack",
+      "card_a",
+      "card_b",
+      "card_c",
+      "defend",
+      "source",
+      "target"
     ]
   }
 }

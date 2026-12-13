@@ -2,7 +2,11 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Diplomacy",
-    "players": ["West", "Central", "East"],
+    "players": [
+      "West",
+      "Central",
+      "East"
+    ],
     "information": "imperfect"
   },
   "zones": {
@@ -10,53 +14,190 @@
       "zone_type": "graph",
       "visibility": "public",
       "nodes": [
-        "westport", "highlands", "irongate", "cape_west",
-        "crossroads", "kingsbridge", "marshfield", "stonekeep",
-        "eastmere", "ridgewall", "harbor", "dawnspire"
+        "westport",
+        "highlands",
+        "irongate",
+        "cape_west",
+        "crossroads",
+        "kingsbridge",
+        "marshfield",
+        "stonekeep",
+        "eastmere",
+        "ridgewall",
+        "harbor",
+        "dawnspire"
       ],
       "edges": [
-        ["westport", "highlands"],
-        ["westport", "irongate"],
-        ["highlands", "irongate"],
-        ["highlands", "cape_west"],
-        ["irongate", "cape_west"],
-        ["irongate", "crossroads"],
-        ["cape_west", "marshfield"],
-        ["crossroads", "kingsbridge"],
-        ["crossroads", "marshfield"],
-        ["kingsbridge", "marshfield"],
-        ["kingsbridge", "stonekeep"],
-        ["marshfield", "stonekeep"],
-        ["stonekeep", "eastmere"],
-        ["stonekeep", "ridgewall"],
-        ["eastmere", "ridgewall"],
-        ["eastmere", "harbor"],
-        ["ridgewall", "harbor"],
-        ["ridgewall", "dawnspire"],
-        ["harbor", "dawnspire"],
-        ["westport", "crossroads"],
-        ["cape_west", "kingsbridge"],
-        ["dawnspire", "highlands"]
+        [
+          "westport",
+          "highlands"
+        ],
+        [
+          "westport",
+          "irongate"
+        ],
+        [
+          "highlands",
+          "irongate"
+        ],
+        [
+          "highlands",
+          "cape_west"
+        ],
+        [
+          "irongate",
+          "cape_west"
+        ],
+        [
+          "irongate",
+          "crossroads"
+        ],
+        [
+          "cape_west",
+          "marshfield"
+        ],
+        [
+          "crossroads",
+          "kingsbridge"
+        ],
+        [
+          "crossroads",
+          "marshfield"
+        ],
+        [
+          "kingsbridge",
+          "marshfield"
+        ],
+        [
+          "kingsbridge",
+          "stonekeep"
+        ],
+        [
+          "marshfield",
+          "stonekeep"
+        ],
+        [
+          "stonekeep",
+          "eastmere"
+        ],
+        [
+          "stonekeep",
+          "ridgewall"
+        ],
+        [
+          "eastmere",
+          "ridgewall"
+        ],
+        [
+          "eastmere",
+          "harbor"
+        ],
+        [
+          "ridgewall",
+          "harbor"
+        ],
+        [
+          "ridgewall",
+          "dawnspire"
+        ],
+        [
+          "harbor",
+          "dawnspire"
+        ],
+        [
+          "westport",
+          "crossroads"
+        ],
+        [
+          "cape_west",
+          "kingsbridge"
+        ],
+        [
+          "dawnspire",
+          "highlands"
+        ]
       ],
       "node_properties": {
-        "westport":    { "region": "west",    "supply_center": true, "coastal": true, "home": "West" },
-        "highlands":   { "region": "west",    "supply_center": true, "coastal": false, "home": "West" },
-        "irongate":    { "region": "west",    "supply_center": true, "coastal": false, "home": "West" },
-        "cape_west":   { "region": "west",    "supply_center": true, "coastal": true, "home": "West" },
-        "crossroads":  { "region": "central", "supply_center": true, "coastal": false, "home": "Central" },
-        "kingsbridge": { "region": "central", "supply_center": true, "coastal": false, "home": "Central" },
-        "marshfield":  { "region": "central", "supply_center": true, "coastal": true, "home": "Central" },
-        "stonekeep":   { "region": "central", "supply_center": true, "coastal": false, "home": "Central" },
-        "eastmere":    { "region": "east",    "supply_center": true, "coastal": true, "home": "East" },
-        "ridgewall":   { "region": "east",    "supply_center": true, "coastal": false, "home": "East" },
-        "harbor":      { "region": "east",    "supply_center": true, "coastal": true, "home": "East" },
-        "dawnspire":   { "region": "east",    "supply_center": true, "coastal": false, "home": "East" }
+        "westport": {
+          "region": "west",
+          "supply_center": true,
+          "coastal": true,
+          "home": "West"
+        },
+        "highlands": {
+          "region": "west",
+          "supply_center": true,
+          "coastal": false,
+          "home": "West"
+        },
+        "irongate": {
+          "region": "west",
+          "supply_center": true,
+          "coastal": false,
+          "home": "West"
+        },
+        "cape_west": {
+          "region": "west",
+          "supply_center": true,
+          "coastal": true,
+          "home": "West"
+        },
+        "crossroads": {
+          "region": "central",
+          "supply_center": true,
+          "coastal": false,
+          "home": "Central"
+        },
+        "kingsbridge": {
+          "region": "central",
+          "supply_center": true,
+          "coastal": false,
+          "home": "Central"
+        },
+        "marshfield": {
+          "region": "central",
+          "supply_center": true,
+          "coastal": true,
+          "home": "Central"
+        },
+        "stonekeep": {
+          "region": "central",
+          "supply_center": true,
+          "coastal": false,
+          "home": "Central"
+        },
+        "eastmere": {
+          "region": "east",
+          "supply_center": true,
+          "coastal": true,
+          "home": "East"
+        },
+        "ridgewall": {
+          "region": "east",
+          "supply_center": true,
+          "coastal": false,
+          "home": "East"
+        },
+        "harbor": {
+          "region": "east",
+          "supply_center": true,
+          "coastal": true,
+          "home": "East"
+        },
+        "dawnspire": {
+          "region": "east",
+          "supply_center": true,
+          "coastal": false,
+          "home": "East"
+        }
       },
       "note": "12 territories in 3 regions (west, central, east), 4 each. All territories are supply centers. Each region wraps around: dawnspire-highlands provides a cycle. Coastal territories allow fleet placement."
     },
     "order_box": {
       "zone_type": "set",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "note": "Each player's orders for this turn, private to the player who wrote them and opened for everyone at resolution. It was declared hidden, which would mean nobody held them, including their author. The difference matters: orders nobody holds need no delivery, orders held by one player are a commitment that player must later open."
     }
@@ -71,7 +212,9 @@
       "owner": "per_player",
       "count": "unlimited",
       "properties": {
-        "terrain": ["coastal"]
+        "terrain": [
+          "coastal"
+        ]
       },
       "note": "Naval unit. Can only occupy coastal territories. Can convoy armies across non-adjacent coastal territories."
     },
@@ -190,6 +333,13 @@
       "resolve_strength(orders)",
       "check_supply_center_control",
       "check_majority_win(7, 12)"
+    ],
+    "parameters": [
+      "all_players_submitted",
+      "order",
+      "orders",
+      "simultaneous_hidden",
+      "unit"
     ]
   },
   "wasm_module": "diplomacy_resolver.wasm",

@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Nim",
-    "players": ["first", "second"],
+    "players": [
+      "first",
+      "second"
+    ],
     "information": "perfect"
   },
   "zones": {
@@ -31,7 +34,10 @@
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["first", "second"],
+    "players": [
+      "first",
+      "second"
+    ],
     "actions_per_turn": 1,
     "mandatory": true
   },
@@ -58,6 +64,12 @@
   ],
   "authority": {
     "server_only": [],
-    "client_verifiable": ["take(heap, n)"]
+    "client_verifiable": [
+      "take(heap, n)"
+    ],
+    "parameters": [
+      "heap",
+      "n"
+    ]
   }
 }

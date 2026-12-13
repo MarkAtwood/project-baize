@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Pandemic",
-    "players": ["medic", "scientist"],
+    "players": [
+      "medic",
+      "scientist"
+    ],
     "information": "imperfect"
   },
   "zones": {
@@ -10,43 +13,130 @@
       "zone_type": "graph",
       "visibility": "public",
       "nodes": [
-        "atlanta", "chicago", "montreal", "new_york",
-        "washington", "miami", "mexico_city", "bogota",
-        "lima", "sao_paulo", "buenos_aires", "santiago"
+        "atlanta",
+        "chicago",
+        "montreal",
+        "new_york",
+        "washington",
+        "miami",
+        "mexico_city",
+        "bogota",
+        "lima",
+        "sao_paulo",
+        "buenos_aires",
+        "santiago"
       ],
       "edges": [
-        ["atlanta", "chicago"],
-        ["atlanta", "washington"],
-        ["atlanta", "miami"],
-        ["chicago", "montreal"],
-        ["chicago", "mexico_city"],
-        ["montreal", "new_york"],
-        ["montreal", "washington"],
-        ["new_york", "washington"],
-        ["new_york", "miami"],
-        ["miami", "mexico_city"],
-        ["miami", "bogota"],
-        ["mexico_city", "bogota"],
-        ["mexico_city", "lima"],
-        ["bogota", "lima"],
-        ["bogota", "sao_paulo"],
-        ["bogota", "buenos_aires"],
-        ["lima", "santiago"],
-        ["sao_paulo", "buenos_aires"]
+        [
+          "atlanta",
+          "chicago"
+        ],
+        [
+          "atlanta",
+          "washington"
+        ],
+        [
+          "atlanta",
+          "miami"
+        ],
+        [
+          "chicago",
+          "montreal"
+        ],
+        [
+          "chicago",
+          "mexico_city"
+        ],
+        [
+          "montreal",
+          "new_york"
+        ],
+        [
+          "montreal",
+          "washington"
+        ],
+        [
+          "new_york",
+          "washington"
+        ],
+        [
+          "new_york",
+          "miami"
+        ],
+        [
+          "miami",
+          "mexico_city"
+        ],
+        [
+          "miami",
+          "bogota"
+        ],
+        [
+          "mexico_city",
+          "bogota"
+        ],
+        [
+          "mexico_city",
+          "lima"
+        ],
+        [
+          "bogota",
+          "lima"
+        ],
+        [
+          "bogota",
+          "sao_paulo"
+        ],
+        [
+          "bogota",
+          "buenos_aires"
+        ],
+        [
+          "lima",
+          "santiago"
+        ],
+        [
+          "sao_paulo",
+          "buenos_aires"
+        ]
       ],
       "node_properties": {
-        "atlanta": {"color": "blue"},
-        "chicago": {"color": "blue"},
-        "montreal": {"color": "blue"},
-        "new_york": {"color": "blue"},
-        "washington": {"color": "blue"},
-        "miami": {"color": "yellow"},
-        "mexico_city": {"color": "yellow"},
-        "bogota": {"color": "yellow"},
-        "lima": {"color": "yellow"},
-        "sao_paulo": {"color": "yellow"},
-        "buenos_aires": {"color": "yellow"},
-        "santiago": {"color": "yellow"}
+        "atlanta": {
+          "color": "blue"
+        },
+        "chicago": {
+          "color": "blue"
+        },
+        "montreal": {
+          "color": "blue"
+        },
+        "new_york": {
+          "color": "blue"
+        },
+        "washington": {
+          "color": "blue"
+        },
+        "miami": {
+          "color": "yellow"
+        },
+        "mexico_city": {
+          "color": "yellow"
+        },
+        "bogota": {
+          "color": "yellow"
+        },
+        "lima": {
+          "color": "yellow"
+        },
+        "sao_paulo": {
+          "color": "yellow"
+        },
+        "buenos_aires": {
+          "color": "yellow"
+        },
+        "santiago": {
+          "color": "yellow"
+        }
       },
       "note": "12-city network. Blue = northern, yellow = southern. Players start in Atlanta (CDC)."
     },
@@ -71,7 +161,9 @@
     },
     "hand": {
       "zone_type": "set",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "capacity": 7,
       "note": "Player hand. Max 7 cards; must discard down at end of draw phase."
@@ -102,7 +194,10 @@
       "owner": "neutral",
       "count": 48,
       "properties": {
-        "colors": ["blue", "yellow"]
+        "colors": [
+          "blue",
+          "yellow"
+        ]
       },
       "note": "24 per color. Placed on cities during infection. Max 3 per city per color; 4th triggers outbreak."
     },
@@ -129,7 +224,10 @@
   },
   "turn_order": {
     "type": "round_robin",
-    "players": ["medic", "scientist"],
+    "players": [
+      "medic",
+      "scientist"
+    ],
     "actions_per_turn": 4
   },
   "phases": [
@@ -168,12 +266,18 @@
     },
     "share_knowledge": {
       "action": "transfer(city_card, player_to_player)",
-      "requires": ["both players at same city", "card matches current city"],
+      "requires": [
+        "both players at same city",
+        "card matches current city"
+      ],
       "note": "Give or take the city card matching the city both players are in."
     },
     "discover_cure": {
       "action": "discard(5 same-color city_cards) AND place(cure_marker)",
-      "requires": ["player at any research station city", "5 city cards of same color in hand"],
+      "requires": [
+        "player at any research station city",
+        "5 city cards of same color in hand"
+      ],
       "note": "Discard 5 same-color city cards to discover a cure for that color. Simplified: Atlanta is the only research station."
     },
     "infection": {
@@ -225,13 +329,18 @@
       "shuffle(infection_deck)",
       "draw(player_deck)",
       "draw(infection_deck)",
-      "resolve_epidemic"
+      "resolve_epidemic",
+      "draw_player_cards(player_deck, hand, 2)",
+      "draw_infection_cards(infection_deck, board)"
     ],
     "client_verifiable": [
       "move(pawn, adjacent_city)",
       "treat(disease_cube)",
       "share_knowledge",
       "discover_cure"
+    ],
+    "parameters": [
+      "adjacent_city"
     ]
   },
   "wasm_module": "pandemic.wasm",

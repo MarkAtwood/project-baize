@@ -219,7 +219,10 @@ class TestPrivateCardsThatChangeHands:
         definition = load("love-letter")
         assert definition.zones["aside"].visibility == "hidden"
         assert definition.zones["burned"].visibility == "public"
-        assert "set_aside(1)" in definition.authority.server_only
+        # The entry names both zones since the authority grammar came in:
+        # the card comes off the shuffled deck and goes to aside, and a
+        # reference check now resolves both.
+        assert "set_aside(deck, aside, 1)" in definition.authority.server_only
 
     def test_indian_poker_deals_to_everyone_but_the_holder(self) -> None:
         definition = load("indian-poker")

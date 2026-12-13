@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Werewolf",
-    "players": {"min": 5, "max": 12},
+    "players": {
+      "min": 5,
+      "max": 12
+    },
     "information": "imperfect"
   },
   "groups": {
@@ -15,18 +18,24 @@
   "zones": {
     "role": {
       "zone_type": "single_slot",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "note": "Each player's role, dealt once at setup. Revealed on death and not before."
     },
     "pack_roster": {
       "zone_type": "set",
-      "visibility": {"private": "werewolves"},
+      "visibility": {
+        "private": "werewolves"
+      },
       "note": "The wolves know each other. Audience defined by the role deal, not by seat."
     },
     "seer_notebook": {
       "zone_type": "set",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "note": "One entry per night: a seat and the role the seer was told it holds. The entries are answers about another player's hidden card, delivered to one player alone. Nothing else in the catalog puts a fact about one player's private zone into another player's private zone."
     },
@@ -42,13 +51,17 @@
     },
     "night_target": {
       "zone_type": "single_slot",
-      "visibility": {"private": "werewolves"},
+      "visibility": {
+        "private": "werewolves"
+      },
       "per_player": false,
       "note": "The pack's choice for the night, agreed among the wolves and hidden from the village until morning."
     },
     "lynch_vote": {
       "zone_type": "single_slot",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "note": "The day vote, counted without attribution. Public-vote play is the common variant; this definition takes the secret ballot because it is the harder thing to provide and the rules support both."
     },
@@ -62,11 +75,21 @@
       "owner": "per_player",
       "count": 12,
       "types": {
-        "villager": {"note": "No night action."},
-        "werewolf": {"note": "Kills one villager each night. Knows the other wolves."},
-        "seer": {"note": "Learns one player's role each night."},
-        "doctor": {"note": "Protects one player each night, the choice itself hidden."},
-        "hunter": {"note": "Takes someone with them when they die."}
+        "villager": {
+          "note": "No night action."
+        },
+        "werewolf": {
+          "note": "Kills one villager each night. Knows the other wolves."
+        },
+        "seer": {
+          "note": "Learns one player's role each night."
+        },
+        "doctor": {
+          "note": "Protects one player each night, the choice itself hidden."
+        },
+        "hunter": {
+          "note": "Takes someone with them when they die."
+        }
       },
       "note": "Dealt one per seat. The composition is public and the assignment is not, which is the shuffle-and-deal profile's secret sortition case."
     },
@@ -163,7 +186,8 @@
       "seer_answer_must_be_true",
       "doctor_protect",
       "resolve_night",
-      "tally_lynch_vote"
+      "tally_lynch_vote",
+      "announce_deaths(graveyard)"
     ],
     "client_verifiable": [
       "lynch_vote",

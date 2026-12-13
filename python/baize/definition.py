@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import math
+import re
+from collections.abc import Collection
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any, Literal, Union
@@ -1196,6 +1198,11 @@ class Authority:
     # definition and dropped it, so every export silently switched a
     # mental-poker game back to the default.
     trust_mode: str | None = None
+    # Argument names that refer to nothing declared: which row, which
+    # direction, how many players. Declaring them is what gives
+    # check_references its teeth, because without the list a parameter and a
+    # typo look alike and every unresolved argument has to be tolerated.
+    parameters: list[str] = field(default_factory=list)
 
     @staticmethod
     def from_dict(d: dict[str, Any]) -> Authority:
@@ -1208,6 +1215,7 @@ class Authority:
             client_verifiable=d["client_verifiable"],
             wasm_required=d.get("wasm_required", []),
             trust_mode=d.get("trust_mode"),
+            parameters=d.get("parameters", []),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -1217,9 +1225,81 @@ class Authority:
         }
         if self.wasm_required:
             out["wasm_required"] = self.wasm_required
+        if self.parameters:
+            out["parameters"] = self.parameters
         if self.trust_mode is not None:
             out["trust_mode"] = self.trust_mode
         return out
+
+    def entries(self) -> list[str]:
+        """Every entry across all three lists."""
+        return [*self.server_only, *self.client_verifiable, *self.wasm_required]
+
+    @staticmethod
+    def parse_entry(entry: str) -> tuple[str, list[str]]:
+        """Split one entry into its verb and its argument atoms.
+
+        An entry is either an operation -- a verb and parenthesised arguments,
+        as ``deal(draw_deck, hand, 2)`` -- or a bare capability naming an
+        aspect of the game whose verifiability is claimed, as
+        ``battle_resolution``. A capability yields no atoms.
+
+        Three argument idioms flatten to the atoms they contain: a named
+        argument ``count:1`` yields its value, a flow ``bar -> board`` yields
+        both ends, and a path ``board/cell`` is left whole for the caller to
+        resolve by its head.
+        """
+        e = entry.strip()
+        if "(" not in e:
+            return e, []
+        verb, rest = e[: e.index("(")], e[e.index("(") + 1 : e.rindex(")")]
+        atoms: list[str] = []
+        for arg in (x.strip() for x in rest.split(",")):
+            if not arg:
+                continue
+            # A named argument contributes its value, not its label: the label
+            # is part of the verb's shape rather than a reference.
+            if ":" in arg and not arg.startswith("wasm:"):
+                arg = arg.split(":", 1)[1].strip()
+            atoms.extend(p for p in (x.strip() for x in arg.split("->")) if p)
+        return verb.strip(), atoms
+
+    @staticmethod
+    def _is_literal(atom: str) -> bool:
+        """Whether an atom is a literal rather than a reference: 2, or 2d6."""
+        return atom.isdigit() or re.fullmatch(r"[0-9]+d[0-9]+", atom) is not None
+
+    def check_references(self, known: Collection[str]) -> None:
+        """Check that every argument names something.
+
+        ``known`` holds the declared zones, components and players. An
+        argument passes if it is a literal, if it resolves against ``known``
+        by its head -- so ``board/cell`` needs only ``board`` -- or if it is
+        declared in :attr:`parameters`. Anything else refers to nothing, which
+        is what this exists to catch: ``games/root.json`` once listed
+        ``roll(battle_dice)`` with no such component anywhere, and the test
+        covering it asserted only that some entry contained "roll".
+
+        Raises:
+            ValidationError: if any argument names nothing.
+        """
+        from baize.error import ValidationError
+
+        for entry in self.entries():
+            verb, atoms = self.parse_entry(entry)
+            if not verb:
+                raise ValidationError(f"authority entry {entry!r} has no verb")
+            for atom in atoms:
+                if self._is_literal(atom):
+                    continue
+                head = atom.split("/")[0]
+                if head in known or head in self.parameters:
+                    continue
+                raise ValidationError(
+                    f"authority entry {entry!r} names {head!r}, which is not a "
+                    "declared zone, component or player, and is not listed in "
+                    "authority.parameters"
+                )
 
 
 # ---------------------------------------------------------------------------
@@ -1696,6 +1776,44 @@ class GameDefinition:
                         raise ValidationError(
                             f"partnership player {p!r} not in game player list"
                         )
+
+        # Authority: every argument must name something. The schema enforces
+        # the grammar's shape as a pattern; only here is there a definition to
+        # resolve references against.
+        known: set[str] = set(self.zones) | set(self.components)
+        if isinstance(self.game.players, list):
+            known |= set(self.game.players)
+        self.authority.check_references(known)
+
+        # A phase that declares a server_action is saying the server does that
+        # thing, so authority.server_only -- which exists to enumerate exactly
+        # what the server does -- must name it. Twenty phases across the
+        # corpus declared one that appeared nowhere in the list, and nothing
+        # could report it. A wasm: action is satisfied by wasm_required
+        # instead: the server runs the module, and the list naming module work
+        # is the one that should hold it.
+        for phase in self.phases:
+            actions = phase.server_action
+            if actions is None:
+                continue
+            for action in [actions] if isinstance(actions, str) else actions:
+                verb = Authority.parse_entry(action)[0]
+                if not verb or " " in verb:
+                    continue
+                lists = [self.authority.server_only]
+                if verb.startswith("wasm:"):
+                    lists.append(self.authority.wasm_required)
+                bare = verb.removeprefix("wasm:")
+                if any(
+                    Authority.parse_entry(e)[0] in (verb, bare)
+                    for lst in lists
+                    for e in lst
+                ):
+                    continue
+                raise ValidationError(
+                    f"phase {phase.name!r} declares server_action {verb!r}, "
+                    "which is not in authority.server_only"
+                )
 
     def _validate_presentation(self, p: Presentation, seats: set[str]) -> None:
         """Check that presentation names things that exist.

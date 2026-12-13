@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Azul",
-    "players": ["P1", "P2"],
+    "players": [
+      "P1",
+      "P2"
+    ],
     "information": "imperfect"
   },
   "zones": {
@@ -92,7 +95,10 @@
     "wall": {
       "zone_type": "grid",
       "per_player": true,
-      "dimensions": [5, 5],
+      "dimensions": [
+        5,
+        5
+      ],
       "visibility": "public",
       "note": "5x5 wall grid. Each row has a fixed color pattern determining which column a color goes into. Tiles placed here score by adjacency."
     },
@@ -115,7 +121,13 @@
       "owner": "neutral",
       "count": 100,
       "properties": {
-        "color": ["blue", "yellow", "red", "black", "white"]
+        "color": [
+          "blue",
+          "yellow",
+          "red",
+          "black",
+          "white"
+        ]
       },
       "note": "20 tiles of each of 5 colors. Drawn from bag to factories, drafted by players, placed on pattern lines, then moved to wall."
     },
@@ -127,7 +139,10 @@
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["P1", "P2"],
+    "players": [
+      "P1",
+      "P2"
+    ],
     "actions_per_turn": 1,
     "mandatory": true
   },
@@ -242,6 +257,12 @@
     "wasm_required": [
       "adjacency_scoring",
       "final_bonus_calculation"
+    ],
+    "parameters": [
+      "color",
+      "factories",
+      "factory_or_center",
+      "pattern_row"
     ]
   },
   "wasm_module": "azul.wasm"

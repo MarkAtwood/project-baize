@@ -170,7 +170,8 @@ POKER_IMPERFECT = """{
         "pot": {
             "zone_type": "counter",
             "visibility": "public"
-        }
+        },
+        "discard": { "zone_type": "ordered_stack", "visibility": "hidden" }
     },
     "components": {
         "card": {
@@ -198,7 +199,8 @@ POKER_IMPERFECT = """{
     ],
     "authority": {
         "server_only": ["shuffle(deck)", "deal(deck, hand)", "burn(deck, discard)", "reveal(deck, community)"],
-        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)", "hand_comparison()"]
+        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)", "hand_comparison()"],
+        "parameters": ["amount"]
     }
 }"""
 

@@ -92,7 +92,8 @@ TWO_PLAYER_JSON = """{
     ],
     "authority": {
         "server_only": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"],
-        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)", "hand_comparison()"]
+        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)", "hand_comparison()"],
+        "parameters": ["amount"]
     }
 }"""
 
@@ -142,7 +143,8 @@ FOUR_PLAYER_JSON = """{
     ],
     "authority": {
         "server_only": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"],
-        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)"]
+        "client_verifiable": ["fold()", "check()", "call()", "raise(amount)"],
+        "parameters": ["amount"]
     }
 }"""
 

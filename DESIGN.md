@@ -97,7 +97,7 @@ Only what cannot be computed locally:
 
 For perfect-information games (chess, Go, checkers), Tier 3 is just a
 sequencer — a message bus that stamps move order. For imperfect-information
-games (poker, Naval Battle), Tier 3 holds the hidden state and reveals it
+games (poker, Battleship), Tier 3 holds the hidden state and reveals it
 according to the schema's visibility rules.
 
 But none of these operations *inherently* require a trusted third party.
@@ -109,23 +109,61 @@ interface: the schema says *what* needs to happen, not *who* does it.
 ## Authority Declaration
 
 The schema explicitly declares which operations require server authority.
-In practice these are JSON arrays of action strings (see `games/*.json`);
-the pseudocode below is for readability:
+These are JSON arrays of strings, and the strings have a grammar:
 
 ```
-authority:
-  server_only:
-    - draw_from(deck)        # deck order is hidden
-    - roll(dice)             # randomness
-    - reveal(card, player)   # hidden → visible transition
-    - resolve_simultaneous() # ordering when moves are concurrent
-
-  client_verifiable:
-    - move(piece, from, to)  # movement rules are public
-    - play_card(card)        # hand contents known to owner
-    - place(token, zone)     # zone capacity is public
-    - declare_action(type)   # action legality is visible-state
+entry      := operation | capability
+operation  := verb "(" args? ")"
+verb       := ident | "wasm:" ident
+args       := arg ("," arg)*
+arg        := named | flow | atom
+named      := ident ":" atom          # count:1 -- a label the verb's shape owns
+flow       := atom "->" atom          # bar -> board
+atom       := reference | integer | dice | parameter
+reference  := ident ("/" ident)*      # board, or board/cell
+dice       := integer "d" integer     # 2d6
+ident      := [A-Za-z_][A-Za-z0-9_]*
 ```
+
+An **operation** is something done: `shuffle(deck)`, `deal(draw_deck, hand, 2)`,
+`move(checker, bar -> board)`, `roll(2d6)`, `wasm:score_features(board)`.
+
+A **capability** is a bare name for an aspect of the game whose verifiability
+is being claimed: `battle_resolution`, `scoring`, `handmaid_immunity`. It
+carries no arguments because it refers to no particular zone.
+
+Every reference is checked. An argument must be a literal, or resolve to a
+declared zone, component or player -- by its head, so `board/cell` needs only
+`board` -- or be declared in `authority.parameters`:
+
+```json
+"authority": {
+  "server_only": ["shuffle(draw_pile)", "deal(draw_pile, stockpile, count:30)"],
+  "client_verifiable": ["claim(route)", "scoring"],
+  "parameters": ["route"]
+}
+```
+
+The `parameters` list is what gives the check teeth. Plenty of arguments name
+nothing declared and are not mistakes: which row, which direction, how many
+players. Without a declaration a parameter and a typo look alike and every
+unresolved name has to be tolerated; with one, anything neither resolvable nor
+declared is a mistake and is reported.
+
+Two things are enforced, in both engines:
+
+- **References resolve.** `games/root.json` listed `roll(battle_dice)` while no
+  `battle_dice` component or zone existed anywhere, and the test covering it
+  asserted that some entry contained "roll", so it passed on the string alone.
+- **Every `server_action` a phase declares appears in `server_only`.** A phase
+  saying the server does a thing, and the list that exists to enumerate
+  exactly what the server does not mentioning it, is a contradiction. Twenty
+  phases across the corpus were in that state and nothing could report it. A
+  `wasm:` action is satisfied by `wasm_required` instead.
+
+Neither check can tell whether the division is *right*: that an operation in
+`client_verifiable` really is verifiable without the server is still a claim a
+human makes. What they establish is that the claim is about something real.
 
 This is the key novel contribution. No existing system provides this
 metadata.

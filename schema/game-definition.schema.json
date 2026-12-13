@@ -4,7 +4,14 @@
   "title": "Baize Game Definition",
   "description": "Declarative game definition describing metadata, topology, components, movement primitives, turn structure, visibility rules, win/loss/draw conditions, and authority declarations.",
   "type": "object",
-  "required": ["game", "zones", "components", "turn_order", "end_conditions", "authority"],
+  "required": [
+    "game",
+    "zones",
+    "components",
+    "turn_order",
+    "end_conditions",
+    "authority"
+  ],
   "additionalProperties": false,
   "properties": {
     "$schema": {
@@ -88,7 +95,9 @@
       "type": "array",
       "items": {
         "type": "array",
-        "items": { "type": "string" },
+        "items": {
+          "type": "string"
+        },
         "minItems": 1,
         "description": "Player names forming one team/partnership."
       },
@@ -97,7 +106,9 @@
     },
     "visibility_transitions": {
       "type": "array",
-      "items": { "$ref": "#/$defs/visibility_transition" },
+      "items": {
+        "$ref": "#/$defs/visibility_transition"
+      },
       "description": "Rules for changing zone visibility during play, triggered by phase changes or conditions."
     },
     "triggers": {
@@ -159,7 +170,12 @@
             "gestures": {
               "type": "object",
               "additionalProperties": {
-                "enum": ["tap", "drag", "drag_or_tap", "none"]
+                "enum": [
+                  "tap",
+                  "drag",
+                  "drag_or_tap",
+                  "none"
+                ]
               },
               "description": "The gesture a zone affords, keyed by zone name. \"none\" marks a zone that is shown but never touched, such as a score track."
             },
@@ -301,12 +317,21 @@
     },
     "input_step": {
       "type": "object",
-      "required": ["pick"],
+      "required": [
+        "pick"
+      ],
       "additionalProperties": false,
       "description": "One pick in a multi-step action: what the player chooses, and where from.",
       "properties": {
         "pick": {
-          "enum": ["component", "site", "zone", "player", "number", "option"],
+          "enum": [
+            "component",
+            "site",
+            "zone",
+            "player",
+            "number",
+            "option"
+          ],
           "description": "What kind of thing this step chooses."
         },
         "from": {
@@ -345,7 +370,10 @@
     },
     "game_metadata": {
       "type": "object",
-      "required": ["name", "players"],
+      "required": [
+        "name",
+        "players"
+      ],
       "additionalProperties": false,
       "properties": {
         "name": {
@@ -365,7 +393,10 @@
             },
             {
               "type": "object",
-              "required": ["min", "max"],
+              "required": [
+                "min",
+                "max"
+              ],
               "additionalProperties": false,
               "properties": {
                 "min": {
@@ -382,21 +413,28 @@
           ]
         },
         "information": {
-          "enum": ["perfect", "imperfect"],
+          "enum": [
+            "perfect",
+            "imperfect"
+          ],
           "description": "Whether all game state is visible to all players."
         }
       }
     },
-
     "visibility": {
       "oneOf": [
         {
-          "enum": ["public", "hidden"],
+          "enum": [
+            "public",
+            "hidden"
+          ],
           "description": "Public: all players see it. Hidden: only the server sees it."
         },
         {
           "type": "object",
-          "required": ["private"],
+          "required": [
+            "private"
+          ],
           "additionalProperties": false,
           "properties": {
             "private": {
@@ -407,15 +445,20 @@
         }
       ]
     },
-
     "group": {
       "type": "object",
-      "required": ["membership", "determined_by"],
+      "required": [
+        "membership",
+        "determined_by"
+      ],
       "additionalProperties": false,
       "description": "A named audience that is not a seat, and whose membership this engine cannot resolve. A zone private to a group is served to nobody, which is the safe reading and not a useful one: the declaration exists so that a group name is distinguishable from a misspelling of \"owner\", and so that the state fixing the audience is named for a transport that can deliver what the engine cannot.",
       "properties": {
         "membership": {
-          "enum": ["secret", "holder"],
+          "enum": [
+            "secret",
+            "holder"
+          ],
           "description": "secret: membership is fixed by hidden state and is itself a secret, so no function over public structure can resolve it -- who the spies are is the thing the roster hides. holder: membership follows whoever currently holds a component, so the audience changes hands with it; computable from public state, but not by a redaction function, which is deliberately given no game logic."
         },
         "determined_by": {
@@ -429,10 +472,23 @@
     },
     "zone": {
       "type": "object",
-      "required": ["zone_type", "visibility"],
+      "required": [
+        "zone_type",
+        "visibility"
+      ],
       "properties": {
         "zone_type": {
-          "enum": ["grid", "hex_grid", "graph", "ordered_stack", "set", "queue", "single_slot", "track", "counter"],
+          "enum": [
+            "grid",
+            "hex_grid",
+            "graph",
+            "ordered_stack",
+            "set",
+            "queue",
+            "single_slot",
+            "track",
+            "counter"
+          ],
           "description": "The structural type of this zone."
         },
         "visibility": {
@@ -444,8 +500,13 @@
         },
         "capacity": {
           "oneOf": [
-            { "type": "integer", "minimum": 0 },
-            { "const": "unlimited" }
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "const": "unlimited"
+            }
           ],
           "description": "Maximum number of components this zone can hold."
         },
@@ -453,7 +514,10 @@
           "oneOf": [
             {
               "type": "array",
-              "items": { "type": "integer", "minimum": 1 },
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
               "minItems": 2,
               "maxItems": 2,
               "description": "Grid dimensions [width, height]."
@@ -474,14 +538,20 @@
           "properties": {
             "files": {
               "type": "array",
-              "items": { "type": "string" }
+              "items": {
+                "type": "string"
+              }
             },
             "ranks": {
               "type": "array",
               "items": {
                 "oneOf": [
-                  { "type": "string" },
-                  { "type": "integer" }
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
                 ]
               }
             }
@@ -499,8 +569,11 @@
         },
         "storage": {
           "type": "string",
-          "enum": ["dense", "sparse"],
-          "description": "Grid storage backend. \"dense\" (default) uses a flat array indexed by row*width+col — fast for fixed-size boards. \"sparse\" uses a hashmap with signed (col, row) keys — required for unbounded or very large grids. Auto-selected: dense when dimensions provided and <= 1000 per axis, sparse otherwise."
+          "enum": [
+            "dense",
+            "sparse"
+          ],
+          "description": "Grid storage backend. \"dense\" (default) uses a flat array indexed by row*width+col \u2014 fast for fixed-size boards. \"sparse\" uses a hashmap with signed (col, row) keys \u2014 required for unbounded or very large grids. Auto-selected: dense when dimensions provided and <= 1000 per axis, sparse otherwise."
         },
         "fog_of_war": {
           "type": "object",
@@ -513,7 +586,11 @@
             },
             "default_state": {
               "type": "string",
-              "enum": ["unexplored", "visible", "fogged"],
+              "enum": [
+                "unexplored",
+                "visible",
+                "fogged"
+              ],
               "description": "Initial fog state for all cells. Default: \"unexplored\"."
             },
             "remember_terrain": {
@@ -523,14 +600,21 @@
           }
         },
         "adjacency": {
-          "enum": ["orthogonal_4", "orthogonal_8", "hex_6"],
+          "enum": [
+            "orthogonal_4",
+            "orthogonal_8",
+            "hex_6"
+          ],
           "description": "How cells connect to their neighbors."
         },
         "valid_cells": {
           "type": "array",
           "items": {
             "type": "array",
-            "items": { "type": "integer", "minimum": 0 },
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
             "minItems": 2,
             "maxItems": 2
           },
@@ -540,7 +624,9 @@
           "type": "array",
           "items": {
             "type": "array",
-            "items": { "type": "integer" },
+            "items": {
+              "type": "integer"
+            },
             "minItems": 2,
             "maxItems": 2
           },
@@ -585,14 +671,18 @@
         },
         "nodes": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "Named node positions for graph zones. Each node is a unique string identifier."
         },
         "edges": {
           "type": "array",
           "items": {
             "type": "array",
-            "items": { "type": "string" },
+            "items": {
+              "type": "string"
+            },
             "minItems": 2,
             "maxItems": 2
           },
@@ -604,9 +694,15 @@
             "type": "object",
             "additionalProperties": {
               "oneOf": [
-                { "type": "string" },
-                { "type": "integer" },
-                { "type": "boolean" }
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                }
               ]
             }
           },
@@ -622,9 +718,15 @@
             "type": "object",
             "additionalProperties": {
               "oneOf": [
-                { "type": "string" },
-                { "type": "integer" },
-                { "type": "boolean" }
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                }
               ]
             }
           },
@@ -632,7 +734,6 @@
         }
       }
     },
-
     "component": {
       "type": "object",
       "properties": {
@@ -650,8 +751,13 @@
         },
         "count": {
           "oneOf": [
-            { "type": "integer", "minimum": 0 },
-            { "const": "unlimited" }
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "const": "unlimited"
+            }
           ],
           "description": "Number of instances of this component."
         },
@@ -670,13 +776,21 @@
                 "type": "array",
                 "items": {
                   "oneOf": [
-                    { "type": "string" },
-                    { "type": "integer" }
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    }
                   ]
                 }
               },
-              { "type": "string" },
-              { "type": "boolean" }
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
             ]
           },
           "description": "Component-specific properties (suit, rank, orientation, etc.)."
@@ -722,7 +836,9 @@
         },
         "constraints": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "Movement constraints (e.g. \"cannot_move_into_check\")."
         },
         "special": {
@@ -747,9 +863,16 @@
         },
         "supply": {
           "oneOf": [
-            { "type": "integer", "minimum": 0 },
-            { "const": "unlimited" },
-            { "const": "configurable" }
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "const": "unlimited"
+            },
+            {
+              "const": "configurable"
+            }
           ],
           "description": "How many are available in the supply."
         },
@@ -762,13 +885,27 @@
         }
       }
     },
-
     "movement_primitive": {
       "type": "object",
-      "required": ["primitive"],
+      "required": [
+        "primitive"
+      ],
       "properties": {
         "primitive": {
-          "enum": ["step", "slide", "hop", "leap", "place", "draw", "move_to", "swap", "remove", "promote", "flip", "castle"],
+          "enum": [
+            "step",
+            "slide",
+            "hop",
+            "leap",
+            "place",
+            "draw",
+            "move_to",
+            "swap",
+            "remove",
+            "promote",
+            "flip",
+            "castle"
+          ],
           "description": "The atomic movement type."
         },
         "direction": {
@@ -797,26 +934,45 @@
         },
         "repeat": {
           "oneOf": [
-            { "type": "integer", "minimum": 1 },
+            {
+              "type": "integer",
+              "minimum": 1
+            },
             {
               "type": "object",
-              "required": ["min", "max"],
+              "required": [
+                "min",
+                "max"
+              ],
               "properties": {
-                "min": { "type": "integer", "minimum": 0 },
-                "max": { "type": "integer", "minimum": 1 }
+                "min": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 1
+                }
               }
             },
-            { "const": "unlimited" }
+            {
+              "const": "unlimited"
+            }
           ],
           "description": "How many times this primitive can repeat."
         },
         "after": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "Effects triggered after this move (capture, promote, score, end_turn)."
         },
         "side": {
-          "enum": ["kingside", "queenside"],
+          "enum": [
+            "kingside",
+            "queenside"
+          ],
           "description": "Which side for castling."
         },
         "over": {
@@ -826,7 +982,6 @@
         }
       }
     },
-
     "direction": {
       "oneOf": [
         {
@@ -835,15 +990,19 @@
         },
         {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "Combination of directions."
         }
       ]
     },
-
     "promotion": {
       "type": "object",
-      "required": ["trigger", "choices"],
+      "required": [
+        "trigger",
+        "choices"
+      ],
       "additionalProperties": false,
       "properties": {
         "trigger": {
@@ -852,30 +1011,43 @@
         },
         "choices": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "minItems": 1,
           "description": "Component types the player may promote to."
         }
       }
     },
-
     "turn_order": {
       "type": "object",
-      "required": ["type"],
+      "required": [
+        "type"
+      ],
       "additionalProperties": false,
       "properties": {
         "type": {
-          "enum": ["alternating", "round_robin", "simultaneous", "reactive"],
+          "enum": [
+            "alternating",
+            "round_robin",
+            "simultaneous",
+            "reactive"
+          ],
           "description": "How turn order advances."
         },
         "players": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "Explicit player order (required for alternating/round_robin)."
         },
         "actions_per_turn": {
           "oneOf": [
-            { "type": "integer", "minimum": 1 },
+            {
+              "type": "integer",
+              "minimum": 1
+            },
             {
               "type": "array",
               "items": {
@@ -891,21 +1063,25 @@
         }
       }
     },
-
     "turn_action_slot": {
       "type": "object",
       "additionalProperties": {
         "oneOf": [
-          { "type": "integer" },
-          { "type": "string" }
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          }
         ]
       },
       "description": "Named action slot with count or constraint (e.g. {\"draw_tile\": 1, \"place_meeple\": \"0 or 1\"})."
     },
-
     "phase": {
       "type": "object",
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "properties": {
         "name": {
           "type": "string",
@@ -921,8 +1097,15 @@
         },
         "server_action": {
           "oneOf": [
-            { "type": "string" },
-            { "type": "array", "items": { "type": "string" } }
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           ],
           "description": "Server-initiated actions at the start of this phase."
         },
@@ -944,7 +1127,9 @@
         },
         "choices": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "Available choices in this phase."
         },
         "ends_when": {
@@ -961,7 +1146,6 @@
         }
       }
     },
-
     "rule": {
       "type": "object",
       "properties": {
@@ -979,7 +1163,9 @@
         },
         "constraints": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "Multiple constraint expressions (all must hold)."
         },
         "trigger": {
@@ -996,7 +1182,9 @@
         },
         "requires": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "Preconditions that must all be true."
         },
         "server_resolves": {
@@ -1005,13 +1193,19 @@
         }
       }
     },
-
     "end_condition": {
       "type": "object",
-      "required": ["result", "condition"],
+      "required": [
+        "result",
+        "condition"
+      ],
       "properties": {
         "result": {
-          "enum": ["win", "loss", "draw"],
+          "enum": [
+            "win",
+            "loss",
+            "draw"
+          ],
           "description": "The outcome type."
         },
         "player": {
@@ -1028,40 +1222,63 @@
         }
       }
     },
-
     "authority": {
       "type": "object",
-      "required": ["server_only", "client_verifiable"],
+      "required": [
+        "server_only",
+        "client_verifiable"
+      ],
       "additionalProperties": false,
       "properties": {
         "server_only": {
           "type": "array",
-          "items": { "type": "string" },
-          "description": "Operations that only the server can perform (hidden state, randomness, sequencing)."
+          "items": {
+            "type": "string",
+            "pattern": "^(?:wasm:)?[A-Za-z_][A-Za-z0-9_]*(?:\\(\\s*(?:(?:[A-Za-z_][A-Za-z0-9_]*:(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\\s*->\\s*(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*))(?:\\s*,\\s*(?:[A-Za-z_][A-Za-z0-9_]*:(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\\s*->\\s*(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)))*\\s*)?\\))?$",
+            "description": "An authority entry. The grammar is one of two things. An operation is a verb, then arguments in parentheses: shuffle(deck), deal(draw_deck, hand, 2), move(checker, bar -> board), draw(deck, hand, count:1), roll(2d6), wasm:score_features. An argument is a reference to a declared zone, component, group or player -- optionally a path into one, as board/cell -- or an integer, or a dice literal, or a parameter name declared in authority.parameters. A capability is a bare name for an aspect of the game whose verifiability is being claimed, such as battle_resolution. Every reference is checked: a name that resolves to nothing and is not declared as a parameter is an error, which is how a typo is caught."
+          },
+          "description": "Operations that only the server can perform (hidden state, randomness, sequencing). Every server_action a phase declares must appear here."
         },
         "client_verifiable": {
           "type": "array",
-          "items": { "type": "string" },
-          "description": "Operations that the client can validate locally."
+          "items": {
+            "type": "string",
+            "pattern": "^(?:wasm:)?[A-Za-z_][A-Za-z0-9_]*(?:\\(\\s*(?:(?:[A-Za-z_][A-Za-z0-9_]*:(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\\s*->\\s*(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*))(?:\\s*,\\s*(?:[A-Za-z_][A-Za-z0-9_]*:(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\\s*->\\s*(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)))*\\s*)?\\))?$",
+            "description": "An authority entry. The grammar is one of two things. An operation is a verb, then arguments in parentheses: shuffle(deck), deal(draw_deck, hand, 2), move(checker, bar -> board), draw(deck, hand, count:1), roll(2d6), wasm:score_features. An argument is a reference to a declared zone, component, group or player -- optionally a path into one, as board/cell -- or an integer, or a dice literal, or a parameter name declared in authority.parameters. A capability is a bare name for an aspect of the game whose verifiability is being claimed, such as battle_resolution. Every reference is checked: a name that resolves to nothing and is not declared as a parameter is an error, which is how a typo is caught."
+          },
+          "description": "Operations and capabilities the client can validate locally."
         },
         "wasm_required": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string",
+            "pattern": "^(?:wasm:)?[A-Za-z_][A-Za-z0-9_]*(?:\\(\\s*(?:(?:[A-Za-z_][A-Za-z0-9_]*:(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\\s*->\\s*(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*))(?:\\s*,\\s*(?:[A-Za-z_][A-Za-z0-9_]*:(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\\s*->\\s*(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)))*\\s*)?\\))?$",
+            "description": "An authority entry. The grammar is one of two things. An operation is a verb, then arguments in parentheses: shuffle(deck), deal(draw_deck, hand, 2), move(checker, bar -> board), draw(deck, hand, count:1), roll(2d6), wasm:score_features. An argument is a reference to a declared zone, component, group or player -- optionally a path into one, as board/cell -- or an integer, or a dice literal, or a parameter name declared in authority.parameters. A capability is a bare name for an aspect of the game whose verifiability is being claimed, such as battle_resolution. Every reference is checked: a name that resolves to nothing and is not declared as a parameter is an error, which is how a typo is caught."
+          },
           "description": "Operations that require WASM module execution (complex scoring, flood-fill, etc.)."
         },
         "trust_mode": {
           "type": "string",
           "description": "How hidden-state trust is provided. \"trusted_server\" (default) uses the server Vault. \"mental_poker\" uses peer-to-peer SRA cryptographic shuffle/deal. Negotiated at room creation."
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "description": "Argument names used in authority entries that are not references to anything declared: which row, which direction, how many players. Declaring them is what lets a reference check have teeth, because anything neither declared here nor resolvable is then a mistake. Example: claim(route) in a game whose zone is routes takes route as a parameter meaning which one."
         }
       }
     },
-
     "betting_round": {
       "type": "object",
       "properties": {
         "actions": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "Legal betting actions (fold, check, call, raise, all_in)."
         },
         "ends_when": {
@@ -1070,14 +1287,15 @@
         }
       }
     },
-
     "notation": {
       "type": "object",
       "description": "Declarative notation spec for human-readable move input/output.",
       "properties": {
         "piece_symbols": {
           "type": "object",
-          "additionalProperties": { "type": "string" },
+          "additionalProperties": {
+            "type": "string"
+          },
           "description": "Map component type to display character (e.g. {\"king\":\"K\",\"pawn\":\"\"})."
         },
         "capture_marker": {
@@ -1097,7 +1315,11 @@
           "description": "Character appended for checkmate (e.g. \"#\")."
         },
         "disambiguation": {
-          "enum": ["file_then_rank", "rank_then_file", "none"],
+          "enum": [
+            "file_then_rank",
+            "rank_then_file",
+            "none"
+          ],
           "description": "How to disambiguate when multiple pieces can reach the same destination."
         },
         "special_moves": {
@@ -1117,10 +1339,13 @@
         }
       }
     },
-
     "visibility_transition": {
       "type": "object",
-      "required": ["zone", "new_visibility", "phase"],
+      "required": [
+        "zone",
+        "new_visibility",
+        "phase"
+      ],
       "additionalProperties": false,
       "properties": {
         "zone": {
@@ -1134,7 +1359,10 @@
         "new_visibility": {
           "description": "The new visibility for this zone. One-way: the zone keeps it for the rest of the game.",
           "type": "string",
-          "enum": ["public", "hidden"]
+          "enum": [
+            "public",
+            "hidden"
+          ]
         },
         "trigger": {
           "type": "string",
@@ -1147,10 +1375,12 @@
       },
       "description": "A rule for changing a zone's visibility during play, applied when a phase is entered."
     },
-
     "trigger_def": {
       "type": "object",
-      "required": ["on_action", "claim_window"],
+      "required": [
+        "on_action",
+        "claim_window"
+      ],
       "additionalProperties": false,
       "properties": {
         "on_action": {
@@ -1166,10 +1396,14 @@
         }
       }
     },
-
     "claim_window_def": {
       "type": "object",
-      "required": ["eligible", "actions", "priority", "default"],
+      "required": [
+        "eligible",
+        "actions",
+        "priority",
+        "default"
+      ],
       "additionalProperties": false,
       "properties": {
         "eligible": {
@@ -1178,13 +1412,17 @@
         },
         "actions": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "minItems": 1,
           "description": "Claim action names that eligible players may submit (e.g. [\"chi\", \"pon\", \"kan\", \"ron\"])."
         },
         "priority": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "minItems": 1,
           "description": "Priority order for resolving competing claims, highest priority first. Each entry must appear in actions."
         },
@@ -1199,10 +1437,12 @@
         }
       }
     },
-
     "resource_def": {
       "type": "object",
-      "required": ["type", "name"],
+      "required": [
+        "type",
+        "name"
+      ],
       "additionalProperties": false,
       "properties": {
         "type": {
