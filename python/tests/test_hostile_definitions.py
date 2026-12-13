@@ -456,3 +456,238 @@ class TestPrivateRoleResolution:
         }
         defn = _load(_with_private_zone("holder", groups))
         assert json.loads(defn.to_json())["groups"] == groups
+
+
+# ===================================================================
+# Presentation
+#
+# Mirrors the presentation tests in engine/tests/hostile_definitions.rs:
+# both engines must reject the same definitions, or a game loads in one and
+# not the other. These use validate_schema=False, so they exercise the
+# dataclass validation rather than the JSON schema's enums; the schema is
+# what rejects an unknown style, and it is checked against the corpus.
+# ===================================================================
+
+class TestPresentation:
+
+    @staticmethod
+    def _with(presentation: dict) -> dict:
+        data = _minimal_data()
+        data["presentation"] = presentation
+        return data
+
+    def test_no_presentation_at_all_still_loads(self) -> None:
+        # Every definition written before presentation existed has none.
+        defn = _load(_minimal_data())
+        assert defn.presentation is None
+
+    def test_a_style_alone_is_enough(self) -> None:
+        defn = _load(self._with({"style": "chess"}))
+        assert defn.presentation is not None
+        assert defn.presentation.style == "chess"
+
+    def test_table_placing_an_undeclared_zone_is_rejected(self) -> None:
+        with pytest.raises(ValidationError, match="bored"):
+            _load(self._with({"table": {"bored": {"at": [0, 0, 8, 8]}}}))
+
+    def test_zero_width_placement_is_rejected(self) -> None:
+        # A zone with no width is drawn nowhere, which looks like a renderer
+        # bug rather than a definition error.
+        with pytest.raises(ValidationError, match="width"):
+            _load(self._with({"table": {"board": {"at": [0, 0, 0, 8]}}}))
+
+    def test_negative_height_placement_is_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            _load(self._with({"table": {"board": {"at": [0, 0, 8, -3]}}}))
+
+    def test_placement_that_is_not_four_numbers_is_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            _load(self._with({"table": {"board": {"at": [0, 0, 8]}}}))
+
+    def test_a_non_finite_placement_is_rejected(self) -> None:
+        # json.dumps writes bare Infinity, which json.loads accepts, so this
+        # reaches the dataclass and has to be stopped there.
+        with pytest.raises(ValidationError):
+            _load(self._with({"table": {"board": {"at": [0, 0, float("inf"), 8]}}}))
+
+    def test_seat_on_a_shared_zone_is_rejected(self) -> None:
+        with pytest.raises(ValidationError, match="per_player"):
+            _load(self._with({"table": {"board": {"seat": "self"}}}))
+
+    def test_self_opponents_and_a_player_are_all_seats(self) -> None:
+        for seat in ("self", "opponents", "A"):
+            data = _minimal_data()
+            data["zones"]["hand"] = {
+                "zone_type": "set",
+                "per_player": True,
+                "visibility": {"private": "owner"},
+            }
+            data["presentation"] = {"table": {"hand": {"seat": seat, "arrange": "fan"}}}
+            defn = _load(data)
+            assert defn.presentation is not None
+            assert defn.presentation.table["hand"].seat == seat
+
+    def test_a_seat_naming_nobody_is_rejected(self) -> None:
+        data = _minimal_data()
+        data["zones"]["hand"] = {
+            "zone_type": "set",
+            "per_player": True,
+            "visibility": {"private": "owner"},
+        }
+        data["presentation"] = {"table": {"hand": {"seat": "Z"}}}
+        with pytest.raises(ValidationError):
+            _load(data)
+
+    def test_appearance_for_an_undeclared_component_is_rejected(self) -> None:
+        with pytest.raises(ValidationError, match="peice"):
+            _load(self._with({"appearance": {"peice": {"shape": "circle"}}}))
+
+    def test_faces_carry_a_face_and_a_back(self) -> None:
+        defn = _load(
+            self._with(
+                {
+                    "appearance": {
+                        "piece": {
+                            "shape": "circle",
+                            "fill": "owner",
+                            "faces": {
+                                "face_up": {"glyph": "♔"},
+                                "face_down": {"fill": "#2b4"},
+                            },
+                        }
+                    }
+                }
+            )
+        )
+        assert defn.presentation is not None
+        faces = defn.presentation.appearance["piece"].faces
+        assert faces["face_up"].glyph == "♔"
+        assert faces["face_down"].fill == "#2b4"
+
+    def test_gesture_on_an_undeclared_zone_is_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            _load(self._with({"interaction": {"gestures": {"nowhere": "tap"}}}))
+
+    def test_an_empty_sequence_is_rejected(self) -> None:
+        # A sequence with no steps asks for nothing and submits nothing.
+        with pytest.raises(ValidationError, match="build"):
+            _load(self._with({"interaction": {"sequences": {"build": []}}}))
+
+    def test_picking_a_component_from_no_zone_is_rejected(self) -> None:
+        with pytest.raises(ValidationError, match="from"):
+            _load(
+                self._with(
+                    {"interaction": {"sequences": {"play": [{"pick": "component"}]}}}
+                )
+            )
+
+    def test_picking_a_site_in_no_zone_is_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            _load(
+                self._with({"interaction": {"sequences": {"place": [{"pick": "site"}]}}})
+            )
+
+    def test_a_step_naming_an_undeclared_zone_is_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            _load(
+                self._with(
+                    {
+                        "interaction": {
+                            "sequences": {
+                                "play": [{"pick": "component", "from": "pocket"}]
+                            }
+                        }
+                    }
+                )
+            )
+
+    def test_an_option_pick_offering_nothing_is_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            _load(
+                self._with(
+                    {"interaction": {"sequences": {"choose": [{"pick": "option"}]}}}
+                )
+            )
+
+    def test_an_inverted_number_range_is_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            _load(
+                self._with(
+                    {
+                        "interaction": {
+                            "sequences": {"bid": [{"pick": "number", "range": [10, 2]}]}
+                        }
+                    }
+                )
+            )
+
+    def test_a_multi_step_sequence_is_accepted(self) -> None:
+        # The shape the whole feature exists for: one action, several picks.
+        data = _minimal_data()
+        data["zones"]["hand"] = {
+            "zone_type": "set",
+            "per_player": True,
+            "visibility": {"private": "owner"},
+        }
+        data["presentation"] = {
+            "interaction": {
+                "gestures": {"hand": "drag", "board": "tap"},
+                "sequences": {
+                    "build": [
+                        {"pick": "component", "from": "hand", "prompt": "What?"},
+                        {"pick": "site", "in": "board", "prompt": "Where?"},
+                        {"pick": "number", "range": [0, 3], "optional": True},
+                    ]
+                },
+            }
+        }
+        defn = _load(data)
+        assert defn.presentation is not None
+        steps = defn.presentation.interaction.sequences["build"]  # type: ignore[union-attr]
+        assert [s.pick for s in steps] == ["component", "site", "number"]
+        assert steps[0].from_zone == "hand"
+        assert steps[1].in_zone == "board"
+
+    def test_a_board_image_with_explicit_sites_is_accepted(self) -> None:
+        # The escape hatch: geometry that is a picture rather than a tiling.
+        defn = _load(
+            self._with(
+                {
+                    "table": {
+                        "board": {
+                            "at": [0, 0, 10, 8],
+                            "image": "map.svg",
+                            "sites": {"london": [3.5, 2.0], "dover": [4.25, 3.5]},
+                        }
+                    }
+                }
+            )
+        )
+        assert defn.presentation is not None
+        assert defn.presentation.table["board"].sites["london"] == [3.5, 2.0]
+
+    def test_a_site_that_is_not_a_pair_is_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            _load(self._with({"table": {"board": {"sites": {"london": [3.5]}}}}))
+
+    def test_presentation_survives_a_round_trip(self) -> None:
+        presentation = {
+            "style": "cards",
+            "table": {"board": {"at": [0, 0, 8, 8], "arrange": "sites"}},
+            "appearance": {"piece": {"shape": "disc", "fill": "owner"}},
+            "interaction": {"gestures": {"board": "tap"}},
+        }
+        defn = _load(self._with(presentation))
+        assert json.loads(defn.to_json())["presentation"] == presentation
+
+    def test_a_physical_form_round_trips_on_a_component(self) -> None:
+        # COMPONENTS.md documented physical_form for a long time before any
+        # schema carried it, so a game could write one and have it silently
+        # ignored. It is now parsed, emitted and checked.
+        data = _minimal_data()
+        data["components"]["piece"]["physical_form"] = "poker_card"
+        defn = _load(data)
+        assert defn.components["piece"].physical_form == "poker_card"
+        assert json.loads(defn.to_json())["components"]["piece"]["physical_form"] == (
+            "poker_card"
+        )

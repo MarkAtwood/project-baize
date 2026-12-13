@@ -33,6 +33,9 @@ pub struct GameDefinition {
     /// Audiences that are not seats: see [`Group`].
     #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
     pub groups: IndexMap<String, Group>,
+    /// How to show the game: see [`Presentation`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub presentation: Option<Presentation>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -90,6 +93,271 @@ pub struct Group {
     pub determined_by: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+}
+
+// --- Presentation ---
+
+/// How to show the game.
+///
+/// Every field is advice about appearance. None of it is rule state, and none
+/// of it may decide what a player is allowed to see: that is the zone's
+/// visibility, enforced by [`crate::visibility::filter_for_viewer`] before a
+/// client is handed anything. A client renders from the state it was served,
+/// which for a hidden zone is a count and nothing else, so a presentation
+/// block cannot leak what the filter removed -- there is nothing left in hand
+/// to leak. Treat that as the invariant it is: a renderer that needs state
+/// the viewer was not served is asking the wrong question.
+///
+/// The whole block is optional, and so is every field in it. A definition
+/// without one still plays, and a client that ignores one still renders
+/// correctly -- less prettily. That is deliberate: presentation must never
+/// become a second place where a game is partly defined.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Presentation {
+    /// The visual family, naming a preset a client ships rather than art this
+    /// definition carries.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style: Option<Style>,
+    /// Where each zone sits, keyed by zone name.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub table: IndexMap<String, ZoneLayout>,
+    /// How components look, keyed by component name.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub appearance: IndexMap<String, Appearance>,
+    /// How moves are entered.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interaction: Option<Interaction>,
+}
+
+/// The visual family a game belongs to.
+///
+/// Most board games fall into a few families, so a game names one instead of
+/// describing itself. [`Style::Plain`] is the default and always available:
+/// shapes, colours and glyphs, with no themed assets to ship or miss.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Style {
+    Plain,
+    Chess,
+    Go,
+    Cards,
+    Hex,
+    Mancala,
+    Track,
+    Tiles,
+}
+
+/// Where one zone sits on the table, and how its contents sit inside it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ZoneLayout {
+    /// `[x, y, width, height]` in table units: an arbitrary grid the client
+    /// scales to the viewport, fixing relative placement and proportion and
+    /// never pixels. `x` and `y` are the top-left corner.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<Vec<f64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub arrange: Option<Arrange>,
+    /// Whose instance of a per-player zone this describes, from the viewer's
+    /// seat: `self`, `opponents`, or a declared player or group.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seat: Option<String>,
+    /// A board image this zone is drawn on, as a path a client resolves
+    /// against the game's asset directory. The engine never loads it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image: Option<String>,
+    /// Explicit `[x, y]` for named sites, for geometry no tiling generates.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub sites: IndexMap<String, Vec<f64>>,
+    /// Draw order among overlapping zones, higher in front.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+/// How a zone's contents are laid out within its box.
+///
+/// [`Arrange::Sites`] places components at the coordinates the zone's own
+/// geometry already defines -- its dimensions, nodes, points or lanes -- and
+/// is the right choice for any board. The rest are for containers with no
+/// geometry of their own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Arrange {
+    /// At the coordinates the zone's geometry defines.
+    Sites,
+    /// A held hand, overlapping and angled.
+    Fan,
+    Row,
+    Column,
+    /// A stack showing only its top.
+    Pile,
+    /// An overlapping row where every component stays partly visible.
+    Spread,
+    Grid,
+}
+
+/// What one component looks like: the glyph primitive.
+///
+/// Every piece in every game reduces to a shape bearing a mark. A Go stone is
+/// a circle with no glyph, a chess king a circle bearing U+2654, a Scrabble
+/// tile a square bearing a letter and a small value. A component with no
+/// appearance is drawn from its `physical_form` and `component_type`, which is
+/// why an undecorated game still looks like a game.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Appearance {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shape: Option<Shape>,
+    /// Body colour: a CSS colour, or `owner` to take the owning player's seat
+    /// colour, which is how one declaration serves every player's pieces.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fill: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stroke: Option<String>,
+    /// A mark borne on the component: a character, which may be any Unicode
+    /// symbol, or a named symbol a client ships. Text is drawn, not loaded,
+    /// so a glyph costs no asset.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub glyph: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub glyph_color: Option<String>,
+    /// Secondary text, smaller than the glyph, for a point value or a cost.
+    /// A reference in braces such as `{points}` is substituted from the
+    /// component's properties.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scale: Option<f64>,
+    /// An image for this component. The engine never loads it, and a client
+    /// that cannot resolve one falls back to the primitive.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub asset: Option<String>,
+    /// Appearance per facing, each overriding the fields it names. This is how
+    /// one card declaration carries both a face and the back it shares with
+    /// every other card.
+    ///
+    /// Facing is display and rule state only and decides nothing about
+    /// visibility. A face-down component in a public zone is visible to
+    /// everyone, so a client must draw the back without relying on it to keep
+    /// a secret: what is secret is in a hidden or private zone, and the filter
+    /// already removed it.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub faces: IndexMap<String, Appearance>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+/// The silhouette of a component.
+///
+/// [`Shape::Custom`] defers to `asset`, and without one a client falls back to
+/// the component type's default.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Shape {
+    Circle,
+    Square,
+    RoundedRect,
+    Hexagon,
+    Meeple,
+    Disc,
+    Cube,
+    Cylinder,
+    Standee,
+    Custom,
+}
+
+/// A manufacturing form factor from the catalogue in `COMPONENTS.md`.
+///
+/// Naming one gives a client real-world dimensions to size and proportion a
+/// component by, which is the cheapest way to make a game look like itself:
+/// a 63x88mm card drawn at that proportion reads as a card with no art at
+/// all. It also gives print-and-play and manufacturing export their specs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PhysicalForm {
+    PokerCard,
+    BridgeCard,
+    TarotCard,
+    MiniCard,
+    SquareTile,
+    HexTile,
+    LargeTile,
+    Meeple,
+    DiscSmall,
+    DiscLarge,
+    #[serde(rename = "cube_8mm")]
+    Cube8mm,
+    #[serde(rename = "cube_10mm")]
+    Cube10mm,
+    PawnCone,
+    StandeeSmall,
+    StandeeLarge,
+    D6Standard,
+    D6Large,
+    TokenRound,
+    CoinMetal,
+}
+
+/// How moves are entered.
+///
+/// Legality is not interaction: the engine says which moves are allowed, and
+/// this says what the player does with their hands to express one.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Interaction {
+    /// The gesture a zone affords, keyed by zone name.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub gestures: IndexMap<String, Gesture>,
+    /// For an action no single gesture expresses, the picks that build it,
+    /// keyed by action name. Building a settlement and paying for it is one
+    /// action and several picks. A client walks these in order, holding its
+    /// own state as it goes, and submits the action once.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub sequences: IndexMap<String, Vec<InputStep>>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Gesture {
+    Tap,
+    Drag,
+    DragOrTap,
+    /// Shown but never touched, such as a score track.
+    None,
+}
+
+/// One pick in a multi-step action: what the player chooses, and where from.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct InputStep {
+    pub pick: Pick,
+    /// The zone a component is picked from. Required when `pick` is
+    /// [`Pick::Component`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    /// The zone a site is picked in. Required when `pick` is [`Pick::Site`].
+    #[serde(default, rename = "in", skip_serializing_if = "Option::is_none")]
+    pub in_zone: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub options: Vec<String>,
+    /// `[minimum, maximum]` when `pick` is [`Pick::Number`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub range: Option<Vec<i64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub optional: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prompt: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Pick {
+    Component,
+    Site,
+    Zone,
+    Player,
+    Number,
+    Option,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -291,6 +559,18 @@ pub struct Component {
     pub properties: Option<IndexMap<String, serde_json::Value>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facing: Option<String>,
+    /// The real-world form this component would be manufactured as, named
+    /// from the catalogue in `COMPONENTS.md`.
+    ///
+    /// Optional, and it changes no rule. A client uses the millimetres to
+    /// size and proportion the component, which is what lets a game that
+    /// declares forms and no appearance still look like itself rather than
+    /// like labelled boxes; print-and-play export uses them as dimensions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub physical_form: Option<PhysicalForm>,
+    /// What this component looks like: see [`Appearance`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub appearance: Option<Appearance>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub promotion: Option<Promotion>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -918,6 +1198,159 @@ impl GameDefinition {
             }
         }
 
+        // Presentation names zones, components and players that must exist.
+        //
+        // A presentation block changes no rule, so a mistake in one cannot
+        // corrupt a game -- it can only fail to draw, silently, in a client
+        // nobody is watching with a debugger. That is the argument for
+        // checking it here rather than leaving it to each renderer: a
+        // misspelled zone name should be caught once, at load, and not
+        // become a blank corner of a board in two clients independently.
+        if let Some(ref p) = self.presentation {
+            for (zone_name, layout) in &p.table {
+                if !self.zones.contains_key(zone_name) {
+                    return Err(BaizeError::Validation(format!(
+                        "presentation.table places zone {zone_name:?}, which is \
+                         not a declared zone"
+                    )));
+                }
+                if let Some(ref at) = layout.at {
+                    // The schema fixes the length; a hand-built definition
+                    // that skipped it still must not reach a renderer.
+                    if at.len() != 4 {
+                        return Err(BaizeError::Validation(format!(
+                            "presentation.table[{zone_name:?}].at must be \
+                             [x, y, width, height], got {} values",
+                            at.len()
+                        )));
+                    }
+                    if !at.iter().all(|v| v.is_finite()) {
+                        return Err(BaizeError::Validation(format!(
+                            "presentation.table[{zone_name:?}].at must be finite"
+                        )));
+                    }
+                    if at[2] <= 0.0 || at[3] <= 0.0 {
+                        return Err(BaizeError::Validation(format!(
+                            "presentation.table[{zone_name:?}].at has width \
+                             {} and height {}, both of which must be > 0",
+                            at[2], at[3]
+                        )));
+                    }
+                }
+                for (site, xy) in &layout.sites {
+                    if xy.len() != 2 || !xy.iter().all(|v| v.is_finite()) {
+                        return Err(BaizeError::Validation(format!(
+                            "presentation.table[{zone_name:?}].sites[{site:?}] \
+                             must be a finite [x, y]"
+                        )));
+                    }
+                }
+                // `seat` names whose instance of a per-player zone is meant,
+                // so it is only meaningful on one, and the two reserved words
+                // are the viewer-relative readings.
+                if let Some(ref seat) = layout.seat {
+                    if !zone_is_per_player(self, zone_name) {
+                        return Err(BaizeError::Validation(format!(
+                            "presentation.table[{zone_name:?}] names seat \
+                             {seat:?}, but that zone is not per_player, so \
+                             there is only one of it"
+                        )));
+                    }
+                    let known = seat == "self"
+                        || seat == "opponents"
+                        || self.groups.contains_key(seat)
+                        || player_names.contains(&seat.as_str());
+                    if !known {
+                        return Err(BaizeError::Validation(format!(
+                            "presentation.table[{zone_name:?}] names seat \
+                             {seat:?}, which is neither \"self\", \"opponents\", \
+                             a declared player, nor a declared group"
+                        )));
+                    }
+                }
+            }
+            for name in p.appearance.keys() {
+                if !self.components.contains_key(name) {
+                    return Err(BaizeError::Validation(format!(
+                        "presentation.appearance describes {name:?}, which is \
+                         not a declared component"
+                    )));
+                }
+            }
+            if let Some(ref i) = p.interaction {
+                for zone_name in i.gestures.keys() {
+                    if !self.zones.contains_key(zone_name) {
+                        return Err(BaizeError::Validation(format!(
+                            "presentation.interaction.gestures names zone \
+                             {zone_name:?}, which is not declared"
+                        )));
+                    }
+                }
+                for (action, steps) in &i.sequences {
+                    if steps.is_empty() {
+                        return Err(BaizeError::Validation(format!(
+                            "presentation.interaction.sequences[{action:?}] \
+                             has no steps, so it asks for nothing"
+                        )));
+                    }
+                    for (n, step) in steps.iter().enumerate() {
+                        let zone = match step.pick {
+                            Pick::Component => step.from.as_ref(),
+                            Pick::Site => step.in_zone.as_ref(),
+                            _ => None,
+                        };
+                        match (step.pick, zone) {
+                            (Pick::Component, None) => {
+                                return Err(BaizeError::Validation(format!(
+                                    "presentation.interaction.sequences\
+                                     [{action:?}] step {n} picks a component \
+                                     and says no \"from\" zone"
+                                )));
+                            }
+                            (Pick::Site, None) => {
+                                return Err(BaizeError::Validation(format!(
+                                    "presentation.interaction.sequences\
+                                     [{action:?}] step {n} picks a site and \
+                                     says no \"in\" zone"
+                                )));
+                            }
+                            (_, Some(z)) if !self.zones.contains_key(z) => {
+                                return Err(BaizeError::Validation(format!(
+                                    "presentation.interaction.sequences\
+                                     [{action:?}] step {n} names zone {z:?}, \
+                                     which is not declared"
+                                )));
+                            }
+                            _ => {}
+                        }
+                        if step.pick == Pick::Option && step.options.is_empty() {
+                            return Err(BaizeError::Validation(format!(
+                                "presentation.interaction.sequences[{action:?}] \
+                                 step {n} picks an option and offers none"
+                            )));
+                        }
+                        if let Some(ref r) = step.range {
+                            if r.len() != 2 || r[0] > r[1] {
+                                return Err(BaizeError::Validation(format!(
+                                    "presentation.interaction.sequences\
+                                     [{action:?}] step {n} has range {r:?}, \
+                                     which is not [minimum, maximum]"
+                                )));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         Ok(())
     }
+}
+
+/// Whether a zone is per-player, looking through the zone's own declaration.
+fn zone_is_per_player(def: &GameDefinition, zone_name: &str) -> bool {
+    def.zones
+        .get(zone_name)
+        .and_then(|z| z.per_player)
+        .unwrap_or(false)
 }

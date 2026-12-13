@@ -320,6 +320,7 @@ cd client && npm test
 - `DESIGN.md` — Architecture, trust boundaries, prior art analysis, decided and open questions
 - `EXAMPLES.md` — Full schema examples (chess, poker, Tile Kingdoms, Naval Battle, tic-tac-toe)
 - `COMPONENTS.md` — Standard component registry specification
+- `PRESENTATION.md` — How a game is shown: the declaration both clients read
 - `PRIOR-ART.md` — Survey of 12 existing systems and what Baize borrows from each
 - `BINDING-SCENE.md` — Optional binding to JMAP Scene (the view)
 - `BINDING-MLS.md` — Optional binding to MLS zero-trust services (the trust provider)

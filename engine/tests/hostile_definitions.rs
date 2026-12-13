@@ -615,3 +615,347 @@ fn reject_an_unknown_membership_kind() {
         "membership is an enum of two values",
     );
 }
+
+// ---------------------------------------------------------------------------
+// Presentation
+//
+// A presentation block changes no rule, so a mistake in one cannot corrupt a
+// game: it can only fail to draw, in a client nobody is watching with a
+// debugger. These check that it fails loudly at load instead.
+// ---------------------------------------------------------------------------
+
+/// Attach a presentation block to the minimal definition and try to load it.
+fn with_presentation(presentation: serde_json::Value) -> Result<GameDefinition, BaizeError> {
+    let mut def = minimal_json();
+    def["presentation"] = presentation;
+    GameDefinition::from_json(&def.to_string())
+}
+
+#[test]
+fn accept_a_definition_with_no_presentation_at_all() {
+    // The whole block is optional: a game must still load without one, since
+    // every definition written before presentation existed has none.
+    GameDefinition::from_json(&minimal_json().to_string())
+        .expect("a definition without presentation must still load");
+}
+
+#[test]
+fn accept_a_minimal_presentation() {
+    with_presentation(serde_json::json!({ "style": "chess" }))
+        .expect("naming only a style must be enough");
+}
+
+#[test]
+fn reject_a_table_placing_a_zone_that_does_not_exist() {
+    let err = with_presentation(serde_json::json!({
+        "table": { "bored": { "at": [0, 0, 8, 8] } }
+    }))
+    .expect_err("a misspelled zone must not pass as a placement");
+    assert!(
+        matches!(err, BaizeError::Validation(ref m) if m.contains("bored")),
+        "got {err:?}",
+    );
+}
+
+#[test]
+fn reject_a_zero_width_placement() {
+    // A zone with no width is drawn nowhere, which looks exactly like a
+    // renderer bug.
+    let err = with_presentation(serde_json::json!({
+        "table": { "board": { "at": [0, 0, 0, 8] } }
+    }))
+    .expect_err("width 0 must not be accepted");
+    assert!(
+        matches!(err, BaizeError::Validation(ref m) if m.contains("width")),
+        "got {err:?}",
+    );
+}
+
+#[test]
+fn reject_a_negative_height_placement() {
+    assert!(
+        with_presentation(serde_json::json!({
+            "table": { "board": { "at": [0, 0, 8, -3] } }
+        }))
+        .is_err(),
+        "a negative height must not be accepted",
+    );
+}
+
+#[test]
+fn reject_a_placement_that_is_not_four_numbers() {
+    assert!(
+        with_presentation(serde_json::json!({
+            "table": { "board": { "at": [0, 0, 8] } }
+        }))
+        .is_err(),
+        "at must be [x, y, width, height]",
+    );
+}
+
+#[test]
+fn reject_a_seat_on_a_zone_that_is_not_per_player() {
+    // Naming a seat on a shared zone means the author believes there is one
+    // per player, and there is not: something else is wrong with the file.
+    let err = with_presentation(serde_json::json!({
+        "table": { "board": { "seat": "self" } }
+    }))
+    .expect_err("a shared zone has no seats");
+    assert!(
+        matches!(err, BaizeError::Validation(ref m) if m.contains("per_player")),
+        "got {err:?}",
+    );
+}
+
+#[test]
+fn accept_self_and_opponents_as_seats_on_a_per_player_zone() {
+    let mut def = minimal_json();
+    def["zones"]["hand"] = serde_json::json!({
+        "zone_type": "set",
+        "per_player": true,
+        "visibility": { "private": "owner" }
+    });
+    for seat in ["self", "opponents", "A"] {
+        def["presentation"] = serde_json::json!({
+            "table": { "hand": { "seat": seat, "arrange": "fan" } }
+        });
+        GameDefinition::from_json(&def.to_string())
+            .unwrap_or_else(|e| panic!("seat {seat:?} must be accepted: {e:?}"));
+    }
+}
+
+#[test]
+fn reject_a_seat_that_names_nobody() {
+    let mut def = minimal_json();
+    def["zones"]["hand"] = serde_json::json!({
+        "zone_type": "set",
+        "per_player": true,
+        "visibility": { "private": "owner" }
+    });
+    def["presentation"] = serde_json::json!({
+        "table": { "hand": { "seat": "Z" } }
+    });
+    assert!(
+        GameDefinition::from_json(&def.to_string()).is_err(),
+        "a seat must name self, opponents, a player or a group",
+    );
+}
+
+#[test]
+fn reject_an_appearance_for_a_component_that_does_not_exist() {
+    let err = with_presentation(serde_json::json!({
+        "appearance": { "peice": { "shape": "circle" } }
+    }))
+    .expect_err("a misspelled component must not pass as an appearance");
+    assert!(
+        matches!(err, BaizeError::Validation(ref m) if m.contains("peice")),
+        "got {err:?}",
+    );
+}
+
+#[test]
+fn accept_an_appearance_with_faces() {
+    with_presentation(serde_json::json!({
+        "appearance": {
+            "piece": {
+                "shape": "circle",
+                "fill": "owner",
+                "faces": {
+                    "face_up": { "glyph": "\u{2654}" },
+                    "face_down": { "fill": "#2b4", "glyph": "" }
+                }
+            }
+        }
+    }))
+    .expect("faces carry one declaration's face and back");
+}
+
+#[test]
+fn reject_a_gesture_on_a_zone_that_does_not_exist() {
+    assert!(
+        with_presentation(serde_json::json!({
+            "interaction": { "gestures": { "nowhere": "tap" } }
+        }))
+        .is_err(),
+        "a gesture must name a declared zone",
+    );
+}
+
+#[test]
+fn reject_an_empty_input_sequence() {
+    // A sequence with no steps asks the player for nothing and submits
+    // nothing, which is a half-written declaration rather than a choice.
+    let err = with_presentation(serde_json::json!({
+        "interaction": { "sequences": { "build": [] } }
+    }))
+    .expect_err("an empty sequence must not be accepted");
+    assert!(
+        matches!(err, BaizeError::Validation(ref m) if m.contains("build")),
+        "got {err:?}",
+    );
+}
+
+#[test]
+fn reject_picking_a_component_from_no_zone() {
+    let err = with_presentation(serde_json::json!({
+        "interaction": { "sequences": { "play": [{ "pick": "component" }] } }
+    }))
+    .expect_err("picking a component needs a from zone");
+    assert!(
+        matches!(err, BaizeError::Validation(ref m) if m.contains("from")),
+        "got {err:?}",
+    );
+}
+
+#[test]
+fn reject_picking_a_site_in_no_zone() {
+    assert!(
+        with_presentation(serde_json::json!({
+            "interaction": { "sequences": { "place": [{ "pick": "site" }] } }
+        }))
+        .is_err(),
+        "picking a site needs an in zone",
+    );
+}
+
+#[test]
+fn reject_a_sequence_step_naming_an_undeclared_zone() {
+    assert!(
+        with_presentation(serde_json::json!({
+            "interaction": {
+                "sequences": { "play": [{ "pick": "component", "from": "pocket" }] }
+            }
+        }))
+        .is_err(),
+        "a step must name a declared zone",
+    );
+}
+
+#[test]
+fn reject_an_option_pick_that_offers_nothing() {
+    assert!(
+        with_presentation(serde_json::json!({
+            "interaction": { "sequences": { "choose": [{ "pick": "option" }] } }
+        }))
+        .is_err(),
+        "an option pick with no options cannot be answered",
+    );
+}
+
+#[test]
+fn reject_an_inverted_number_range() {
+    assert!(
+        with_presentation(serde_json::json!({
+            "interaction": {
+                "sequences": { "bid": [{ "pick": "number", "range": [10, 2] }] }
+            }
+        }))
+        .is_err(),
+        "range is [minimum, maximum]",
+    );
+}
+
+#[test]
+fn accept_a_multi_step_sequence() {
+    // The shape the whole feature exists for: one action, several picks.
+    let mut def = minimal_json();
+    def["zones"]["hand"] = serde_json::json!({
+        "zone_type": "set",
+        "per_player": true,
+        "visibility": { "private": "owner" }
+    });
+    def["presentation"] = serde_json::json!({
+        "interaction": {
+            "gestures": { "hand": "drag", "board": "tap" },
+            "sequences": {
+                "build": [
+                    { "pick": "component", "from": "hand", "prompt": "What?" },
+                    { "pick": "site", "in": "board", "prompt": "Where?" },
+                    { "pick": "number", "range": [0, 3], "optional": true }
+                ]
+            }
+        }
+    });
+    GameDefinition::from_json(&def.to_string())
+        .expect("a multi-step sequence is the point of the feature");
+}
+
+#[test]
+fn reject_an_unknown_style() {
+    assert!(
+        with_presentation(serde_json::json!({ "style": "baroque" })).is_err(),
+        "style is an enum of the families a client ships",
+    );
+}
+
+#[test]
+fn reject_an_unknown_arrangement() {
+    assert!(
+        with_presentation(serde_json::json!({
+            "table": { "board": { "arrange": "scattered" } }
+        }))
+        .is_err(),
+        "arrange is an enum",
+    );
+}
+
+#[test]
+fn accept_a_board_image_with_explicit_sites() {
+    // The escape hatch: geometry that is a picture rather than a tiling.
+    with_presentation(serde_json::json!({
+        "table": {
+            "board": {
+                "at": [0, 0, 10, 8],
+                "image": "map.svg",
+                "sites": { "london": [3.5, 2.0], "dover": [4.25, 3.5] }
+            }
+        }
+    }))
+    .expect("a map is a legitimate board");
+}
+
+#[test]
+fn reject_a_site_that_is_not_a_pair() {
+    assert!(
+        with_presentation(serde_json::json!({
+            "table": { "board": { "sites": { "london": [3.5] } } }
+        }))
+        .is_err(),
+        "a site is [x, y]",
+    );
+}
+
+#[test]
+fn presentation_survives_a_round_trip() {
+    let def = with_presentation(serde_json::json!({
+        "style": "cards",
+        "table": { "board": { "at": [0.0, 0.0, 8.0, 8.0], "arrange": "sites" } },
+        "appearance": { "piece": { "shape": "disc", "fill": "owner" } }
+    }))
+    .expect("valid");
+    let json = serde_json::to_string(&def).expect("serialize");
+    let again = GameDefinition::from_json(&json).expect("reload");
+    assert_eq!(
+        def.presentation, again.presentation,
+        "presentation must survive being written and read back",
+    );
+}
+
+#[test]
+fn the_games_that_declare_presentation_load_in_this_engine() {
+    // Two definitions in the corpus carry a presentation block: a board game
+    // and a card game, chosen so that between them they exercise sites,
+    // glyphs, a fan, faces, a seat, a label and a multi-step sequence. If
+    // either stops loading, the block has drifted from the engine.
+    for name in ["chess", "love-letter"] {
+        let path = format!("{}/../games/{name}.json", env!("CARGO_MANIFEST_DIR"));
+        let raw = std::fs::read_to_string(&path).expect("read game");
+        let def =
+            GameDefinition::from_json(&raw).unwrap_or_else(|e| panic!("{name} must load: {e:?}"));
+        let p = def
+            .presentation
+            .unwrap_or_else(|| panic!("{name} declares a presentation block"));
+        assert!(p.style.is_some(), "{name} names a style");
+        assert!(!p.table.is_empty(), "{name} places at least one zone");
+    }
+}

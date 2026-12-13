@@ -65,7 +65,21 @@ Games reference these by name: `physical_form: poker_card`. Clients use
 dimensions for layout; manufacturing tools use them for print specs.
 This is optional metadata — games work fine without it.
 
+The schema carries `physical_form` on a component, and both engines parse,
+emit and check it. That was not true when this section was first written: the
+names below were documented for a long while before any schema held them, and
+because `component` has permissive `additionalProperties`, a game that wrote
+one validated and was then silently ignored. See
+[PRESENTATION.md](PRESENTATION.md).
+
 ## The Universal Primitive: Glyph Tile
+
+This is the `appearance` block in the schema, described in full in
+[PRESENTATION.md](PRESENTATION.md). The field names there are `shape`,
+`fill`, `stroke`, `glyph`, `glyph_color`, `label` and `scale`, matching the
+sketch below, plus `asset` for an image and `faces` for appearance per
+facing. The YAML here predates the schema and is kept as the explanation of
+why the primitive has the shape it does.
 
 The most general component is a shape + color + glyph:
 

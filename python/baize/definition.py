@@ -6,6 +6,7 @@ Mirrors the Rust structs in engine/src/definition.rs as closely as possible.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, Union
@@ -167,6 +168,288 @@ class Group:
         }
         if self.note is not None:
             out["note"] = self.note
+        return out
+
+
+Style = Literal["plain", "chess", "go", "cards", "hex", "mancala", "track", "tiles"]
+Arrange = Literal["sites", "fan", "row", "column", "pile", "spread", "grid"]
+Shape = Literal[
+    "circle",
+    "square",
+    "rounded_rect",
+    "hexagon",
+    "meeple",
+    "disc",
+    "cube",
+    "cylinder",
+    "standee",
+    "custom",
+]
+Gesture = Literal["tap", "drag", "drag_or_tap", "none"]
+PhysicalForm = Literal[
+    "poker_card",
+    "bridge_card",
+    "tarot_card",
+    "mini_card",
+    "square_tile",
+    "hex_tile",
+    "large_tile",
+    "meeple",
+    "disc_small",
+    "disc_large",
+    "cube_8mm",
+    "cube_10mm",
+    "pawn_cone",
+    "standee_small",
+    "standee_large",
+    "d6_standard",
+    "d6_large",
+    "token_round",
+    "coin_metal",
+]
+Pick = Literal["component", "site", "zone", "player", "number", "option"]
+
+
+@dataclass
+class Appearance:
+    """What one component looks like: the glyph primitive.
+
+    Every piece in every game reduces to a shape bearing a mark. A Go stone
+    is a circle with no glyph, a chess king a circle bearing U+2654, a
+    Scrabble tile a square bearing a letter and a small value. A component
+    with no appearance is drawn from its ``physical_form`` and
+    ``component_type``, which is why an undecorated game still looks like a
+    game rather than like labelled boxes.
+
+    ``faces`` gives appearance per facing, each entry overriding the fields it
+    names, which is how one card declaration carries both a face and the back
+    it shares with every other card. Facing is display and rule state only and
+    decides nothing about visibility: a face-down component in a public zone
+    is visible to everyone, so a client must draw the back without relying on
+    it to keep a secret. What is secret lives in a hidden or private zone, and
+    :func:`baize.visibility.filter_for_viewer` already removed it.
+    """
+
+    shape: Shape | None = None
+    fill: str | None = None
+    stroke: str | None = None
+    glyph: str | None = None
+    glyph_color: str | None = None
+    label: str | None = None
+    scale: float | None = None
+    asset: str | None = None
+    faces: dict[str, Appearance] = field(default_factory=dict)
+    note: str | None = None
+
+    @staticmethod
+    def from_dict(d: dict[str, Any]) -> Appearance:
+        return Appearance(
+            shape=d.get("shape"),
+            fill=d.get("fill"),
+            stroke=d.get("stroke"),
+            glyph=d.get("glyph"),
+            glyph_color=d.get("glyph_color"),
+            label=d.get("label"),
+            scale=d.get("scale"),
+            asset=d.get("asset"),
+            faces={k: Appearance.from_dict(v) for k, v in (d.get("faces") or {}).items()},
+            note=d.get("note"),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for key in (
+            "shape",
+            "fill",
+            "stroke",
+            "glyph",
+            "glyph_color",
+            "label",
+            "scale",
+            "asset",
+            "note",
+        ):
+            value = getattr(self, key)
+            if value is not None:
+                out[key] = value
+        if self.faces:
+            out["faces"] = {k: v.to_dict() for k, v in self.faces.items()}
+        return out
+
+
+@dataclass
+class ZoneLayout:
+    """Where one zone sits on the table, and how its contents sit inside it.
+
+    ``at`` is ``[x, y, width, height]`` in table units: an arbitrary grid the
+    client scales to the viewport, fixing relative placement and proportion
+    and never pixels. ``arrange`` of ``"sites"`` places components at the
+    coordinates the zone's own geometry already defines -- its dimensions,
+    nodes, points or lanes -- and is the right choice for any board; the other
+    values are for containers with no geometry of their own.
+
+    ``image`` and ``sites`` together are the escape hatch for a board whose
+    geometry is a picture rather than a tiling, such as a map of London or of
+    Europe. The engine never loads the image; it is a string passed through.
+    """
+
+    at: list[float] | None = None
+    arrange: Arrange | None = None
+    seat: str | None = None
+    image: str | None = None
+    sites: dict[str, list[float]] = field(default_factory=dict)
+    z: int | None = None
+    label: str | None = None
+    note: str | None = None
+
+    @staticmethod
+    def from_dict(d: dict[str, Any]) -> ZoneLayout:
+        return ZoneLayout(
+            at=d.get("at"),
+            arrange=d.get("arrange"),
+            seat=d.get("seat"),
+            image=d.get("image"),
+            sites=dict(d.get("sites") or {}),
+            z=d.get("z"),
+            label=d.get("label"),
+            note=d.get("note"),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for key in ("at", "arrange", "seat", "image", "z", "label", "note"):
+            value = getattr(self, key)
+            if value is not None:
+                out[key] = value
+        if self.sites:
+            out["sites"] = self.sites
+        return out
+
+
+@dataclass
+class InputStep:
+    """One pick in a multi-step action: what the player chooses, and where from."""
+
+    pick: Pick
+    from_zone: str | None = None
+    in_zone: str | None = None
+    options: list[str] = field(default_factory=list)
+    range: list[int] | None = None
+    optional: bool | None = None
+    prompt: str | None = None
+
+    @staticmethod
+    def from_dict(d: dict[str, Any]) -> InputStep:
+        # "from" and "in" are Python keywords, so the fields carry a suffix
+        # and the wire names are restored on the way out.
+        return InputStep(
+            pick=d["pick"],
+            from_zone=d.get("from"),
+            in_zone=d.get("in"),
+            options=list(d.get("options") or []),
+            range=d.get("range"),
+            optional=d.get("optional"),
+            prompt=d.get("prompt"),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"pick": self.pick}
+        if self.from_zone is not None:
+            out["from"] = self.from_zone
+        if self.in_zone is not None:
+            out["in"] = self.in_zone
+        if self.options:
+            out["options"] = self.options
+        for key in ("range", "optional", "prompt"):
+            value = getattr(self, key)
+            if value is not None:
+                out[key] = value
+        return out
+
+
+@dataclass
+class Interaction:
+    """How moves are entered.
+
+    Legality is not interaction: the engine says which moves are allowed, and
+    this says what the player does with their hands to express one. An action
+    no single gesture expresses gets a sequence of picks -- building a
+    settlement and paying for it is one action and several picks -- which a
+    client walks in order, holding its own state as it goes, and submits once.
+    """
+
+    gestures: dict[str, Gesture] = field(default_factory=dict)
+    sequences: dict[str, list[InputStep]] = field(default_factory=dict)
+
+    @staticmethod
+    def from_dict(d: dict[str, Any]) -> Interaction:
+        return Interaction(
+            gestures=dict(d.get("gestures") or {}),
+            sequences={
+                k: [InputStep.from_dict(s) for s in v]
+                for k, v in (d.get("sequences") or {}).items()
+            },
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        if self.gestures:
+            out["gestures"] = self.gestures
+        if self.sequences:
+            out["sequences"] = {
+                k: [s.to_dict() for s in v] for k, v in self.sequences.items()
+            }
+        return out
+
+
+@dataclass
+class Presentation:
+    """How to show the game.
+
+    Every field is advice about appearance. None of it is rule state, and none
+    of it may decide what a player is allowed to see: that is the zone's
+    visibility, enforced by :func:`baize.visibility.filter_for_viewer` before a
+    client is handed anything. A client renders from the state it was served,
+    which for a hidden zone is a count and nothing else, so a presentation
+    block cannot leak what the filter removed -- there is nothing left in hand
+    to leak. A renderer that needs state the viewer was not served is asking
+    the wrong question.
+
+    The whole block is optional, and so is every field in it. A definition
+    without one still plays, and a client that ignores one still renders
+    correctly, if less prettily. That is deliberate: presentation must never
+    become a second place where a game is partly defined.
+    """
+
+    style: Style | None = None
+    table: dict[str, ZoneLayout] = field(default_factory=dict)
+    appearance: dict[str, Appearance] = field(default_factory=dict)
+    interaction: Interaction | None = None
+
+    @staticmethod
+    def from_dict(d: dict[str, Any]) -> Presentation:
+        interaction = d.get("interaction")
+        return Presentation(
+            style=d.get("style"),
+            table={k: ZoneLayout.from_dict(v) for k, v in (d.get("table") or {}).items()},
+            appearance={
+                k: Appearance.from_dict(v) for k, v in (d.get("appearance") or {}).items()
+            },
+            interaction=Interaction.from_dict(interaction) if interaction else None,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        if self.style is not None:
+            out["style"] = self.style
+        if self.table:
+            out["table"] = {k: v.to_dict() for k, v in self.table.items()}
+        if self.appearance:
+            out["appearance"] = {k: v.to_dict() for k, v in self.appearance.items()}
+        if self.interaction is not None:
+            interaction = self.interaction.to_dict()
+            if interaction:
+                out["interaction"] = interaction
         return out
 
 
@@ -550,6 +833,8 @@ class Component:
     movement: list[MovementPrimitive] = field(default_factory=list)
     properties: dict[str, Any] | None = None
     facing: str | None = None
+    physical_form: PhysicalForm | None = None
+    appearance: Appearance | None = None
     promotion: Promotion | None = None
     constraints: list[str] = field(default_factory=list)
     special: str | None = None
@@ -574,6 +859,10 @@ class Component:
             movement=movement,
             properties=d.get("properties"),
             facing=d.get("facing"),
+            physical_form=d.get("physical_form"),
+            appearance=(
+                Appearance.from_dict(d["appearance"]) if d.get("appearance") else None
+            ),
             promotion=promotion,
             constraints=d.get("constraints", []),
             special=d.get("special"),
@@ -601,6 +890,12 @@ class Component:
             out["properties"] = self.properties
         if self.facing is not None:
             out["facing"] = self.facing
+        if self.physical_form is not None:
+            out["physical_form"] = self.physical_form
+        if self.appearance is not None:
+            appearance = self.appearance.to_dict()
+            if appearance:
+                out["appearance"] = appearance
         if self.promotion is not None:
             out["promotion"] = self.promotion.to_dict()
         if self.constraints:
@@ -1069,6 +1364,7 @@ class GameDefinition:
     triggers: dict[str, TriggerDef] = field(default_factory=dict)
     resources: dict[str, ResourceDef] = field(default_factory=dict)
     groups: dict[str, Group] = field(default_factory=dict)
+    presentation: Presentation | None = None
 
     @classmethod
     def from_json(cls, json_str: str, *, validate_schema: bool = True) -> GameDefinition:
@@ -1127,6 +1423,11 @@ class GameDefinition:
                 k: Group.from_dict(v) for k, v in d.get("groups", {}).items()
             }
 
+            raw_presentation = d.get("presentation")
+            presentation = (
+                Presentation.from_dict(raw_presentation) if raw_presentation else None
+            )
+
             defn = cls(
                 game=GameMetadata.from_dict(d["game"]),
                 zones=zones,
@@ -1146,6 +1447,7 @@ class GameDefinition:
                 triggers=triggers,
                 resources=resources,
                 groups=groups,
+                presentation=presentation,
             )
             defn.validate()
             return defn
@@ -1283,6 +1585,17 @@ class GameDefinition:
                     f"to it, so nothing it says can take effect"
                 )
 
+        # Presentation names zones, components and players that must exist.
+        #
+        # A presentation block changes no rule, so a mistake in one cannot
+        # corrupt a game -- it can only fail to draw, silently, in a client
+        # nobody is watching with a debugger. That is the argument for
+        # checking it here rather than leaving it to each renderer: a
+        # misspelled zone name should be caught once, at load, and not become
+        # a blank corner of a board in two clients independently.
+        if self.presentation is not None:
+            self._validate_presentation(self.presentation, seats)
+
         # Partnership validation
         if self.partnerships:
             seen_players: set[str] = set()
@@ -1299,6 +1612,122 @@ class GameDefinition:
                     if player_names_set and p not in player_names_set:
                         raise ValidationError(
                             f"partnership player {p!r} not in game player list"
+                        )
+
+    def _validate_presentation(self, p: Presentation, seats: set[str]) -> None:
+        """Check that presentation names things that exist.
+
+        Mirrors ``GameDefinition::validate`` in ``engine/src/definition.rs``:
+        both engines must reject the same definitions, or a game loads in one
+        and not the other.
+        """
+        from baize.error import ValidationError
+
+        for zone_name, layout in p.table.items():
+            if zone_name not in self.zones:
+                raise ValidationError(
+                    f"presentation.table places zone {zone_name!r}, which is "
+                    f"not a declared zone"
+                )
+            if layout.at is not None:
+                # The schema fixes the length; a hand-built definition that
+                # skipped it still must not reach a renderer.
+                if len(layout.at) != 4:
+                    raise ValidationError(
+                        f"presentation.table[{zone_name!r}].at must be "
+                        f"[x, y, width, height], got {len(layout.at)} values"
+                    )
+                if not all(math.isfinite(v) for v in layout.at):
+                    raise ValidationError(
+                        f"presentation.table[{zone_name!r}].at must be finite"
+                    )
+                if layout.at[2] <= 0 or layout.at[3] <= 0:
+                    raise ValidationError(
+                        f"presentation.table[{zone_name!r}].at has width "
+                        f"{layout.at[2]} and height {layout.at[3]}, both of "
+                        f"which must be > 0"
+                    )
+            for site, xy in layout.sites.items():
+                if len(xy) != 2 or not all(math.isfinite(v) for v in xy):
+                    raise ValidationError(
+                        f"presentation.table[{zone_name!r}].sites[{site!r}] "
+                        f"must be a finite [x, y]"
+                    )
+            # `seat` names whose instance of a per-player zone is meant, so it
+            # is only meaningful on one, and the two reserved words are the
+            # viewer-relative readings.
+            if layout.seat is not None:
+                if not self.zones[zone_name].per_player:
+                    raise ValidationError(
+                        f"presentation.table[{zone_name!r}] names seat "
+                        f"{layout.seat!r}, but that zone is not per_player, so "
+                        f"there is only one of it"
+                    )
+                known = (
+                    layout.seat in ("self", "opponents")
+                    or layout.seat in seats
+                    or layout.seat in self.groups
+                )
+                if not known:
+                    raise ValidationError(
+                        f"presentation.table[{zone_name!r}] names seat "
+                        f'{layout.seat!r}, which is neither "self", '
+                        f'"opponents", a declared player, nor a declared group'
+                    )
+        for name in p.appearance:
+            if name not in self.components:
+                raise ValidationError(
+                    f"presentation.appearance describes {name!r}, which is not "
+                    f"a declared component"
+                )
+        if p.interaction is not None:
+            for zone_name in p.interaction.gestures:
+                if zone_name not in self.zones:
+                    raise ValidationError(
+                        f"presentation.interaction.gestures names zone "
+                        f"{zone_name!r}, which is not declared"
+                    )
+            for action, steps in p.interaction.sequences.items():
+                if not steps:
+                    raise ValidationError(
+                        f"presentation.interaction.sequences[{action!r}] has no "
+                        f"steps, so it asks for nothing"
+                    )
+                for n, step in enumerate(steps):
+                    if step.pick == "component":
+                        zone = step.from_zone
+                        if zone is None:
+                            raise ValidationError(
+                                f"presentation.interaction.sequences[{action!r}] "
+                                f'step {n} picks a component and says no "from" '
+                                f"zone"
+                            )
+                    elif step.pick == "site":
+                        zone = step.in_zone
+                        if zone is None:
+                            raise ValidationError(
+                                f"presentation.interaction.sequences[{action!r}] "
+                                f'step {n} picks a site and says no "in" zone'
+                            )
+                    else:
+                        zone = None
+                    if zone is not None and zone not in self.zones:
+                        raise ValidationError(
+                            f"presentation.interaction.sequences[{action!r}] "
+                            f"step {n} names zone {zone!r}, which is not declared"
+                        )
+                    if step.pick == "option" and not step.options:
+                        raise ValidationError(
+                            f"presentation.interaction.sequences[{action!r}] "
+                            f"step {n} picks an option and offers none"
+                        )
+                    if step.range is not None and (
+                        len(step.range) != 2 or step.range[0] > step.range[1]
+                    ):
+                        raise ValidationError(
+                            f"presentation.interaction.sequences[{action!r}] "
+                            f"step {n} has range {step.range!r}, which is not "
+                            f"[minimum, maximum]"
                         )
 
     def to_json(self, indent: int | None = 2) -> str:
@@ -1338,4 +1767,8 @@ class GameDefinition:
             out["resources"] = {k: v.to_dict() for k, v in self.resources.items()}
         if self.groups:
             out["groups"] = {k: v.to_dict() for k, v in self.groups.items()}
+        if self.presentation is not None:
+            presentation = self.presentation.to_dict()
+            if presentation:
+                out["presentation"] = presentation
         return out

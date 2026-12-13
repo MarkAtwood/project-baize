@@ -1,0 +1,12 @@
+{
+  "id": "baize-sln8",
+  "title": "Presentation has no reveal or animation semantics",
+  "description": "PRESENTATION.md names both gaps rather than pretending otherwise.\n\nReveal: when a commit-reveal opens, a client should be able to show that a value was fixed in advance and is only now being read, and arguably a client-verifiable move should look different from a server-asserted one. No prior system models this because none has the trust tiers -- Dark Forest is closest and is one game. This is design work, not borrowing, and it is the presentation half of the MLS zero-trust binding.\n\nAnimation: a card moving from deck to hand is one state delta, and whether it flies, flips or simply appears is undeclared. For hidden-information games what an animation reveals is itself a visibility question: a face-down card dealt to another player must animate as a back. That is derivable from the visibility model, and nothing derives it.\n\nNeither blocks a renderer: a client can draw correct static state from what presentation already declares.",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "feature",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T19:23:37.875061715Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T19:23:37.875061715Z"
+}

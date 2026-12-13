@@ -23,6 +23,12 @@ export interface GameDefinition {
   readonly betting_round?: BettingRound;
   readonly partnerships?: ReadonlyArray<readonly string[]>;
   readonly visibility_transitions?: readonly VisibilityTransition[];
+  /** Audiences that are not seats. A zone private to one is served to
+   * nobody, so do not expect its contents. */
+  readonly groups?: Record<string, Group>;
+  /** How to show the game. Optional, and ignoring it still renders
+   * correctly -- less prettily. */
+  readonly presentation?: Presentation;
 }
 
 export type FogState = "unexplored" | "visible" | "fogged";
@@ -53,6 +59,182 @@ export interface Group {
   /** The zone whose contents fix who belongs to this group. */
   readonly determined_by: string;
   readonly note?: string;
+}
+
+/** The visual family a game belongs to, naming a preset the client ships
+ * rather than art the definition carries. `plain` is the default and always
+ * available: shapes, colours and glyphs, with no themed assets to miss. */
+export type Style =
+  | "plain"
+  | "chess"
+  | "go"
+  | "cards"
+  | "hex"
+  | "mancala"
+  | "track"
+  | "tiles";
+
+/** How a zone's contents are laid out within its box. `sites` places
+ * components at the coordinates the zone's own geometry already defines --
+ * dimensions, nodes, points, lanes -- and is right for any board. The rest
+ * are for containers with no geometry of their own. */
+export type Arrange =
+  | "sites"
+  | "fan"
+  | "row"
+  | "column"
+  | "pile"
+  | "spread"
+  | "grid";
+
+export type Shape =
+  | "circle"
+  | "square"
+  | "rounded_rect"
+  | "hexagon"
+  | "meeple"
+  | "disc"
+  | "cube"
+  | "cylinder"
+  | "standee"
+  | "custom";
+
+/** The name of a manufacturing form factor in COMPONENTS.md's catalogue,
+ * whose real-world dimensions a client uses for size and proportion. The
+ * dimensions themselves are {@link PhysicalForm}. */
+export type PhysicalFormName =
+  | "poker_card"
+  | "bridge_card"
+  | "tarot_card"
+  | "mini_card"
+  | "square_tile"
+  | "hex_tile"
+  | "large_tile"
+  | "meeple"
+  | "disc_small"
+  | "disc_large"
+  | "cube_8mm"
+  | "cube_10mm"
+  | "pawn_cone"
+  | "standee_small"
+  | "standee_large"
+  | "d6_standard"
+  | "d6_large"
+  | "token_round"
+  | "coin_metal";
+
+export type Gesture = "tap" | "drag" | "drag_or_tap" | "none";
+
+export type Pick =
+  | "component"
+  | "site"
+  | "zone"
+  | "player"
+  | "number"
+  | "option";
+
+/** What one component looks like: the glyph primitive, which every piece in
+ * every game reduces to.
+ *
+ * A component with no appearance is drawn from its `physical_form` and
+ * `component_type`, so an undecorated game still looks like a game. */
+export interface Appearance {
+  readonly shape?: Shape;
+  /** A CSS colour, or `"owner"` to take the owning player's seat colour,
+   * which is how one declaration serves every player's pieces. */
+  readonly fill?: string;
+  readonly stroke?: string;
+  /** A character, which may be any Unicode symbol, or a named symbol the
+   * client ships. Text is drawn, not loaded, so a glyph costs no asset. */
+  readonly glyph?: string;
+  readonly glyph_color?: string;
+  /** Secondary text, smaller than the glyph. A reference in braces such as
+   * `{points}` is substituted from the component's properties. */
+  readonly label?: string;
+  readonly scale?: number;
+  /** Resolved against the game's asset directory. Fall back to the primitive
+   * when it cannot be resolved: a definition naming assets it does not ship
+   * still plays. */
+  readonly asset?: string;
+  /** Appearance per facing, each overriding the fields it names: one card
+   * declaration carrying both a face and the back every card shares.
+   *
+   * Facing decides nothing about visibility. A face-down component in a
+   * public zone is visible to everyone, so draw the back without relying on
+   * it to keep a secret -- what is secret is in a hidden or private zone and
+   * the server's filter already removed it before you were served. */
+  readonly faces?: Readonly<Record<string, Appearance>>;
+  readonly note?: string;
+}
+
+/** Where one zone sits on the table, and how its contents sit inside it. */
+export interface ZoneLayout {
+  /** `[x, y, width, height]` in table units: an arbitrary grid you scale to
+   * the viewport. These fix relative placement and proportion, never pixels. */
+  readonly at?: readonly number[];
+  readonly arrange?: Arrange;
+  /** Whose instance of a per-player zone this describes, from the viewer's
+   * seat: `"self"`, `"opponents"`, or a declared player or group. */
+  readonly seat?: string;
+  /** A board image this zone is drawn on, for geometry that is a picture
+   * rather than a tiling. Resolved against the game's asset directory. */
+  readonly image?: string;
+  /** Explicit `[x, y]` for named sites, for geometry no tiling generates. */
+  readonly sites?: Readonly<Record<string, readonly number[]>>;
+  /** Draw order among overlapping zones, higher in front. Default 0. */
+  readonly z?: number;
+  readonly label?: string;
+  readonly note?: string;
+}
+
+/** One pick in a multi-step action: what the player chooses, and where from. */
+export interface InputStep {
+  readonly pick: Pick;
+  /** The zone a component is picked from. Present when `pick` is
+   * `"component"`. */
+  readonly from?: string;
+  /** The zone a site is picked in. Present when `pick` is `"site"`. */
+  readonly in?: string;
+  readonly options?: readonly string[];
+  /** `[minimum, maximum]` when `pick` is `"number"`. */
+  readonly range?: readonly number[];
+  readonly optional?: boolean;
+  readonly prompt?: string;
+}
+
+/** How moves are entered. Legality is not interaction: the engine says which
+ * moves are allowed, and this says what the player does with their hands to
+ * express one. */
+export interface Interaction {
+  /** The gesture a zone affords, keyed by zone name. */
+  readonly gestures?: Readonly<Record<string, Gesture>>;
+  /** For an action no single gesture expresses, the picks that build it.
+   * Walk them in order, hold your own state as you go, and submit once. */
+  readonly sequences?: Readonly<Record<string, readonly InputStep[]>>;
+}
+
+/** How to show the game.
+ *
+ * Every field is advice about appearance. None of it is rule state, and none
+ * of it decides what a player may see: that is the zone's visibility,
+ * enforced on the server before you are served anything. You render from the
+ * state you were given, which for a hidden zone is a count and nothing else,
+ * so nothing here can leak what the filter removed -- there is nothing left
+ * in hand to leak. A renderer that needs state the viewer was not served is
+ * asking the wrong question.
+ *
+ * The whole block is optional, and so is every field. A definition without
+ * one still plays, and a client that ignores one still renders correctly, if
+ * less prettily. Presentation must never become a second place where a game
+ * is partly defined. */
+export interface Presentation {
+  readonly style?: Style;
+  /** Where each zone sits, keyed by zone name. A zone left out is yours to
+   * place however you like, so a partial table is valid and useful. */
+  readonly table?: Readonly<Record<string, ZoneLayout>>;
+  /** How components look, keyed by component name. */
+  readonly appearance?: Readonly<Record<string, Appearance>>;
+  readonly interaction?: Interaction;
 }
 
 export interface VisibilityTransition {
@@ -183,6 +365,12 @@ export interface Component {
   readonly movement?: readonly Movement[];
   readonly properties?: Record<string, readonly (string | number)[] | string | boolean>;
   readonly facing?: string;
+  /** The real-world form this component would be manufactured as, named from
+   * the catalogue in COMPONENTS.md. Use the millimetres to size and proportion
+   * it: a game that declares forms and no appearance still looks like itself
+   * rather than like labelled boxes. */
+  readonly physical_form?: PhysicalFormName;
+  readonly appearance?: Appearance;
   readonly promotion?: Promotion;
   readonly constraints?: readonly string[];
   readonly special?: string;

@@ -5,6 +5,41 @@
     "players": {"min": 2, "max": 4},
     "information": "imperfect"
   },
+  "presentation": {
+    "style": "cards",
+    "table": {
+      "deck":   { "at": [4, 3, 1, 1.5], "arrange": "pile", "label": "Deck" },
+      "burned": { "at": [5.5, 3, 3, 1.5], "arrange": "spread", "label": "Out of round" },
+      "hand":   { "at": [3, 6, 3, 1.5], "arrange": "fan", "seat": "self" },
+      "played": { "at": [0, 0, 3, 1.5], "arrange": "spread", "seat": "opponents" },
+      "tokens": { "at": [9, 0, 1, 1], "seat": "opponents", "label": "Favour" }
+    },
+    "appearance": {
+      "card": {
+        "shape": "rounded_rect",
+        "fill": "#f3ead8",
+        "label": "{value}",
+        "faces": {
+          "face_down": { "fill": "#7a2d3f", "label": "" }
+        }
+      }
+    },
+    "interaction": {
+      "gestures": { "hand": "drag_or_tap", "played": "none", "tokens": "none" },
+      "sequences": {
+        "play_card": [
+          { "pick": "component", "from": "hand", "prompt": "Which card?" },
+          { "pick": "player", "optional": true, "prompt": "Against whom?" },
+          {
+            "pick": "option",
+            "options": ["2", "3", "4", "5", "6", "7", "8"],
+            "optional": true,
+            "prompt": "Guess a card"
+          }
+        ]
+      }
+    }
+  },
   "zones": {
     "deck": {
       "zone_type": "ordered_stack",

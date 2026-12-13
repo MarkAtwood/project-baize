@@ -5,6 +5,23 @@
     "players": ["white", "black"],
     "information": "perfect"
   },
+  "presentation": {
+    "style": "chess",
+    "table": {
+      "board": { "at": [0, 0, 8, 8], "arrange": "sites" }
+    },
+    "appearance": {
+      "king":   { "shape": "circle", "fill": "owner", "glyph": "\u265a" },
+      "queen":  { "shape": "circle", "fill": "owner", "glyph": "\u265b" },
+      "rook":   { "shape": "circle", "fill": "owner", "glyph": "\u265c" },
+      "bishop": { "shape": "circle", "fill": "owner", "glyph": "\u265d" },
+      "knight": { "shape": "circle", "fill": "owner", "glyph": "\u265e" },
+      "pawn":   { "shape": "circle", "fill": "owner", "glyph": "\u265f" }
+    },
+    "interaction": {
+      "gestures": { "board": "drag_or_tap" }
+    }
+  },
   "zones": {
     "board": {
       "zone_type": "grid",

@@ -113,9 +113,236 @@
         "$ref": "#/$defs/resource_def"
       },
       "description": "Named external data resources referenced by game logic. Loaded by the engine at game start and exposed to WASM extensions via host imports."
+    },
+    "presentation": {
+      "$ref": "#/$defs/presentation"
     }
   },
   "$defs": {
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How to show the game. Entirely optional: a definition without it still plays, and a client that ignores it still renders correctly, because every field here is advice about appearance and none of it is rule state. Nothing in this block may decide what a player is allowed to see -- that is the zone's visibility, enforced by the engine's filter before a client is handed anything.",
+      "properties": {
+        "style": {
+          "enum": [
+            "plain",
+            "chess",
+            "go",
+            "cards",
+            "hex",
+            "mancala",
+            "track",
+            "tiles"
+          ],
+          "description": "The visual family this game belongs to, naming a preset a client ships rather than art this definition carries. Most board games fall into a few families, so a game names one instead of describing itself. \"plain\" is the default and is always available: shapes, colours and glyphs with no themed assets."
+        },
+        "table": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/zone_layout"
+          },
+          "description": "Where each zone sits, keyed by zone name. Coordinates are table units, an arbitrary grid the client scales to the viewport; they fix relative placement and proportion, never pixels. A zone left out is placed by the client however it likes, so a partial table is valid and useful."
+        },
+        "appearance": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/appearance"
+          },
+          "description": "How components look, keyed by component name. A component left out is drawn from its physical_form and component_type, which is why an undecorated game still looks like a game."
+        },
+        "interaction": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How moves are entered. Legality is not interaction: the engine says which moves are allowed, and this says what the player does with their hands to express one.",
+          "properties": {
+            "gestures": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": ["tap", "drag", "drag_or_tap", "none"]
+              },
+              "description": "The gesture a zone affords, keyed by zone name. \"none\" marks a zone that is shown but never touched, such as a score track."
+            },
+            "sequences": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/input_step"
+                }
+              },
+              "description": "For an action that cannot be expressed in one gesture, the picks that build it, keyed by action name. Building a settlement and paying for it is one action and several picks. A client walks these in order, holding its own state as it goes, and submits the action once."
+            }
+          }
+        }
+      }
+    },
+    "zone_layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where one zone sits on the table and how its contents are arranged inside it.",
+      "properties": {
+        "at": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[x, y, width, height] in table units, x and y being the top-left corner. Width and height must be positive."
+        },
+        "arrange": {
+          "enum": [
+            "sites",
+            "fan",
+            "row",
+            "column",
+            "pile",
+            "spread",
+            "grid"
+          ],
+          "description": "How the zone's contents are laid out within its box. \"sites\" places components at the coordinates the zone's own geometry already defines -- dimensions, nodes, points, lanes -- and is the right choice for any board. The others are for containers that have no geometry of their own: \"fan\" is a held hand, \"pile\" a stack showing only its top, \"spread\" an overlapping row where every component stays partly visible."
+        },
+        "seat": {
+          "type": "string",
+          "description": "Whose instance of a per-player zone this placement describes, as seen by the viewer. \"self\" is the viewer's own, \"opponents\" is everyone else's, and a declared player or group name fixes one seat. Omitted on a shared zone."
+        },
+        "image": {
+          "type": "string",
+          "description": "A board image this zone is drawn on, as a path a client resolves against the game's asset directory. For a board whose geometry is a picture rather than a tiling -- a map of London, a map of Europe -- declare the image here and the site coordinates in \"sites\". The engine never loads this; it is a string it passes through."
+        },
+        "sites": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "Explicit [x, y] coordinates for named sites, in the same table units as \"at\", for a zone whose geometry no tiling generates. Only the sites that need fixing have to appear."
+        },
+        "z": {
+          "type": "integer",
+          "description": "Draw order among overlapping zones, higher in front. Rarely needed; default 0."
+        },
+        "label": {
+          "type": "string",
+          "description": "A caption to show with the zone, when its name is not what a player should read."
+        },
+        "note": {
+          "type": "string",
+          "description": "Human-readable note about this placement."
+        }
+      }
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What one component looks like: the glyph primitive, which every piece in every game reduces to. A Go stone is a circle with no glyph, a chess king is a circle bearing U+2654, a Scrabble tile is a square bearing a letter and a small value.",
+      "properties": {
+        "shape": {
+          "enum": [
+            "circle",
+            "square",
+            "rounded_rect",
+            "hexagon",
+            "meeple",
+            "disc",
+            "cube",
+            "cylinder",
+            "standee",
+            "custom"
+          ],
+          "description": "The silhouette. \"custom\" defers to \"asset\", and without one a client falls back to the component_type's default."
+        },
+        "fill": {
+          "type": "string",
+          "description": "Body colour: a CSS colour, or \"owner\" to take the owning player's seat colour, which is how one declaration serves every player's pieces."
+        },
+        "stroke": {
+          "type": "string",
+          "description": "Outline colour, or \"none\"."
+        },
+        "glyph": {
+          "type": "string",
+          "description": "A mark borne on the component: a single character, which may be any Unicode symbol such as a chess or mahjong figure, or a named symbol a client ships. Text is drawn, not loaded, so a glyph costs no asset."
+        },
+        "glyph_color": {
+          "type": "string",
+          "description": "Colour of the glyph, defaulting to a readable contrast against fill."
+        },
+        "label": {
+          "type": "string",
+          "description": "Secondary text shown smaller than the glyph, for a point value or a cost. A property reference in braces, such as \"{points}\", is substituted from the component's properties."
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Size relative to what the component's form would otherwise give, 1.0 being unchanged."
+        },
+        "asset": {
+          "type": "string",
+          "description": "An image for this component, as a path a client resolves against the game's asset directory. The engine never loads it. A definition that names assets it does not ship still plays: a client that cannot resolve one falls back to the primitive."
+        },
+        "faces": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/appearance"
+          },
+          "description": "Appearance per facing, keyed by a facing value such as \"face_up\" or \"face_down\", each overriding the fields it names. This is how one card declaration carries both a face and the back it shares with every other card. Facing is display and rule state only and decides nothing about visibility: a face-down component in a public zone is visible to everyone, and a client must draw the back without relying on it to keep a secret."
+        },
+        "note": {
+          "type": "string",
+          "description": "Human-readable note about this appearance."
+        }
+      }
+    },
+    "input_step": {
+      "type": "object",
+      "required": ["pick"],
+      "additionalProperties": false,
+      "description": "One pick in a multi-step action: what the player chooses, and where from.",
+      "properties": {
+        "pick": {
+          "enum": ["component", "site", "zone", "player", "number", "option"],
+          "description": "What kind of thing this step chooses."
+        },
+        "from": {
+          "type": "string",
+          "description": "The zone a component is picked from. Required when pick is \"component\"."
+        },
+        "in": {
+          "type": "string",
+          "description": "The zone a site is picked in. Required when pick is \"site\"."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The choices offered when pick is \"option\"."
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[minimum, maximum] when pick is \"number\"."
+        },
+        "optional": {
+          "type": "boolean",
+          "description": "Whether the player may skip this pick."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "What to ask the player at this step."
+        }
+      }
+    },
     "game_metadata": {
       "type": "object",
       "required": ["name", "players"],
@@ -457,6 +684,33 @@
         "facing": {
           "type": "string",
           "description": "Default facing (e.g. \"face_up\", \"face_down\"). Display and rule state only. Visibility is decided per zone, so a face-down component in a public zone is visible to everyone; a component that must be secret belongs in a hidden or private zone."
+        },
+        "physical_form": {
+          "enum": [
+            "poker_card",
+            "bridge_card",
+            "tarot_card",
+            "mini_card",
+            "square_tile",
+            "hex_tile",
+            "large_tile",
+            "meeple",
+            "disc_small",
+            "disc_large",
+            "cube_8mm",
+            "cube_10mm",
+            "pawn_cone",
+            "standee_small",
+            "standee_large",
+            "d6_standard",
+            "d6_large",
+            "token_round",
+            "coin_metal"
+          ],
+          "description": "The real-world form this component would be manufactured as, named from the catalogue in COMPONENTS.md. Optional, and it changes no rule: a client uses the millimetres to size and proportion the component, so a game that declares forms and no appearance still looks like itself rather than like labelled boxes, and print-and-play export has the dimensions it needs."
+        },
+        "appearance": {
+          "$ref": "#/$defs/appearance"
         },
         "promotion": {
           "$ref": "#/$defs/promotion"
