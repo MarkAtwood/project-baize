@@ -2,20 +2,27 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Pit",
-    "players": {"min": 3, "max": 8},
+    "players": {
+      "min": 3,
+      "max": 8
+    },
     "information": "imperfect"
   },
   "zones": {
     "hand": {
       "zone_type": "set",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "capacity": 9,
       "note": "Nine commodity cards. The deal is an ordinary private deal and the only part of this game that the specified services cover."
     },
     "offer": {
       "zone_type": "set",
-      "visibility": {"private": "owner"},
+      "visibility": {
+        "private": "owner"
+      },
       "per_player": true,
       "capacity": 4,
       "note": "Cards a player is offering, face down. Private to the owner, which in this model means the other players see the count and not the cards, and the count is exactly what a player calls out. One to four of the same commodity."
@@ -58,8 +65,12 @@
         ]
       },
       "types": {
-        "bull": {"note": "Wild. Counts as any commodity, or doubles a corner."},
-        "bear": {"note": "Penalty. Costs the holder points at the end of a round."}
+        "bull": {
+          "note": "Wild. Counts as any commodity, or doubles a corner."
+        },
+        "bear": {
+          "note": "Penalty. Costs the holder points at the end of a round."
+        }
       },
       "note": "Nine cards of each commodity in play, one set per player, plus the bull and bear."
     }
@@ -100,7 +111,7 @@
       ],
       "effect": "the two players exchange their offered cards",
       "server_resolves": "pair the earliest unmatched offer of each count with the next offer of that count",
-      "note": "A swap of two private sets, atomic in the physical game because the cards cross the table together. Over a network either side can take the cards and walk away unless something makes the exchange all or nothing."
+      "note": "A swap of two private sets, atomic in the physical game because the cards cross the table together. The obvious worry -- that over a network either side takes the cards and walks away -- does not apply here, because the exchange is a transition of group state rather than a wire exchange between two peers: both hands change in one Commit or neither does, and a two-party commit-reveal run fixes both offers before either is revealed. A player who sees the result and refuses to reveal aborts the swap, which leaves both hands as they were and names the player who did it. For a symmetric exchange that is an acceptable outcome, which is why Pit needs no fair-exchange machinery and a trade of unlike things, such as Monopoly's, would."
     },
     "first_ring_wins": {
       "action": "ring_bell",
