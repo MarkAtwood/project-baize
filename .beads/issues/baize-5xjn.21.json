@@ -1,0 +1,26 @@
+{
+  "id": "baize-5xjn.21",
+  "title": "Game definition: Monopoly",
+  "description": "In TAG's roster, not in Baize. Cluster: modern euro / heavy (12 of the 40)\n\nThe real gap, and the awkward one for a paper about hidden information: these carry the richest private state in the roster -- hidden tableaux, simultaneous selection, variable player powers -- and Baize has none of them. A reviewer asking whether the corpus was chosen to suit the model should be pointed here. Expect these to stress the model rather than confirm it, which is the reason to do them.\n\nRules cannot be imported from TAG: the game is imperative Java. This is a hand-written definition.",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "feature",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T19:56:26.646378859Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T19:56:26.646378859Z",
+  "labels": [
+    "tag-coverage",
+    "modern-euro"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "baize-5xjn.21",
+      "depends_on_id": "baize-5xjn",
+      "type": "parent-child",
+      "created_at": "2026-12-13T19:56:28.841386966Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

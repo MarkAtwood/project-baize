@@ -1,0 +1,26 @@
+{
+  "id": "baize-5xjn.12",
+  "title": "Game definition: Cuckoo",
+  "description": "In TAG's roster, not in Baize. Cluster: trick-taking (13 of the 40)\n\nOne mechanic thirteen times across these games; TAG factors the shared part into a games/tricktaking package. Doing one well makes the rest cheap, so sequence them after a first trick-taking definition establishes the pattern. Baize already has hearts, bridge and cribbage, so much of the pattern exists.\n\nRules cannot be imported from TAG: the game is imperative Java. This is a hand-written definition.",
+  "status": "open",
+  "priority": 4,
+  "issue_type": "feature",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T19:55:48.640337278Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T19:55:48.640337278Z",
+  "labels": [
+    "tag-coverage",
+    "trick-taking"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "baize-5xjn.12",
+      "depends_on_id": "baize-5xjn",
+      "type": "parent-child",
+      "created_at": "2026-12-13T19:55:49.948424388Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

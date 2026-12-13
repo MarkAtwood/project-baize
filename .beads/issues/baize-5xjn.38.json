@@ -1,0 +1,26 @@
+{
+  "id": "baize-5xjn.38",
+  "title": "Game definition: Hare and Tortoise",
+  "description": "In TAG's roster, not in Baize. Cluster: abstract / historical (4 of the 40)\n\nAbstract or historical. Low information-hiding content, so little value to the trust argument; worth it only for breadth. XII Scripta and Pente Grammai are ancient race and alignment games, adjacent to Baize's senet and nine-mens-morris.\n\nRules cannot be imported from TAG: the game is imperative Java. This is a hand-written definition.",
+  "status": "open",
+  "priority": 4,
+  "issue_type": "feature",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T19:57:54.206817938Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T19:57:54.206817938Z",
+  "labels": [
+    "tag-coverage",
+    "abstract"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "baize-5xjn.38",
+      "depends_on_id": "baize-5xjn",
+      "type": "parent-child",
+      "created_at": "2026-12-13T19:57:55.694744102Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

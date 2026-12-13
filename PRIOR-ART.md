@@ -258,6 +258,84 @@ without checking.
 - Rules are imperative Java code (`ForwardModel` class per game)
 - Not declarative — adding a game means writing Java
 - No client/server split — single-process simulation
+
+**There is nothing to import, and this file said so.** TAG was proposed
+several times as an importer source, on the theory that its ~65 games would
+grow our corpus without anyone's permission. That theory was wrong and the
+two lines above are why: every game is a cluster of Java classes
+(`<Name>ForwardModel`, `<Name>GameState`, `<Name>Parameters`,
+`gui.<Name>GUIManager`), named in the 68-constant `GameType` enum, and the
+rules live in the forward model as imperative code. There is no declarative
+game description anywhere in TAG, so an importer cannot produce a Baize
+definition from one — not lossily, but at all.
+
+Of 64 directories under `data/`, **three** carry deck data: `catan`,
+`dicemonastery` and `pandemic`. The rest are images, rulebook PDFs and
+`ruleSummary.txt` files; `data/loveletter`, for instance, is ten PNGs, a
+background JPEG, an attributions file, a rule summary and a rulebook PDF,
+and not one line about how Love Letter is played. The other JSON in the tree is parameter tuning (`NoTrading.json`,
+`SizeDistortion.json`, `Improvements.json`), not rules. TAG is closer to
+boardgame.io than to GDL or Ludii: a framework you write games *in*, not a
+language you write games *as*.
+
+**A visibility mode in their data that their enum does not define.** The deck
+files declare a `visibility` per deck, loaded at `Deck.java:114` by
+`VisibilityMode.valueOf((String) deck.get("visibility"))`. The values used
+are `VISIBLE_TO_ALL`, `HIDDEN_TO_ALL` and — in
+`data/dicemonastery/decks.json` — `FIRST_VISIBLE_TO_ALL`, which is **not a
+member of `CoreConstants.VisibilityMode`**. A repository-wide search finds
+that string in exactly one place, that data file, and nowhere in the Java,
+so `valueOf` would throw on it: either those decks never reach the generic
+loader or the data is unreachable. Recorded because it is the kind of thing
+a reviewer checks, and because it is evidence for a point we make elsewhere:
+a model nothing enforces drifts from the data that claims to use it.
+
+The nearest Baize has to `TOP_VISIBLE_TO_ALL` and `FIRST_VISIBLE_TO_ALL` is
+Skip-Bo's synthetic `stockpile_top` zone, which costs no vocabulary. We
+considered adopting the distinction and declined; see the counter-leak note,
+where adopting Ludii's `Count` distinction *did* earn its place.
+
+#### Corpus coverage against TAG
+
+TAG's `GameType` enum is an independently assembled roster, which makes it
+useful for the question an importer was supposed to answer: whether our 77
+games were chosen to flatter the model. Measuring beats importing, needs no
+one's permission, and is the methodology statement a paper can carry.
+
+**28 of TAG's 68 constants (41%) correspond to a Baize definition, covering
+24 distinct games.** Four of the 68 are Dominion variants and one is a poker
+variant, so the distinct-game figures on both sides are a little kinder than
+the raw percentage.
+
+Matched: Pandemic, Tic-Tac-Toe, Connect 4, Love Letter, Uno, Dots and Boxes,
+Poker and Leduc Poker (both to `texas-holdem`), Risk, Diplomacy, Dominion and
+its three variants, Sushi Go, Catan (`settlers-of-catan`), Stratego, Hanabi,
+Power Grid, Resistance (`the-resistance`), Hearts, Cribbage, Chinese
+Checkers, Backgammon, Mastermind, Chess, Rummy (`gin-rummy`), and Perudo
+(`liars-dice`: Perudo, Dudo and Liar's Dice are one family).
+
+The 40 unmatched games fall into five clusters, with no remainder:
+
+| cluster | n | games |
+|---|---|---|
+| Trick-taking | 13 | Spades, Whist, Euchre, Klaverjassen, Pitch, Sueca, Scarto, Scopa, President, Skitgubbe, Agram, Cuckoo, Schwimmen |
+| Modern euro / heavy | 12 | Terraforming Mars, Puerto Rico, Root, Descent 2e, Battlelore, 7 Wonders, Colt Express, Monopoly, Monopoly Deal, Lawn and Order, Ventlife, War of the Toads |
+| Shedding / set-collection | 6 | Exploding Kittens, Go Fish, Sea Salt and Paper, Crazy Eights, Virus, Saboteur |
+| Push-your-luck / dice | 5 | Blackjack, Diamant, Can't Stop, Pickomino, Golf Six |
+| Abstract / historical | 4 | Goofspiel, Hare and Tortoise, XII Scripta, Pente Grammai |
+
+The two clusters are not equally interesting. **Trick-taking is the same
+mechanic thirteen times** in different languages, and TAG itself factors it
+into a shared `tricktaking` package; implementing one makes the rest cheap,
+and the thirteenth teaches nothing the first did not. **The modern euros are
+the real gap**, and the awkward one for a paper about hidden information:
+those are the games with the richest private state — hidden tableaux,
+simultaneous selection, variable player powers — and Baize has none of them.
+A reviewer asking whether the corpus was chosen to suit the model should be
+pointed at that row, not argued with.
+
+The gaps are tracked as work rather than left in prose: see the TAG-coverage
+epic in the issue tracker.
 - No real-time, no networking
 - "JSON import" is just data files (card text, board images), not rules
 

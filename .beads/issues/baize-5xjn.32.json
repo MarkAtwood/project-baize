@@ -1,0 +1,26 @@
+{
+  "id": "baize-5xjn.32",
+  "title": "Game definition: Blackjack",
+  "description": "In TAG's roster, not in Baize. Cluster: push-your-luck / dice (5 of the 40)\n\nPush-your-luck and dice. Mostly public state with a private stop-or-continue decision, so these exercise simultaneous and sequential commitment more than hiding. Baize has pig, yahtzee and liars-dice in this family.\n\nRules cannot be imported from TAG: the game is imperative Java. This is a hand-written definition.",
+  "status": "open",
+  "priority": 4,
+  "issue_type": "feature",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T19:57:16.29730617Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T19:57:16.29730617Z",
+  "labels": [
+    "tag-coverage",
+    "push-your-luck"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "baize-5xjn.32",
+      "depends_on_id": "baize-5xjn",
+      "type": "parent-child",
+      "created_at": "2026-12-13T19:57:17.645907805Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}
