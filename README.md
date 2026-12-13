@@ -287,7 +287,8 @@ cd client && npm test
 - `EXAMPLES.md` — Full schema examples (chess, poker, Tile Kingdoms, Naval Battle, tic-tac-toe)
 - `COMPONENTS.md` — Standard component registry specification
 - `PRIOR-ART.md` — Survey of 12 existing systems and what Baize borrows from each
-- `BINDING-SCENE.md` — Optional binding to JMAP Scene
+- `BINDING-SCENE.md` — Optional binding to JMAP Scene (the view)
+- `BINDING-MLS.md` — Optional binding to MLS zero-trust services (the trust provider)
 - `PRFAQ.md` — Product vision and aspirational roadmap
 
 ## Project Layout
