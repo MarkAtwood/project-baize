@@ -401,7 +401,7 @@
       "visibility": {
         "private": "alliance"
       },
-      "note": "The supporter stack, private to the Alliance alone. Its size is public and its contents are not, so opponents know a revolt is affordable without knowing where. This is the signature hidden information of the game and the reason Root is worth having in the corpus at all."
+      "note": "The supporter stack, private to the Alliance alone. Its size is public and its contents are not, so opponents know a revolt is affordable without knowing where. This is the signature hidden information of the game and the reason Root is worth having in the corpus at all.\n\nIt is also the one power in this game that no opponent can verify. Spreading sympathy and revolting both spend supporters of a named suit from this stack, so a client that cannot read it cannot check that the cost was paid, or paid in the right suit. Both are therefore server_only and not client_verifiable, which is where they were first listed by mistake. The Eyrie's Decree is the deliberate contrast: an equally asymmetric power, public, and checkable by anyone."
     },
     "alliance_sympathy": {
       "zone_type": "counter",
@@ -667,7 +667,7 @@
     "alliance_revolt_costs_supporters": {
       "definition": "a revolt costs two supporters of the clearing's suit",
       "action": "revolt",
-      "constraint": "the clearing must be sympathetic; the revolt removes every enemy piece there and places a base"
+      "constraint": "the clearing must be sympathetic; the revolt removes every enemy piece there and places a base. No other faction can check that the cost was paid, because the supporters are secret: see the note on the supporter stack."
     },
     "alliance_sympathy_cost_rises": {
       "definition": "spreading sympathy costs more as more is placed",
@@ -718,7 +718,9 @@
       "deal(draw_deck, hand)",
       "place(ruins, item)",
       "shuffle(quest_deck)",
-      "roll(battle_dice)"
+      "roll(battle_dice)",
+      "spread_sympathy(alliance_supporters)",
+      "revolt(alliance_supporters)"
     ],
     "client_verifiable": [
       "rule_of_clearing",
@@ -727,7 +729,6 @@
       "crafting_legality",
       "marquise_wood_payment",
       "eyrie_decree_fulfilment",
-      "alliance_sympathy_cost",
       "vagabond_item_exhaustion",
       "scoring"
     ]

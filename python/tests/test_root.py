@@ -241,13 +241,53 @@ class TestTheMap:
 
 class TestAuthority:
 
-    def test_only_shuffles_deals_and_dice_need_the_server(
+    def test_shuffles_deals_and_dice_need_the_server(
         self, defn: GameDefinition
     ) -> None:
         for action in defn.authority.server_only:
             assert any(
-                verb in action for verb in ("shuffle", "deal", "place", "roll")
+                verb in action
+                for verb in ("shuffle", "deal", "place", "roll", "sympathy", "revolt")
             ), f"{action} should not need the server"
+
+    def test_the_alliances_powers_are_not_claimed_client_verifiable(
+        self, defn: GameDefinition
+    ) -> None:
+        # The whole point, and a bug this definition shipped with for one
+        # commit. Spreading sympathy and revolting both spend supporters of a
+        # named suit from a stack only the Alliance can read, so no other
+        # client can check that the cost was paid, or paid in the right suit.
+        # alliance_sympathy_cost was listed as client_verifiable, which under
+        # a trusted referee nobody would notice and under zero trust is a hole.
+        assert "alliance_sympathy_cost" not in defn.authority.client_verifiable
+        assert any("sympathy" in a for a in defn.authority.server_only)
+        assert any("revolt" in a for a in defn.authority.server_only)
+
+    def test_the_eyries_power_is_public_and_therefore_verifiable(
+        self, defn: GameDefinition
+    ) -> None:
+        # The deliberate contrast with the Alliance: an equally asymmetric
+        # power, public, and checkable by anyone. Asymmetry is not the thing
+        # that defeats verification -- secrecy is.
+        assert defn.zones["eyrie_decree"].visibility == "public"
+        assert "eyrie_decree_fulfilment" in defn.authority.client_verifiable
+
+    def test_every_client_verifiable_claim_reads_only_public_state(
+        self, defn: GameDefinition
+    ) -> None:
+        # A claim of client-verifiability is a claim that every input is
+        # readable by the checker. Any operation naming a faction whose own
+        # zones include a private one must not be in this list.
+        secret_owners = {
+            "alliance"  # supporters
+        }
+        for action in defn.authority.client_verifiable:
+            for owner in secret_owners:
+                if action.startswith(owner) and "decree" not in action:
+                    raise AssertionError(
+                        f"{action!r} claims to be client-verifiable but reads "
+                        f"{owner}'s secret state"
+                    )
 
     def test_the_battle_dice_need_the_server(self, defn: GameDefinition) -> None:
         # Everything after the roll follows from it, so the roll is the only
