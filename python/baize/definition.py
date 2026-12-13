@@ -202,7 +202,12 @@ PhysicalForm = Literal[
     "pawn_cone",
     "standee_small",
     "standee_large",
+    "d4_standard",
     "d6_standard",
+    "d8_standard",
+    "d10_standard",
+    "d12_standard",
+    "d20_standard",
     "d6_large",
     "token_round",
     "coin_metal",
@@ -1390,6 +1395,10 @@ class GameMetadata:
     players: Players
     information: InformationTypeLiteral | None = None
 
+    # Keys the schema permits here but this dataclass does not model:
+    # see _extra_keys. An attribution notice lives here until typed.
+    extra: dict[str, Any] = field(default_factory=dict)
+
     @staticmethod
     def from_dict(d: dict[str, Any]) -> GameMetadata:
         if "name" not in d:
@@ -1400,6 +1409,7 @@ class GameMetadata:
             name=d["name"],
             players=_players_from_raw(d["players"]),
             information=d.get("information"),
+            extra=_extra_keys(GameMetadata, d),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -1409,6 +1419,7 @@ class GameMetadata:
         }
         if self.information is not None:
             out["information"] = self.information
+        out.update(self.extra)
         return out
 
 

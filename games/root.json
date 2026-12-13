@@ -541,6 +541,28 @@
         }
       },
       "note": "Crafted by other factions and carried by the Vagabond. Four start buried in the ruins."
+    },
+    "battle_dice": {
+      "owner": "shared",
+      "count": 2,
+      "physical_form": "d12_standard",
+      "properties": {
+        "faces": [
+          0,
+          1,
+          2,
+          3,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "note": "Two twelve-sided dice, each face a number of hits from 0 to 3. Both are rolled once per battle: the attacker takes the higher result and the defender the lower, which is why they are shared rather than per_player and why neither side rolls its own. authority.server_only has always listed roll(battle_dice) and the component it named did not exist until now."
     }
   },
   "turn_order": {

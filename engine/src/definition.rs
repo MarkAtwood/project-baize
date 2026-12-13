@@ -44,6 +44,15 @@ pub struct GameMetadata {
     pub players: Players,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub information: Option<InformationType>,
+    /// Keys the schema permits here but this struct does not model.
+    ///
+    /// `game` is as permissive as zone, component, phase, rule and
+    /// end_condition, and was as lossy. An attribution notice -- naming the
+    /// designer, the publisher and where to find the real thing -- is a
+    /// courtesy rather than an obligation, and this is where one survives
+    /// without being typed first.
+    #[serde(flatten)]
+    pub extra: IndexMap<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -294,8 +303,13 @@ pub enum PhysicalForm {
     PawnCone,
     StandeeSmall,
     StandeeLarge,
+    D4Standard,
     D6Standard,
     D6Large,
+    D8Standard,
+    D10Standard,
+    D12Standard,
+    D20Standard,
     TokenRound,
     CoinMetal,
 }

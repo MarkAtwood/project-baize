@@ -118,7 +118,12 @@ export type PhysicalFormName =
   | "pawn_cone"
   | "standee_small"
   | "standee_large"
+  | "d4_standard"
   | "d6_standard"
+  | "d8_standard"
+  | "d10_standard"
+  | "d12_standard"
+  | "d20_standard"
   | "d6_large"
   | "token_round"
   | "coin_metal";

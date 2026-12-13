@@ -295,6 +295,41 @@ class TestAuthority:
         assert any("roll" in a for a in defn.authority.server_only)
         assert "battle_resolution" in defn.authority.client_verifiable
 
+    def test_everything_authority_names_exists(
+        self, defn: GameDefinition
+    ) -> None:
+        # authority listed roll(battle_dice) and no battle_dice existed: the
+        # test above passed on the string alone.
+        #
+        # This holds for Root and is deliberately not asserted corpus-wide,
+        # because it is not true there. An authority entry is free-form
+        # prose carrying arguments, so deal(deck, hand, 5) names a count and
+        # validate_placement(ship_type, start_cell, orientation) names
+        # parameters, neither of which is a zone. Fifty-one such strings do
+        # not resolve. Nothing validates these at all: see baize-week.
+        import re
+
+        names = {
+            n
+            for a in defn.authority.server_only
+            for group in re.findall(r"\(([^)]*)\)", a)
+            for n in (p.strip() for p in group.split(","))
+            if n
+        }
+        known = set(defn.zones) | set(defn.components)
+        assert names, "no server_only entry names anything"
+        assert names <= known, f"authority names what does not exist: {names - known}"
+
+    def test_the_battle_dice_are_two_twelve_sided(
+        self, defn: GameDefinition
+    ) -> None:
+        dice = defn.components["battle_dice"]
+        assert dice.count == 2
+        assert dice.physical_form == "d12_standard"
+        faces = dice.properties["faces"]
+        assert len(faces) == 12
+        assert set(faces) == {0, 1, 2, 3}
+
     def test_the_rule_of_clearing_is_client_verifiable(
         self, defn: GameDefinition
     ) -> None:

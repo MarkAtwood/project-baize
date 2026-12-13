@@ -1,0 +1,12 @@
+{
+  "id": "baize-g122",
+  "title": "Per-game attribution, as a courtesy",
+  "description": "The corpus carries no provenance at all. game holds name, players and information and nothing else: no designer, no publisher, no year, no link. For seventy-nine definitions of mostly published games that is a gap in citation before it is anything to do with law.\n\nNothing obliges it. There is no requirement to attribute a nominative use of a mark, and no copyright formality to satisfy; a notice of the form 'Foo is a trademark of GameCo, and the copyrightable elements of Foo are copyright GameCo, see http://gameco.com/foo' is a courtesy. It is a good one. It makes nominative intent explicit, it points a reader at the real publisher, which is a service to that publisher, and for a reference corpus it is simply the right way to cite a source.\n\nIt now has somewhere to live: game carries an extra passthrough, so an attribution object validates (the schema is permissive there) and survives a round trip without being typed first. Verified with chess.\n\nWhat is left is populating it, and that is the work. Designer, publisher, first-published year and a URL for seventy-nine games is research, not editing, and must not be guessed: a wrong publisher is worse than none. Traditional games -- chess, go, the mancala family, the trick-taking games -- have no publisher and want a different shape, probably a governing body or a reference text where one exists, such as the FIDE handbook for chess or Hoyle for the card games.\n\nDecide the shape against half a dozen real cases before adding fields to the schema, and consider whether it belongs in game at all or alongside the existing library block, which already holds per-game prose.",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T21:59:06.043604186Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T21:59:06.043604186Z"
+}

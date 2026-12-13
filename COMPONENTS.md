@@ -55,8 +55,13 @@ physical_forms:
   pawn_cone:     { size_mm: [12, 12],  thickness_mm: 24.0, material: wood }
   standee_small: { size_mm: [25, 32],  thickness_mm: 3.0,  material: chipboard }
   standee_large: { size_mm: [38, 50],  thickness_mm: 3.0,  material: chipboard }
+  d4_standard:   { size_mm: [20, 20],  thickness_mm: 20.0, material: plastic }
   d6_standard:   { size_mm: [16, 16],  thickness_mm: 16.0, material: plastic }
   d6_large:      { size_mm: [20, 20],  thickness_mm: 20.0, material: plastic }
+  d8_standard:   { size_mm: [16, 16],  thickness_mm: 16.0, material: plastic }
+  d10_standard:  { size_mm: [16, 16],  thickness_mm: 16.0, material: plastic }
+  d12_standard:  { size_mm: [18, 18],  thickness_mm: 18.0, material: plastic }
+  d20_standard:  { size_mm: [20, 20],  thickness_mm: 20.0, material: plastic }
   token_round:   { size_mm: [20, 20],  thickness_mm: 2.0,  material: chipboard }
   coin_metal:    { size_mm: [25, 25],  thickness_mm: 2.5,  material: metal }
 ```
@@ -64,6 +69,19 @@ physical_forms:
 Games reference these by name: `physical_form: poker_card`. Clients use
 dimensions for layout; manufacturing tools use them for print specs.
 This is optional metadata — games work fine without it.
+
+The polyhedral dice are here because the corpus needed one: Root's battle
+dice are two twelve-sided dice and the catalogue held nothing but d6. They
+are sold as a set, so the set is listed rather than the single die that was
+wanted.
+
+Nothing in this catalogue is anybody's intellectual property, which is why
+bags of these parts sit on game-shop shelves. A cube, a disc, a cone-shaped
+pawn and a six-sided die are useful articles with no artistic expression
+separable from their function, and a form factor here is a measurement.
+Where that stops is sculpted or illustrated pieces -- a faction's moulded
+figures, art printed on a standee -- which is why `appearance` in
+PRESENTATION.md is a separate thing from the form named here.
 
 The schema carries `physical_form` on a component, and both engines parse,
 emit and check it. That was not true when this section was first written: the
