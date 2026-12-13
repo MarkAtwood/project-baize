@@ -9,7 +9,7 @@ provider**. The two are independent: a table can use either, both, or
 neither.
 
 It tracks these documents (mls-zero-trust-services repository, revision
-`bdcf275`):
+`a46b752`):
 
 - `draft-atwood-mls-zero-trust-services` — the trust model and the two MLS
   application components ("core").
@@ -22,14 +22,19 @@ It tracks these documents (mls-zero-trust-services repository, revision
 - `draft-atwood-mls-zt-factions` — secret roles and hidden audiences,
   profile 5 ("factions"). Written for `the-resistance`, `werewolf` and
   Avalon's Merlin.
+- `draft-atwood-mls-zt-standing` — a third component, for a value a member
+  keeps across epochs ("standing"). Written for `power-grid`,
+  `modern-art`, `settlers-of-catan`, `ticket-to-ride` and
+  `mafia-de-cuba`.
 - `guides/` — constructions not yet specified, with a catalogue in
   `guides/README.md`.
 
 Where a guide and a draft differ, the draft wins. `emls-zero-trust`
-implements both components and profiles 1 through 4 in Rust. The deal
-profile's except kind and pass round, and all of profile 5, are specified
-and checked against the Python reference in that repository's `ref/`, and
-are not implemented in Rust yet.
+implements the first two components and profiles 1 through 4 in Rust. The
+deal profile's except kind and pass round, all of profile 5, and the
+standing value component are specified and checked against the Python
+reference in that repository's `ref/`, and are not implemented in Rust
+yet.
 
 ## Why This Binding Exists
 
@@ -525,14 +530,48 @@ no larger than what the box held. The deduction the game is made of —
 working out how a known total could have been divided — is exactly the
 information the construction is designed to leave on the table.
 
-**What this needs that does not exist.** Every specified profile is
+**What this needs that did not exist.** Every specified profile is
 one-shot: a run opens, a few rounds happen, a result comes out, the run
 completes and is forgotten. A hidden balance is standing state — one
 committed value per member, surviving many runs, updated many times, each
 update carrying a proof that it was legal, and opened once at the end with
 a proof that the total is the sum of what went in. That is not a variant of
-a profile. It is the first piece of persistent zero-trust state in the set,
-and the run `extensions` field is where it would hang.
+a profile.
+
+**Specified**, as a third component rather than a fifth profile, and this
+document was wrong about where it would hang: not the run `extensions`
+field. A run that held standing state would have to stay open for as long
+as the state lasts, and a run that never closes never has a result and
+never has anybody to blame, so it is not a run at all.
+
+The construction is the one guessed at above, with one addition that pays
+for most of it. Because the commitment starts at zero and only ever moves
+by a member of a declared set, and the number of moves is public, the total
+is bounded by induction — so there is **no range proof anywhere**, and
+none of the non-negativity proofs this section assumed Mafia de Cuba would
+need. The same bound is what a member who leaves without opening forfeits,
+which is the only departure rule a group can actually compute.
+
+Two of the three guesses above survived checking and one did not. Power
+Grid and Modern Art are as cheap as claimed: a public increment needs no
+proof and no act by the owner. Mafia de Cuba is as cheap as claimed: the
+commitments add, so the group checks the takes against the public
+shortfall without opening any one of them. Ticket to Ride is *not* the
+hard case this section called it — a signed declared set `{-12, -8, +8,
++12}` is one proof of partial knowledge like any other, and keeping it as
+one signed value rather than separate credit and debit totals is what hides
+how many tickets a player failed, since the update count is public either
+way.
+
+What the component does **not** do is the honest caveat, and it is Catan's:
+it proves an increment is a member of `{0, 1}`, not that it is the value of
+the card actually drawn. A player who drew a knight can still claim the
+point. Linking the increment to the dealt card is open issue 1 of the
+standing draft, and the construction is written down there — a proof of
+partial knowledge over the development deck, each branch proving both that
+the dealt position holds a given card and that the increment is what that
+card is worth. Until then Catan's hidden points are detection, not
+prevention: the cards open at the end and a false claim is caught.
 
 It is also the item on this list with the widest use outside games: a
 private balance with public auditability is mutual credit, splitting a
