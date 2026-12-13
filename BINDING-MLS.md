@@ -9,7 +9,7 @@ provider**. The two are independent: a table can use either, both, or
 neither.
 
 It tracks these documents (mls-zero-trust-services repository, revision
-`a46b752`):
+`bdd9313`):
 
 - `draft-atwood-mls-zero-trust-services` — the trust model and the two MLS
   application components ("core").
@@ -563,15 +563,32 @@ one signed value rather than separate credit and debit totals is what hides
 how many tickets a player failed, since the update count is public either
 way.
 
-What the component does **not** do is the honest caveat, and it is Catan's:
-it proves an increment is a member of `{0, 1}`, not that it is the value of
-the card actually drawn. A player who drew a knight can still claim the
-point. Linking the increment to the dealt card is open issue 1 of the
-standing draft, and the construction is written down there — a proof of
-partial knowledge over the development deck, each branch proving both that
-the dealt position holds a given card and that the increment is what that
-card is worth. Until then Catan's hidden points are detection, not
-prevention: the cards open at the end and a false claim is caught.
+Catan needed one thing more, and it is now specified too. A set-membership
+proof says the increment was legal; it does not say it was the increment
+the dealt card is worth, so a player who drew a knight could still claim
+the victory point. The `card_increment` operation binds them, and it needs
+nothing either document did not already have.
+
+It turns on a fact about the deal that was sitting there unused. For a
+position dealt to one participant, **every decryption share but that
+participant's is already public** — so `X = B` minus those shares is a
+public element, and the card at that position is `k` exactly when the
+owner's own share is `X - M_k`. "My card is k" is therefore a statement
+about the owner's run key, and "my increment is what card k is worth" is a
+statement about the commitment. Each branch of the proof is their
+conjunction, and the proof is their disjunction over the deck.
+
+What makes it sound is that the run key is already pinned: `Yq` fixes
+`yq`, so `yq·A` is a fixed element, so `X - M_k` holds for exactly one `k`.
+A player can complete a branch only for the card it actually holds, and
+that branch forces the increment to what the declared table says the card
+is worth.
+
+So Catan's hidden victory points are **prevention, not detection**, and the
+card need never be shown at all — the owner's own share stays unpublished
+while the increment is proved. That is the one place in this whole mapping
+where a game got a strictly better answer than the fallback this document
+had assumed for it.
 
 It is also the item on this list with the widest use outside games: a
 private balance with public auditability is mutual credit, splitting a
