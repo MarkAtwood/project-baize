@@ -227,10 +227,12 @@ hand but their own. Profile 3 cannot express it:
 
 The construction that would work is a deal to a *set* of recipients: every
 participant outside the set publishes its share in the group state, and the
-members of the set exchange their shares privately among themselves, over
-MLS SafeEncrypt or a targeted message to each leaf's HPKE key. The holder
-then lacks exactly one share and the others lack none. This is a profile
-change, not a game-definition change, and Hanabi is the only current game
+members of the set exchange their shares privately among themselves. The
+holder then lacks exactly one share and the others lack none. The delivery
+mechanism already exists — `guides/building-blocks.md` defines private
+delivery as `SafeEncryptWithLabel` to a participant's run key, and the
+secure sum profile uses it — so this is a profile change, not a component
+change and not a game-definition change. Hanabi is the only current game
 that needs it.
 
 `uno`'s `wild_draw_four_challenge_verification` is a weaker form of the same
