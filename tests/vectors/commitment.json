@@ -1,0 +1,96 @@
+{
+  "description": "Commit-reveal commitment vectors. Both engines must compute these commitments byte for byte; see engine/src/commitment.rs and python/baize/commitment.py. The preimage follows RunCommitmentInput of draft-atwood-mls-zero-trust-services, with Baize's round and player in place of the MLS epoch and leaf index.",
+  "preimage": "SHA-256(\"baize commitment v1\" || uint64be(round) || uint32be(len(player)) || player || uint32be(len(nonce)) || nonce || uint32be(len(value)) || value), lowercase hex",
+  "test_cases": [
+    {
+      "name": "first_round",
+      "round": 0,
+      "player": "P1",
+      "nonce": "nonce1",
+      "value": "rock",
+      "note": "The ordinary case: player P1's first commitment in a session.",
+      "commitment": "84cf3150ae9282144c52d9ea53c7ed4e1c53e6a2e68fa518becbd7c3bf828572"
+    },
+    {
+      "name": "other_player_same_inputs",
+      "round": 0,
+      "player": "P2",
+      "nonce": "nonce1",
+      "value": "rock",
+      "note": "Same round, nonce and value as first_round, different player. A player cannot open another's commitment.",
+      "commitment": "b2840901304058be4954eea3792fe7800eab85f61c9c8bb6d6ca20965f8a7089"
+    },
+    {
+      "name": "later_round_same_inputs",
+      "round": 1,
+      "player": "P1",
+      "nonce": "nonce1",
+      "value": "rock",
+      "note": "Same as first_round in a later round. A commitment cannot be replayed across rounds.",
+      "commitment": "6bc5c4224f680052caed0759bdb6f82288b62942c5c07b7692d4f748a04280e8"
+    },
+    {
+      "name": "high_round",
+      "round": 9007199254740999,
+      "player": "P1",
+      "nonce": "n",
+      "value": "v",
+      "note": "A round number past 2^53, to catch an implementation that routes it through a float.",
+      "commitment": "a7cf961b950ce6fb39cb56fa60ee53c88418efbf4e2b5657f76b8197ae08431e"
+    },
+    {
+      "name": "separator_in_nonce",
+      "round": 0,
+      "player": "P1",
+      "nonce": "b|c",
+      "value": "a",
+      "note": "Pairs with separator_in_value. Both collide under value|nonce concatenation and must not collide here.",
+      "commitment": "a2d70e8577417188e92f8dd2841a136822dcb5513d1c406d1a8edd482affe95e"
+    },
+    {
+      "name": "separator_in_value",
+      "round": 0,
+      "player": "P1",
+      "nonce": "c",
+      "value": "a|b",
+      "note": "Pairs with separator_in_nonce.",
+      "commitment": "f752f27914d2ff271eb96bf299b230c9a8eae0f4c50bf3ff96e4a26050f0f701"
+    },
+    {
+      "name": "empty_value",
+      "round": 0,
+      "player": "P1",
+      "nonce": "n",
+      "value": "",
+      "note": "An empty value is still committed to.",
+      "commitment": "382822b294dbae708d4cfa6e7a2171ef3e0dfcbd7378e74780731e05eba3b15f"
+    },
+    {
+      "name": "empty_nonce_and_value",
+      "round": 0,
+      "player": "P1",
+      "nonce": "",
+      "value": "",
+      "note": "Both variable fields empty: only the domain, round and player are hashed.",
+      "commitment": "09220902d0928af8e29106c45d9bce0f8e5178303354822f6799e06106215337"
+    },
+    {
+      "name": "non_ascii",
+      "round": 3,
+      "player": "jugador",
+      "nonce": "\u00f1once",
+      "value": "piedra",
+      "note": "Fields are hashed as UTF-8, not as code points.",
+      "commitment": "c148d9cd13f96954ab7b71640b3749f52d155489adc9a01d65f0bb10650636d7"
+    },
+    {
+      "name": "player_boundary_shift",
+      "round": 0,
+      "player": "P",
+      "nonce": "1nonce",
+      "value": "rock",
+      "note": "Pairs with first_round: moving a character across the player boundary changes the commitment.",
+      "commitment": "ad890e6de3d75fec5d82c09d7534e38fb0a2a551590136f39ae3896b76e23155"
+    }
+  ]
+}

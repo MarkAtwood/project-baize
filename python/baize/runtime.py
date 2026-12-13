@@ -951,6 +951,12 @@ class RuntimeState:
     players: dict[str, RuntimePlayer] = field(default_factory=dict)
     counters: dict[str, int] = field(default_factory=dict)
     pending_commits: dict[str, str] = field(default_factory=dict)
+    # How many commit-reveal rounds this session has completed. Bound into
+    # every commitment (baize.commitment) so that a commitment cannot be
+    # replayed in a later round. It advances when the last pending commitment
+    # of a round is opened, so every commitment in flight belongs to the
+    # current round.
+    commit_round: int = 0
     simultaneous_actions: dict[str, dict[str, Any]] = field(default_factory=dict)
     history_hashes: list[str] = field(default_factory=list)
     result: GameResult | None = None
@@ -1203,6 +1209,7 @@ class GameSession:
                 if self.runtime.pending_commits
                 else None
             ),
+            commit_round=(self.runtime.commit_round or None),
             simultaneous_actions=(
                 dict(self.runtime.simultaneous_actions)
                 if self.runtime.simultaneous_actions
@@ -1372,6 +1379,7 @@ class GameSession:
                 if self.runtime.pending_commits
                 else None
             ),
+            commit_round=(self.runtime.commit_round or None),
             simultaneous_actions=(
                 dict(self.runtime.simultaneous_actions)
                 if self.runtime.simultaneous_actions

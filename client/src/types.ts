@@ -248,6 +248,9 @@ export interface GameState {
   readonly counters?: Record<string, number>;
   readonly pending_actions?: readonly PendingAction[];
   readonly pending_commits?: Record<string, string>;
+  /** Completed commit-reveal rounds; absent means zero. Bound into every
+   * commitment preimage, so a client needs it to commit. See AI-PLAYER-GUIDE.md. */
+  readonly commit_round?: number;
   readonly simultaneous_actions?: Record<string, unknown>;
   readonly visibility_overrides?: Record<string, Visibility>;
   readonly history_hash?: string;

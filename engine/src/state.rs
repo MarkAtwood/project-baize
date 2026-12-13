@@ -28,6 +28,10 @@ pub struct GameState {
     pub pending_actions: Vec<PendingAction>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pending_commits: Option<IndexMap<String, String>>,
+    /// Completed commit-reveal rounds, omitted while it is zero. A client
+    /// needs it to compute a commitment; see [`crate::commitment`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub commit_round: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub simultaneous_actions: Option<IndexMap<String, serde_json::Value>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

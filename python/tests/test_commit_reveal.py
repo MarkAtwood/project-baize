@@ -10,7 +10,6 @@ The engine verifies SHA-256(gesture|nonce) == stored hash before accepting revea
 
 from __future__ import annotations
 
-import hashlib
 import secrets
 from pathlib import Path
 from typing import Literal
@@ -18,6 +17,7 @@ from typing import Literal
 import pytest
 
 from baize.action import Action
+from baize.commitment import commitment
 from baize.definition import GameDefinition
 from baize.runtime import ComponentData, ComponentId, GameSession, GridZone
 
@@ -45,9 +45,13 @@ def _load_rps() -> GameDefinition:
     return GameDefinition.from_json(json.dumps(data))
 
 
-def _make_commitment(choice: str, nonce: str) -> str:
-    """SHA-256(choice|nonce) as hex string."""
-    return hashlib.sha256(f"{choice}|{nonce}".encode()).hexdigest()
+def _make_commitment(player: str, choice: str, nonce: str, round_: int = 0) -> str:
+    """The commitment ``player`` sends for ``choice`` in round ``round_``.
+
+    The preimage binds the player and the round, so a commitment is only
+    openable by the player that made it, in the round it was made in.
+    """
+    return commitment(round_, player, nonce, choice)
 
 
 def _commit(session: GameSession, player: str, hash_hex: str) -> list:
@@ -112,29 +116,29 @@ class TestCommit:
     def test_commit_stores_hash(self) -> None:
         session = GameSession(_load_rps())
         nonce = secrets.token_hex(16)
-        h = _make_commitment("rock", nonce)
+        h = _make_commitment("P1", "rock", nonce)
         _commit(session, "P1", h)
         assert session.runtime.pending_commits["P1"] == h
 
     def test_commit_emits_event(self) -> None:
         session = GameSession(_load_rps())
-        h = _make_commitment("paper", "nonce1")
+        h = _make_commitment("P1", "paper", "nonce1")
         events = _commit(session, "P1", h)
         commit_events = [e for e in events if e.event_type == "commit"]
         assert len(commit_events) == 1
 
     def test_double_commit_rejected(self) -> None:
         session = GameSession(_load_rps())
-        h1 = _make_commitment("rock", "n1")
-        h2 = _make_commitment("paper", "n2")
+        h1 = _make_commitment("P1", "rock", "n1")
+        h2 = _make_commitment("P1", "paper", "n2")
         _commit(session, "P1", h1)
         with pytest.raises(Exception, match="already has a pending commitment"):
             _commit(session, "P1", h2)
 
     def test_both_players_can_commit(self) -> None:
         session = GameSession(_load_rps())
-        h1 = _make_commitment("rock", "n1")
-        h2 = _make_commitment("scissors", "n2")
+        h1 = _make_commitment("P1", "rock", "n1")
+        h2 = _make_commitment("P2", "scissors", "n2")
         _commit(session, "P1", h1)
         _commit(session, "P2", h2)
         assert "P1" in session.runtime.pending_commits
@@ -152,7 +156,7 @@ class TestReveal:
     def test_reveal_verifies_and_places(self) -> None:
         session = GameSession(_load_rps())
         nonce = "test_nonce_123"
-        h = _make_commitment("rock", nonce)
+        h = _make_commitment("P1", "rock", nonce)
         _commit(session, "P1", h)
         _reveal(session, "P1", "rock", nonce)
 
@@ -164,7 +168,7 @@ class TestReveal:
     def test_wrong_value_rejected(self) -> None:
         session = GameSession(_load_rps())
         nonce = "nonce_abc"
-        h = _make_commitment("rock", nonce)
+        h = _make_commitment("P1", "rock", nonce)
         _commit(session, "P1", h)
         with pytest.raises(Exception, match="commitment verification failed"):
             _reveal(session, "P1", "paper", nonce)  # wrong choice
@@ -172,7 +176,7 @@ class TestReveal:
     def test_wrong_nonce_rejected(self) -> None:
         session = GameSession(_load_rps())
         nonce = "correct_nonce"
-        h = _make_commitment("scissors", nonce)
+        h = _make_commitment("P1", "scissors", nonce)
         _commit(session, "P1", h)
         with pytest.raises(Exception, match="commitment verification failed"):
             _reveal(session, "P1", "scissors", "wrong_nonce")
@@ -185,7 +189,7 @@ class TestReveal:
     def test_reveal_emits_event(self) -> None:
         session = GameSession(_load_rps())
         nonce = "n1"
-        _commit(session, "P1", _make_commitment("paper", nonce))
+        _commit(session, "P1", _make_commitment("P1", "paper", nonce))
         events = _reveal(session, "P1", "paper", nonce)
         reveal_events = [e for e in events if e.event_type == "reveal"]
         assert len(reveal_events) == 1
@@ -205,8 +209,8 @@ class TestCommitRevealRound:
         n1, n2 = secrets.token_hex(16), secrets.token_hex(16)
 
         # Phase 1: Both commit (order doesn't matter — hashes are opaque)
-        _commit(session, "P1", _make_commitment("rock", n1))
-        _commit(session, "P2", _make_commitment("scissors", n2))
+        _commit(session, "P1", _make_commitment("P1", "rock", n1))
+        _commit(session, "P2", _make_commitment("P2", "scissors", n2))
 
         # Phase 2: Both reveal (order doesn't matter — committed values are locked)
         _reveal(session, "P1", "rock", n1)
@@ -226,8 +230,8 @@ class TestCommitRevealRound:
         session = GameSession(_load_rps())
         n1, n2 = "nonce_a", "nonce_b"
 
-        _commit(session, "P1", _make_commitment("paper", n1))
-        _commit(session, "P2", _make_commitment("paper", n2))
+        _commit(session, "P1", _make_commitment("P1", "paper", n1))
+        _commit(session, "P2", _make_commitment("P2", "paper", n2))
         _reveal(session, "P1", "paper", n1)
         _reveal(session, "P2", "paper", n2)
 
@@ -240,8 +244,8 @@ class TestCommitRevealRound:
         n1, n2 = "n1", "n2"
 
         # P2 commits first
-        _commit(session, "P2", _make_commitment("scissors", n2))
-        _commit(session, "P1", _make_commitment("rock", n1))
+        _commit(session, "P2", _make_commitment("P2", "scissors", n2))
+        _commit(session, "P1", _make_commitment("P1", "rock", n1))
 
         # P2 reveals first
         _reveal(session, "P2", "scissors", n2)
@@ -254,7 +258,7 @@ class TestCommitRevealRound:
         """Player commits rock but tries to reveal paper — caught."""
         session = GameSession(_load_rps())
         nonce = "my_nonce"
-        _commit(session, "P1", _make_commitment("rock", nonce))
+        _commit(session, "P1", _make_commitment("P1", "rock", nonce))
 
         with pytest.raises(Exception, match="commitment verification failed"):
             _reveal(session, "P1", "paper", nonce)
@@ -279,22 +283,22 @@ class TestCryptographicBinding:
     """Verify SHA-256 commitment properties."""
 
     def test_same_inputs_same_hash(self) -> None:
-        h1 = _make_commitment("rock", "nonce42")
-        h2 = _make_commitment("rock", "nonce42")
+        h1 = _make_commitment("P1", "rock", "nonce42")
+        h2 = _make_commitment("P1", "rock", "nonce42")
         assert h1 == h2
 
     def test_different_choice_different_hash(self) -> None:
-        h1 = _make_commitment("rock", "same_nonce")
-        h2 = _make_commitment("paper", "same_nonce")
+        h1 = _make_commitment("P1", "rock", "same_nonce")
+        h2 = _make_commitment("P1", "paper", "same_nonce")
         assert h1 != h2
 
     def test_different_nonce_different_hash(self) -> None:
-        h1 = _make_commitment("rock", "nonce_a")
-        h2 = _make_commitment("rock", "nonce_b")
+        h1 = _make_commitment("P1", "rock", "nonce_a")
+        h2 = _make_commitment("P1", "rock", "nonce_b")
         assert h1 != h2
 
     def test_hash_is_64_hex_chars(self) -> None:
-        h = _make_commitment("scissors", "test")
+        h = _make_commitment("P1", "scissors", "test")
         assert len(h) == 64
         assert all(c in "0123456789abcdef" for c in h)
 
@@ -315,7 +319,7 @@ class TestConstantTimeComparison:
         """Hash differing by one hex digit is rejected."""
         session = GameSession(_load_rps())
         nonce = "near_miss_nonce"
-        correct_hash = _make_commitment("rock", nonce)
+        correct_hash = _make_commitment("P1", "rock", nonce)
 
         # Flip the last hex digit
         last = correct_hash[-1]
@@ -332,7 +336,7 @@ class TestConstantTimeComparison:
         """Hash differing only in the first character is rejected."""
         session = GameSession(_load_rps())
         nonce = "first_char_nonce"
-        correct_hash = _make_commitment("paper", nonce)
+        correct_hash = _make_commitment("P1", "paper", nonce)
 
         first = correct_hash[0]
         flipped = "1" if first == "0" else "0"

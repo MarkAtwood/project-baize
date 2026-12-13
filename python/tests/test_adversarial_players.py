@@ -15,12 +15,12 @@ table edge cases, notation, session edge cases, boundary values).
 
 from __future__ import annotations
 
-import hashlib
 import json
 
 import pytest
 
 from baize.action import Action
+from baize.commitment import commitment
 from baize.definition import GameDefinition
 from baize.error import (
     BaizeError,
@@ -89,7 +89,12 @@ def _resign() -> Action:
 
 
 def _make_commitment(choice: str, nonce: str) -> str:
-    return hashlib.sha256(f"{choice}|{nonce}".encode()).hexdigest()
+    """The commitment X sends for ``choice`` in a fresh session's first round.
+
+    The preimage binds the player and the round; every test here acts as X on
+    a new tic-tac-toe session, so both are fixed.
+    """
+    return commitment(0, "X", nonce, choice)
 
 
 def _commit(hash_val: str) -> Action:

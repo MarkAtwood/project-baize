@@ -812,7 +812,6 @@ fn execute_action(
             ));
         }
         ActionType::Reveal => {
-            use sha2::{Digest, Sha256};
             use subtle::ConstantTimeEq;
 
             let stored = session
@@ -831,15 +830,22 @@ fn execute_action(
             let nonce = action.commitment.as_deref().ok_or_else(|| {
                 BaizeError::IllegalAction("reveal action requires commitment (nonce)".into())
             })?;
-            let preimage = format!("{value}|{nonce}");
-            let actual = format!("{:x}", Sha256::digest(preimage.as_bytes()));
+            let actual =
+                crate::commitment::commitment(session.runtime.commit_round, player, nonce, value);
             // Constant-time comparison to prevent timing side-channel attacks
             if actual.as_bytes().ct_eq(stored.as_bytes()).unwrap_u8() != 1 {
-                return Err(BaizeError::IllegalAction(format!(
-                    "commitment verification failed: SHA-256({value}|<nonce>) != stored hash"
-                )));
+                return Err(BaizeError::IllegalAction(
+                    "commitment verification failed: the revealed value and nonce \
+                     do not hash to the stored commitment"
+                        .into(),
+                ));
             }
             session.runtime.pending_commits.swap_remove(player);
+            // The round is bound into every commitment, so it may only
+            // advance once every commitment made in it has been opened.
+            if session.runtime.pending_commits.is_empty() {
+                session.runtime.commit_round += 1;
+            }
 
             // Place the revealed component if component_type and position are provided
             if let (Some(comp_type), Some(to_pos)) = (&action.component_type, &action.to) {

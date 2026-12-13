@@ -872,7 +872,8 @@ def _execute_action(
             )
 
     elif action.action_type == "commit":
-        # Commit-reveal protocol: store SHA-256 commitment hash
+        # Commit-reveal protocol: store the commitment hash. The preimage that
+        # must open it is built by baize.commitment.
         if not action.declaration:
             raise IllegalActionError("commit action requires declaration (hash)")
         if player in session.runtime.pending_commits:
@@ -891,8 +892,9 @@ def _execute_action(
 
     elif action.action_type == "reveal":
         # Commit-reveal protocol: verify hash and place revealed component
-        import hashlib
         import hmac
+
+        from .commitment import commitment as _commitment
 
         if player not in session.runtime.pending_commits:
             raise IllegalActionError(
@@ -904,15 +906,23 @@ def _execute_action(
             raise IllegalActionError("reveal action requires commitment (nonce)")
 
         expected = session.runtime.pending_commits[player]
-        preimage = f"{action.declaration}|{action.commitment}"
-        actual = hashlib.sha256(preimage.encode()).hexdigest()
+        actual = _commitment(
+            session.runtime.commit_round,
+            player,
+            action.commitment,
+            action.declaration,
+        )
         # Constant-time comparison to prevent timing side-channel attacks
         if not hmac.compare_digest(actual, expected):
             raise IllegalActionError(
-                f"commitment verification failed: "
-                f"SHA-256({action.declaration}|<nonce>) != stored hash"
+                "commitment verification failed: the revealed value and nonce "
+                "do not hash to the stored commitment"
             )
         del session.runtime.pending_commits[player]
+        # The round is bound into every commitment, so it may only advance
+        # once every commitment made in it has been opened.
+        if not session.runtime.pending_commits:
+            session.runtime.commit_round += 1
 
         # Place the revealed component (same logic as place action)
         if action.component_type and action.to_pos:

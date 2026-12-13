@@ -84,6 +84,13 @@ pub struct RuntimeState {
     pub players: IndexMap<String, RuntimePlayer>,
     pub counters: IndexMap<String, i64>,
     pub pending_commits: IndexMap<String, String>,
+    /// How many commit-reveal rounds this session has completed.
+    ///
+    /// Bound into every commitment ([`crate::commitment`]) so that a
+    /// commitment cannot be replayed in a later round. It advances when the
+    /// last pending commitment of a round is opened, so every commitment in
+    /// flight belongs to the current round.
+    pub commit_round: u64,
     pub simultaneous_actions: IndexMap<String, serde_json::Value>,
     pub history_hashes: Vec<String>,
     pub result: Option<GameResult>,
@@ -1169,6 +1176,7 @@ impl GameSession {
                 players,
                 counters: IndexMap::new(),
                 pending_commits: IndexMap::new(),
+                commit_round: 0,
                 simultaneous_actions: IndexMap::new(),
                 history_hashes: Vec::new(),
                 result: None,
@@ -1333,6 +1341,11 @@ impl GameSession {
                 None
             } else {
                 Some(self.runtime.pending_commits.clone())
+            },
+            commit_round: if self.runtime.commit_round == 0 {
+                None
+            } else {
+                Some(self.runtime.commit_round)
             },
             simultaneous_actions: if self.runtime.simultaneous_actions.is_empty() {
                 None

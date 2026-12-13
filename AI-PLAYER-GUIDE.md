@@ -458,15 +458,36 @@ Three built-in agents in `baize.agents`:
 For simultaneous/hidden-choice games (e.g., rock-paper-scissors), the protocol
 uses commit-reveal:
 
-1. **Commit**: Submit `action_type: "commit"` with `declaration` set to
-   `SHA-256(your_choice|random_nonce)`.
+1. **Commit**: Submit `action_type: "commit"` with `declaration` set to your
+   commitment. The commitment is a SHA-256 digest over a preimage that binds
+   you and the round, as lowercase hex:
+
+   ```
+   SHA-256( "baize commitment v1"
+            || uint64be(commit_round)
+            || uint32be(len(seat))  || seat
+            || uint32be(len(nonce)) || nonce
+            || uint32be(len(value)) || value )
+   ```
+
+   `commit_round` is the `commit_round` field of the game state, or 0 when it
+   is absent. `seat` is your own seat name. `nonce` is fresh random hex, at
+   least 16 bytes, never reused. Lengths count UTF-8 bytes. Reference
+   implementations: `baize.commitment.commitment` and
+   `baize_engine::commitment::commitment`.
 2. **Wait**: Server collects commits from all players.
 3. **Reveal**: Submit `action_type: "reveal"` with `declaration` set to
-   your choice and `commitment` set to your nonce.
-4. Server verifies `SHA-256(declaration|commitment)` matches your commit.
-   If it does, your choice is locked in. If not, you're caught cheating.
+   your value and `commitment` set to your nonce.
+4. The engine recomputes the preimage and compares. If it matches, your
+   choice is locked in. If not, you're caught cheating.
 
 This prevents anyone from changing their choice after seeing the opponent's.
+
+The bindings matter, and getting them wrong looks like a verification
+failure: a commitment made for one round cannot be opened in the next, and a
+commitment copied from another player cannot be opened at all, because the
+preimage names its author. The length prefixes mean a value containing the
+same characters as a delimiter is committed to unambiguously.
 
 ---
 

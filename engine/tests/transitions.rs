@@ -4,7 +4,6 @@ use baize_engine::runtime::*;
 use baize_engine::state::GameStatus;
 use baize_engine::transition::{EventType, apply_action};
 use indexmap::IndexMap;
-use sha2::{Digest, Sha256};
 
 fn tic_tac_toe_session() -> GameSession {
     let def: GameDefinition = serde_json::from_str(
@@ -610,11 +609,13 @@ fn fire_duplicate_rejected() {
 // Commit-reveal protocol (constant-time hash comparison)
 // ---------------------------------------------------------------------------
 
+/// The commitment player X would send in the first round of a session.
+///
+/// The preimage binds the round and the player, so a helper that hard-codes
+/// them is only valid for X's first commit-reveal round; the tests below all
+/// act as X on a fresh session.
 fn make_commitment(choice: &str, nonce: &str) -> String {
-    format!(
-        "{:x}",
-        Sha256::digest(format!("{choice}|{nonce}").as_bytes())
-    )
+    baize_engine::commitment::commitment(0, "X", nonce, choice)
 }
 
 fn commit_action(hash: &str) -> Action {
@@ -766,6 +767,77 @@ fn commit_reveal_near_miss_hash_rejected() {
     // Reset turn to X
     session.runtime.turn_index = 0;
 
+    let result = apply_action(&mut session, &reveal_action("rock", nonce));
+    assert!(result.is_err());
+    assert!(
+        result
+            .unwrap_err()
+            .to_string()
+            .contains("commitment verification failed")
+    );
+}
+
+#[test]
+fn commit_round_advances_when_every_commitment_is_opened() {
+    let mut session = tic_tac_toe_session();
+    session.runtime.status = GameStatus::InProgress;
+    assert_eq!(session.runtime.commit_round, 0);
+
+    let nonce = "round_nonce";
+    apply_action(
+        &mut session,
+        &commit_action(&make_commitment("rock", nonce)),
+    )
+    .unwrap();
+    // A commitment is still outstanding, so the round has not moved.
+    assert_eq!(session.runtime.commit_round, 0);
+
+    session.runtime.turn_index = 0;
+    apply_action(&mut session, &reveal_action("rock", nonce)).unwrap();
+    assert_eq!(session.runtime.commit_round, 1);
+}
+
+#[test]
+fn commitment_from_an_earlier_round_is_rejected() {
+    let mut session = tic_tac_toe_session();
+    session.runtime.status = GameStatus::InProgress;
+
+    // Round 0: commit and open, which advances the round.
+    let nonce = "replay_nonce";
+    let round0 = make_commitment("rock", nonce);
+    apply_action(&mut session, &commit_action(&round0)).unwrap();
+    session.runtime.turn_index = 0;
+    apply_action(&mut session, &reveal_action("rock", nonce)).unwrap();
+    assert_eq!(session.runtime.commit_round, 1);
+
+    // Round 1: replaying round 0's commitment cannot be opened, because the
+    // round is bound into the preimage. Opening the reveal advanced the turn,
+    // so put it back on X, who is the player both commitments name.
+    session.runtime.turn_index = 0;
+    apply_action(&mut session, &commit_action(&round0)).unwrap();
+    session.runtime.turn_index = 0;
+    let result = apply_action(&mut session, &reveal_action("rock", nonce));
+    assert!(result.is_err());
+    assert!(
+        result
+            .unwrap_err()
+            .to_string()
+            .contains("commitment verification failed")
+    );
+}
+
+#[test]
+fn one_player_cannot_open_another_players_commitment() {
+    let mut session = tic_tac_toe_session();
+    session.runtime.status = GameStatus::InProgress;
+
+    // O commits; X copies the same hash. X knows the value and the nonce --
+    // the hash is public -- but cannot produce a preimage that names X.
+    let nonce = "copied_nonce";
+    let os_commitment = baize_engine::commitment::commitment(0, "O", nonce, "rock");
+    apply_action(&mut session, &commit_action(&os_commitment)).unwrap();
+
+    session.runtime.turn_index = 0;
     let result = apply_action(&mut session, &reveal_action("rock", nonce));
     assert!(result.is_err());
     assert!(

@@ -399,6 +399,15 @@ function validateGameState(
     state["pending_commits"] = data["pending_commits"];
   }
 
+  // commit_round: optional non-negative integer
+  if ("commit_round" in data && data["commit_round"] !== undefined) {
+    const round = data["commit_round"];
+    if (typeof round !== "number" || !Number.isSafeInteger(round) || round < 0) {
+      return null;
+    }
+    state["commit_round"] = round;
+  }
+
   // simultaneous_actions: optional plain object
   if ("simultaneous_actions" in data && data["simultaneous_actions"] !== undefined) {
     if (!isPlainObject(data["simultaneous_actions"])) return null;

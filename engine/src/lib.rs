@@ -1,5 +1,6 @@
 pub mod action;
 pub mod cel;
+pub mod commitment;
 pub mod definition;
 pub mod end_conditions;
 pub mod error;
