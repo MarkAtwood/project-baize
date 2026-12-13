@@ -1,12 +1,14 @@
 {
   "id": "baize-d9tg",
   "title": "diplomacy and hearts declare hidden where private: owner is meant",
-  "description": "diplomacy's order_box and hearts' pass_staging are per-player zones declared visibility: hidden, whose notes say 'hidden from other players' and 'selected for passing before reveal'. A player knows the orders they wrote and the cards they chose, so the right declaration is {private: owner}. hidden means the engine alone sees it, which is what skip-bo's stockpile and dominion's draw pile genuinely need. The two readings want different cryptography -- undealt positions versus a private deal -- so the mis-declaration would send an implementer the wrong way. Found while tallying per-player hidden zones for BINDING-MLS.md.",
-  "status": "open",
+  "description": "Four zones are declared visibility: hidden where a named player can see the contents. hidden means no player holds the state, which maps to undealt positions needing no delivery; {private: x} means x holds it, which maps to a private deal and a commitment x must later open. The two want different cryptography, so the mis-declaration sends an implementer the wrong way, and in two cases it is also a gameplay bug in the filtered view because the owner cannot see their own secret. mastermind secret_code (the codemaker sets it), scotland-yard mr_x_position (Mr X knows where he is), diplomacy order_box (a player knows the orders they wrote), hearts pass_staging (a player knows the cards they chose). All four fixed, with python/tests/test_declaration_audit.py to catch the class.",
+  "status": "closed",
   "priority": 3,
   "issue_type": "bug",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T07:46:23.613703938Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T07:46:23.613703938Z"
+  "updated_at": "2026-12-13T07:58:22.764423467Z",
+  "closed_at": "2026-12-13T07:58:22.764423467Z",
+  "close_reason": "All four fixed and covered by test_declaration_audit.py."
 }

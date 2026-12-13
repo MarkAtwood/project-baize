@@ -26,7 +26,14 @@
         "6,5": { "terrain": "lake" },
         "7,5": { "terrain": "lake" }
       },
-      "note": "10x10 board with two 2x2 impassable lakes in the center. Piece positions are public but ranks are hidden until combat."
+      "note": "10x10 board with two 2x2 impassable lakes in the center. Piece positions are public: everyone sees that a piece stands on a cell and whose it is. What the piece is lives in the army zone."
+    },
+    "army": {
+      "zone_type": "set",
+      "per_player": true,
+      "visibility": {"private": "owner"},
+      "capacity": 40,
+      "note": "Which rank stands on which of this player's cells, private to its owner. The hidden state of Stratego is not a hidden zone of pieces but a secret assignment of ranks to public positions, and this is where the model puts it: the board says where, this says what. Fixed at setup and opened one entry at a time by combat."
     },
     "captured": {
       "zone_type": "set",
@@ -146,7 +153,7 @@
       "simultaneous": true,
       "action": "place_piece(piece_type, cell)",
       "ends_when": "both players have placed all 40 pieces",
-      "note": "Each player places all 40 pieces on their own half of the board (rows 0-3 for red, rows 6-9 for blue). Placement is hidden from the opponent."
+      "note": "Each player places all 40 pieces on their own half of the board (rows 0-3 for red, rows 6-9 for blue). The cells chosen become public; the rank on each cell does not. The assignment is fixed here and never changes, which is what makes a commitment at setup plus one opening per combat enough."
     },
     {
       "name": "play",
@@ -157,6 +164,16 @@
     }
   ],
   "rules": {
+    "army_is_the_committed_assignment": {
+      "definition": "Every piece on the board has exactly one rank in its owner's army zone, and the multiset of ranks is the standard 40-piece army.",
+      "constraint": "army covers every owned cell exactly once AND army ranks == standard_army",
+      "note": "The constraint nobody can check during play, and the reason this is a sealed-state game. A player who swaps a rank mid-game is caught only when the assignment is opened, so the construction is a commitment at setup with an opening per combat, and the audit is at the end."
+    },
+    "reveal_rank_on_combat": {
+      "action": "resolve_combat(attacker_cell, defender_cell)",
+      "effect": "open the attacker's and the defender's entries from their army zones, compare, and remove the loser",
+      "note": "A selective opening of exactly two entries out of two committed assignments. The surviving piece's rank becomes public knowledge to both players by the rules of the game, which is why combat needs no further hiding: what must not leak is every other entry."
+    },
     "placement_constraints": {
       "definition": "Setup placement validation rules",
       "constraints": [
@@ -229,7 +246,9 @@
     "server_only": [
       "resolve_combat(attacker_cell, defender_cell)",
       "validate_placement(piece_type, cell)",
-      "store_hidden_ranks(player, placements)"
+      "store_hidden_ranks(player, placements)",
+      "reveal_rank_on_combat(cell)",
+      "army_is_the_committed_assignment"
     ],
     "client_verifiable": [
       "move(from_cell, to_cell)",

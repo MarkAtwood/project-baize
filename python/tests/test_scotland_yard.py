@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from baize.definition import GameDefinition
+from baize.definition import GameDefinition, PrivateVisibility
 from baize.runtime import (
     ComponentData,
     ComponentId,
@@ -368,11 +368,15 @@ class TestDefinition:
         assert zone.nodes is not None
         assert len(zone.nodes) == 20
 
-    def test_mr_x_position_zone_hidden(self) -> None:
+    def test_mr_x_position_is_private_to_mr_x(self) -> None:
         defn = _load_definition()
         assert "mr_x_position" in defn.zones
         assert defn.zones["mr_x_position"].zone_type == "single_slot"
-        assert defn.zones["mr_x_position"].visibility == "hidden"
+        # Mr X knows where Mr X is. Declared hidden, the player chasing the
+        # detectives could not see their own position.
+        visibility = defn.zones["mr_x_position"].visibility
+        assert isinstance(visibility, PrivateVisibility)
+        assert visibility.private == "mr_x"
 
     def test_turn_order_round_robin(self) -> None:
         defn = _load_definition()

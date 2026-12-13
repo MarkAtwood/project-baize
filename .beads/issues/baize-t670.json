@@ -1,0 +1,14 @@
+{
+  "id": "baize-t670",
+  "title": "Stratego and Risk had their hidden state simplified out",
+  "description": "Found by auditing every definition after the same problem was found in Settlers of Catan and Ticket to Ride. stratego declared information: imperfect with no non-public zone at all: the hidden ranks lived in a note and in one server_only string, so as filtered it was a perfect-information game. risk declared imperfect with no non-public zone either, missing territory cards entirely. Both fixed. The root cause is that the visibility model is per zone, so hidden state that is not zone-shaped has nowhere to go and ends up in prose.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "bug",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T07:52:54.425658516Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T07:58:24.574481091Z",
+  "closed_at": "2026-12-13T07:58:24.574481091Z",
+  "close_reason": "Both fixed: stratego gains a per-player army zone holding the private rank assignment, risk gains the territory card deck and private hands. test_declaration_audit.py now fails any game that declares imperfect information with nothing hidden in its zones."
+}

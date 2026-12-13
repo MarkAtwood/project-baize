@@ -17,7 +17,7 @@
       "per_player": true,
       "capacity": 13,
       "visibility": { "private": "owner" },
-      "note": "Each player's hand of 13 cards. Dummy's hand becomes public after opening lead."
+      "note": "Each player's hand of 13 cards. The dummy's becomes public when play begins, which visibility_transitions declares rather than describes: it is a phase boundary, which is the only kind of reveal either engine can apply."
     },
     "current_trick": {
       "zone_type": "set",
@@ -150,6 +150,15 @@
       "effect": "No contract, no score, deal passes to next dealer"
     }
   },
+  "visibility_transitions": [
+    {
+      "zone": "hand",
+      "player": "dummy",
+      "new_visibility": "public",
+      "phase": "play",
+      "trigger": "the opening lead has been made"
+    }
+  ],
   "end_conditions": [
     {
       "result": "win",

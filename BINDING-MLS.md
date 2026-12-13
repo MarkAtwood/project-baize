@@ -61,10 +61,10 @@ Across the 77 game definitions:
 
 | `zones[*].visibility` | Count | MLS binding |
 |---|---|---|
-| `public` | 273 | Group state. No component. |
-| `hidden` | 49 | Profile 3 positions that are never dealt. |
-| `{private: owner}` | 46 | Profile 3 private deal to the owner's leaf index. |
-| `{private: <a named role>}` | 7 | Profile 3 private deal to that leaf — sometimes. |
+| `public` | 272 | Group state. No component. |
+| `hidden` | 46 | Profile 3 positions that are never dealt. |
+| `{private: owner}` | 51 | Profile 3 private deal to the owner's leaf index. |
+| `{private: <a named role>}` | 9 | Profile 3 private deal to that leaf — sometimes. |
 | `{private: others}` | 2 | **No construction.** See "Deal to a Set". |
 
 Two of those rows need qualifying, and both qualifications came out of
@@ -86,28 +86,33 @@ round has no operation that moves a position backwards. The remaining two
 they wrote and the cards they chose to pass. Those two are mis-declared
 rather than hard.
 
-`{private: <a named role>}` covers three unlike things. Two of the seven
+`{private: <a named role>}` covers three unlike things. Four of the nine
 name a seat and nothing more: Dracula's location in `fury-of-dracula`, the
-master's rule in `zendo`. A private deal to that leaf index covers them.
+master's rule in `zendo`, the codemaker's code in `mastermind`, Mr X's
+position in `scotland-yard`. A private deal to that leaf index covers them.
 Four name an audience that the game's own hidden state picks out —
 `{private: spies}` and `{private: merlin}` in `the-resistance`,
 `{private: werewolves}` twice in `werewolf` — where which seats those are
 follows from the role deal and must stay secret. A deal to a set of leaf
 indices is not enough: the set itself has to be hidden, which is strictly
-harder and is in no profile. The seventh is `mafia-de-cuba`'s
+harder and is in no profile. The ninth is `mafia-de-cuba`'s
 `{private: holder}`, whose audience is whoever is holding the box right
 now, so it moves from player to player as the box does. Each player
 therefore learns the running total of every take before theirs and nothing
 about how it was divided, which is a deliberate and quite specific leak
 that a static recipient set cannot express.
 
-So 366 of 377 zone declarations map onto a specified profile as they stand.
+So 369 of 380 zone declarations map onto a specified profile as they stand.
 The eleven that do not are of five kinds: two inverted deals, four secret
 audiences, one audience that travels with a component, one pile its owner
 reshuffles, and three quantities that must change in secret (below). That
 remains the headline result of this binding: the visibility model was
 already close to the right shape, and where it falls short it falls short
 in a few related ways rather than many unrelated ones.
+
+These counts are only as good as the declarations, and an audit of all
+seventy-seven definitions found that they had not been. The next section
+is what it turned up.
 
 The counts are per zone declaration. One game can still need a construction
 its zones do not name: `clue`'s hands are `{private: owner}`, but its
@@ -120,6 +125,78 @@ only which was lower, which is not a deal at all.
 The cost is that the mapping is not free. Every `private` or `hidden` zone
 becomes a profile 3 run with real bytes in the GroupContext — this is not a
 transport swap, it is cryptography per zone.
+
+## What the Audit Found
+
+Two definitions were found to have had their hidden scoring simplified out
+— Settlers of Catan's development cards, Ticket to Ride's destination
+tickets — which raised the obvious question about the other seventy-five.
+All of them were then checked. Four faults, in three classes.
+
+**Hidden state missing entirely (2 games).** `stratego` declared
+`information: imperfect` and had **no non-public zone at all**: the piece
+ranks lived in a note and in one `server_only` string. As filtered by the
+engine it was a perfect-information game, with every rank visible to both
+players. `risk` likewise declared imperfect information with nothing
+hidden, having no territory cards at all — the one piece of hidden
+information Risk has.
+
+Both are fixed. Stratego's ranks are now a per-player `army` zone, private
+to its owner: the board says *where* a piece stands and the army says
+*what* it is. That is the right model for the binding too — a commitment
+to the assignment at setup, one entry opened per combat, audited at the
+end — and it means the hiding no longer depends on anything the engine
+ignores. Risk gains a hidden card deck and private hands, which puts it in
+the hidden-increment family: a trade is public, and holding the cards was
+the secret.
+
+**`hidden` used where `{private: x}` was meant (4 games).** `mastermind`'s
+secret code, `scotland-yard`'s Mr X position, `diplomacy`'s order box and
+`hearts`' passing staging were all declared `hidden`. In this model
+`hidden` means *no player* holds it, and in two of the four that is also a
+gameplay bug: the codemaker could not see the code they set, and Mr X could
+not see where Mr X was.
+
+For this binding the distinction is the whole thing. `hidden` maps to
+positions that are never dealt and need no delivery to anybody.
+`{private: x}` maps to a private deal to x's leaf index, and to a
+commitment x must later open. An implementer reading the wrong one builds
+the wrong protocol. All four are fixed, and
+`python/tests/test_declaration_audit.py` now fails any game that declares
+imperfect information with nothing hidden in its zones, and any zone
+private to a role that is neither structural nor a declared seat.
+
+`hearts` turns out to belong in the deal-to-a-set table as well: the three
+cards a player chooses are private to them, then become private to the
+recipient while the passer still knows them. That is Sushi Go's hand pass,
+in a game that shipped long before.
+
+**Hidden state the zone model cannot carry (1 game, open).** `mahjong`
+declares its `melds` zone public and notes that a concealed kan sits there
+face down. Components do carry `facing`, and `transition.rs` flips it, but
+`visibility.rs` never reads it: redaction is per zone only. So a face-down
+component in a public zone is visible to everyone in the filtered state.
+Tracked as a bug; the fix is either to honour `facing` in redaction or to
+move those components into a private zone. The same blind spot is why
+Stratego's ranks had nowhere to go in the first place.
+
+**Reveals are prose, not declarations.** The schema has
+`visibility_transitions`, both engines implement it, the client types it —
+and before this audit **no definition used it**. So the moment at which
+sealed state is opened, which is exactly what this binding needs to know,
+was recorded nowhere a machine could read. Bridge's dummy is now declared,
+because it happens at a phase boundary, which is all either engine
+supports: both match on the phase being entered and ignore the schema's
+`trigger` field entirely. Scotland Yard's reveals on turns 3, 8, 13 and 18
+therefore still cannot be declared, which is filed as a bug against the
+engines rather than worked around in the definition.
+
+**What this means for the numbers above.** They moved: the audit converted
+five `hidden` declarations into private ones and added four zones. More
+importantly, a tally over declarations is only worth what the declarations
+are worth, and the way to keep them worth something is to check them
+against each other rather than against prose. That is what the audit test
+does.
 
 ## Services Per Operation
 
@@ -264,8 +341,8 @@ So fog over hidden *terrain* needs no new construction. Fog over a hidden
 
 ## Deal to a Set: the One Real Gap
 
-Six games want the same thing from six directions, and no specified profile
-provides it.
+Seven games want the same thing from seven directions, and no specified
+profile provides it.
 
 | Game | What it wants | Why a private deal cannot do it |
 |---|---|---|
@@ -274,6 +351,7 @@ provides it.
 | `clue` | A held card shown to one other player | A second private deal of a position already dealt privately |
 | `coup` | A revealed card returned to the deck and dealt again | As above: the position is dealt privately twice |
 | `sushi-go` | A whole hand passed to the next player | As above, every turn, for every card in the hand |
+| `hearts` | Three chosen cards passed to one other player | As above, three cards per hand, found by the declaration audit |
 | `uno` | A challenged hand shown to the challenger alone | As above, and only on challenge |
 
 `hanabi` declares `hand` as `{private: others}` — each player sees every

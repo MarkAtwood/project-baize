@@ -1,0 +1,191 @@
+"""Catalog-wide checks that hidden state is declared, not just described.
+
+Four definitions were found to have had their hidden state simplified away:
+Settlers of Catan had no development cards, Ticket to Ride no destination
+tickets, Risk no territory cards, and Stratego nothing hidden at all --
+while all four declared themselves games of imperfect information. Four
+more used `hidden` for a zone one player can see, which maps to a
+different obligation: state nobody holds needs no delivery, state one
+player holds is a commitment they must later open.
+
+Both faults share a cause. A zone declaration is checked by the schema
+and a note is checked by nobody, so hidden state that is awkward to
+declare ends up in prose and then goes missing. These tests check the
+declarations against each other, so prose alone no longer passes.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from baize.definition import GameDefinition, PrivateVisibility
+
+GAMES_DIR = Path(__file__).resolve().parent.parent.parent / "games"
+
+# Prose that claims a zone's own contents are kept from somebody. Narrow on
+# purpose: a bare "hidden" or "secret" catches Clue's secret passages and
+# notes that say a zone is deliberately public, neither of which is a fault.
+HIDING = re.compile(
+    r"face.down|conceal|hidden from|private to|not visible|unseen", re.I
+)
+
+
+def game_paths() -> list[Path]:
+    return sorted(GAMES_DIR.glob("*.json"))
+
+
+def load(path: Path) -> GameDefinition:
+    return GameDefinition.from_json(path.read_text())
+
+
+def ids() -> list[str]:
+    return [path.stem for path in game_paths()]
+
+
+@pytest.fixture(scope="module")
+def definitions() -> list[tuple[str, GameDefinition, dict]]:
+    """Every game, as a name, a parsed definition and its raw JSON."""
+    out = []
+    for path in game_paths():
+        out.append((path.stem, load(path), json.loads(path.read_text())))
+    return out
+
+
+def non_public(definition: GameDefinition) -> list[str]:
+    return [
+        name
+        for name, zone in definition.zones.items()
+        if zone.visibility != "public"
+    ]
+
+
+class TestImperfectInformationIsDeclared:
+    """A game of imperfect information must hide something in its zones."""
+
+    def test_every_imperfect_game_has_a_non_public_zone(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        # Stratego and Risk both failed this: Stratego kept its piece ranks
+        # in a note and one authority string, and Risk had no cards at all.
+        offenders = [
+            name
+            for name, definition, _ in definitions
+            if definition.game.information == "imperfect" and not non_public(definition)
+        ]
+        assert not offenders, (
+            f"declared imperfect with nothing hidden in any zone: {offenders}"
+        )
+
+    def test_every_game_hiding_something_says_it_is_imperfect(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        offenders = [
+            name
+            for name, definition, _ in definitions
+            if non_public(definition) and definition.game.information != "imperfect"
+        ]
+        assert not offenders, f"hides something but claims perfect information: {offenders}"
+
+
+class TestHiddenMeansHiddenFromEveryone:
+    """`hidden` is state no player holds; `{private: x}` is state x holds."""
+
+    def test_no_public_zone_claims_to_hide_its_contents(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        # Mahjong's melds zone is the live exception: a concealed kan is
+        # face down in a public zone, and redaction ignores component
+        # facing, so it leaks. Tracked as a bug rather than silenced here.
+        known = {("mahjong", "melds")}
+        offenders = []
+        for name, _, raw in definitions:
+            for zone, body in raw["zones"].items():
+                if body["visibility"] != "public":
+                    continue
+                note = body.get("note") or ""
+                if HIDING.search(note) and (name, zone) not in known:
+                    offenders.append(f"{name}.{zone}: {note[:70]}")
+        assert not offenders, (
+            "public zones whose notes claim to hide something; either the "
+            f"zone is mis-declared or the note is wrong: {offenders}"
+        )
+
+    def test_a_zone_private_to_a_role_names_a_seat_or_a_known_role(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        # "owner" and "others" are resolved per player. Anything else must
+        # be a seat the game declares, or a role the notes explain -- a
+        # typo here silently hides a zone from everyone.
+        structural = {"owner", "others"}
+        explained = {"spies", "merlin", "werewolves", "holder"}
+        offenders = []
+        for name, definition, _ in definitions:
+            declared = definition.game.players
+            seats = set(declared) if isinstance(declared, list) else set()
+            for zone, body in definition.zones.items():
+                visibility = body.visibility
+                if not isinstance(visibility, PrivateVisibility):
+                    continue
+                role = visibility.private
+                if role in structural or role in explained or role in seats:
+                    continue
+                offenders.append(f"{name}.{zone} is private to {role!r}")
+        assert not offenders, offenders
+
+
+class TestRevealsAreDeclaredWhereTheyCanBe:
+    """Hidden state that becomes public should say so in the definition."""
+
+    def test_the_schema_feature_for_scheduled_reveals_is_used(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        # visibility_transitions is implemented in both engines and was
+        # declared by no definition at all, so the reveal half of every
+        # hidden-state game lived in prose. Both engines fire on a phase
+        # change, so only a reveal at a phase boundary can be declared;
+        # Bridge's dummy is one.
+        users = [name for name, definition, _ in definitions if definition.visibility_transitions]
+        assert users, "no definition exercises visibility_transitions"
+
+    def test_a_declared_transition_names_a_real_zone_and_phase(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        for name, definition, _ in definitions:
+            phases = {phase.name for phase in definition.phases}
+            for transition in definition.visibility_transitions:
+                assert transition.zone in definition.zones, f"{name}: {transition.zone}"
+                # A transition with no phase can never fire in either
+                # engine, because both match on the phase being entered.
+                assert transition.phase in phases, (
+                    f"{name}: transition on {transition.zone} has phase "
+                    f"{transition.phase!r}, which is not a phase of this game"
+                )
+
+
+class TestAuthorityMatchesTheZones:
+    """What the authority block claims and what the zones say must agree."""
+
+    def test_a_game_that_deals_privately_has_somewhere_to_deal_to(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        offenders = []
+        for name, definition, _ in definitions:
+            deals = [
+                entry
+                for entry in definition.authority.server_only
+                if entry.startswith(("deal", "deal_"))
+            ]
+            if not deals:
+                continue
+            private = [
+                zone
+                for zone in definition.zones.values()
+                if isinstance(zone.visibility, PrivateVisibility)
+            ]
+            if not private:
+                offenders.append(f"{name} deals ({deals}) with no private zone")
+        assert not offenders, offenders

@@ -318,7 +318,17 @@ class TestDefinition:
         defn = _load_definition()
         assert "roll_dice(attack)" in defn.authority.server_only
         assert "roll_dice(defend)" in defn.authority.server_only
-        assert len(defn.authority.client_verifiable) == 3
+        # Territory cards are dealt privately, so the deal joins the dice
+        # as something a player cannot do for themselves.
+        assert "shuffle(card_deck)" in defn.authority.server_only
+        assert "earn_a_card" in defn.authority.server_only
+        assert set(defn.authority.client_verifiable) == {
+            "trade_cards(card_a, card_b, card_c)",
+            "forced_trade",
+            "place(army, map/territory)",
+            "attack(source, target)",
+            "move(army, source, target)",
+        }
 
     def test_win_condition(self) -> None:
         defn = _load_definition()

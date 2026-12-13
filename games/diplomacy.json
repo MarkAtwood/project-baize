@@ -56,9 +56,9 @@
     },
     "order_box": {
       "zone_type": "set",
-      "visibility": "hidden",
+      "visibility": {"private": "owner"},
       "per_player": true,
-      "note": "Each player's secret orders during the diplomacy phase. Hidden from other players until resolution."
+      "note": "Each player's orders for this turn, private to the player who wrote them and opened for everyone at resolution. It was declared hidden, which would mean nobody held them, including their author. The difference matters: orders nobody holds need no delivery, orders held by one player are a commitment that player must later open."
     }
   },
   "components": {

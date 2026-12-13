@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from baize.definition import GameDefinition
+from baize.definition import GameDefinition, PrivateVisibility
 from baize.runtime import GameSession
 
 
@@ -177,10 +177,15 @@ class TestDefinition:
         assert isinstance(defn.game.players, list)
         assert defn.game.players == ["codemaker", "codebreaker"]
 
-    def test_secret_code_zone_hidden(self) -> None:
+    def test_secret_code_is_private_to_the_codemaker(self) -> None:
         defn = _load_game()
         zone = defn.zones["secret_code"]
-        assert zone.visibility == "hidden"
+        # The codemaker sets the code, so the codemaker can see it. Hidden
+        # would mean no player saw it, which is the game where the engine
+        # picks the code instead.
+        assert isinstance(zone.visibility, PrivateVisibility)
+        assert zone.visibility.private == "codemaker"
+        assert "codemaker" in (defn.game.players or [])
         assert zone.zone_type == "ordered_stack"
 
     def test_guess_history_zone_public(self) -> None:

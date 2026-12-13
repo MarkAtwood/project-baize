@@ -36,8 +36,8 @@
       "zone_type": "set",
       "per_player": true,
       "capacity": 3,
-      "visibility": "hidden",
-      "note": "cards selected for passing before reveal to recipient"
+      "visibility": {"private": "owner"},
+      "note": "The three cards chosen to pass, private to the player who chose them until they reach the recipient. It was declared hidden, which would have meant the passer could not see their own choice. Once passed, the recipient knows the cards and the passer still does, which is the same shape as Sushi Go's hand pass: a private holding becoming private to a second player."
     },
     "score": {
       "zone_type": "counter",

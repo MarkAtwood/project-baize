@@ -84,8 +84,8 @@
     },
     "mr_x_position": {
       "zone_type": "single_slot",
-      "visibility": "hidden",
-      "note": "Mr. X's true position, hidden from detectives. Revealed on turns 3, 8, 13, 18."
+      "visibility": {"private": "mr_x"},
+      "note": "Mr. X's true position, private to Mr. X. It was declared hidden, which would mean Mr. X could not see it either. The scheduled reveals on turns 3, 8, 13 and 18 are not declared: a visibility transition fires on a phase change and this game has no reveal phase, so the schedule lives in this note and in reveal_mr_x."
     },
     "ticket_supply": {
       "zone_type": "set",

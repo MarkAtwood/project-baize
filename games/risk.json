@@ -59,9 +59,29 @@
         "ashen_waste":       { "continent": "southlands", "continent_bonus": 7 }
       },
       "note": "12 territories in 3 continents (northlands: 4, midlands: 4, southlands: 4). Adjacency edges define which territories can attack each other."
+    },
+    "card_deck": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden",
+      "note": "The territory card deck. Its composition is published with the map, so everyone knows which cards exist; the order is not."
+    },
+    "cards": {
+      "zone_type": "set",
+      "per_player": true,
+      "visibility": {"private": "owner"},
+      "capacity": 5,
+      "note": "Territory cards held in secret, one earned per turn in which the player took at least one territory. A matching set trades for armies, so holding cards is a reinforcement nobody else can see coming. The only hidden information in Risk, and it was missing from this definition while the game still declared itself imperfect."
     }
   },
   "components": {
+    "territory_card": {
+      "owner": "neutral",
+      "count": 14,
+      "properties": {
+        "symbol": ["infantry", "cavalry", "artillery", "wild"]
+      },
+      "note": "Twelve cards, one per territory, with a symbol each, plus two wilds. Three of a kind or one of each trades for armies."
+    },
     "army": {
       "owner": "per_player",
       "count": "unlimited",
@@ -75,8 +95,8 @@
   "phases": [
     {
       "name": "reinforce",
-      "action": "place(army, map/territory)",
-      "note": "Player receives max(3, territories_owned / 3) + continent_bonus armies and places them on owned territories."
+      "action": "trade_cards OR place(army, map/territory)",
+      "note": "Player receives max(3, territories_owned / 3) + continent_bonus armies and places them on owned territories. They may first trade a matching set of territory cards for more. The trade is public; holding the cards was not."
     },
     {
       "name": "attack",
@@ -91,6 +111,24 @@
     }
   ],
   "rules": {
+    "earn_a_card": {
+      "trigger": "a player takes at least one territory during their attack phase",
+      "effect": "deal one territory card from the deck privately to that player",
+      "constraint": "at most one card per turn",
+      "note": "A private deal whose occurrence is public: everyone sees that a card was earned and nobody sees which."
+    },
+    "trade_cards": {
+      "action": "trade_cards(card_a, card_b, card_c)",
+      "requires": ["three cards of the same symbol OR one of each symbol", "cards are in this player's hand"],
+      "effect": "reveal the three cards, return them to the deck, and receive the next set bonus in armies",
+      "constraint": "trade_bonus == 4 + 2 * sets_already_traded",
+      "note": "The reveal is public and so is the bonus, so the increment to a player's army count is not secret. What was secret is when it was coming, which is enough to change how everyone else attacks."
+    },
+    "forced_trade": {
+      "trigger": "a player holds five cards at the start of their reinforce phase",
+      "effect": "they must trade a set this turn",
+      "note": "Bounds the hand, so the hidden holding cannot grow without limit."
+    },
     "minimum_garrison": {
       "definition": "Every territory must always have at least 1 army",
       "constraint": "territory.armies >= 1"
@@ -132,10 +170,14 @@
   ],
   "authority": {
     "server_only": [
+      "shuffle(card_deck)",
+      "earn_a_card",
       "roll_dice(attack)",
       "roll_dice(defend)"
     ],
     "client_verifiable": [
+      "trade_cards(card_a, card_b, card_c)",
+      "forced_trade",
       "place(army, map/territory)",
       "attack(source, target)",
       "move(army, source, target)"

@@ -15,10 +15,10 @@
     },
     "offer": {
       "zone_type": "set",
-      "visibility": "public",
+      "visibility": {"private": "owner"},
       "per_player": true,
       "capacity": 4,
-      "note": "Cards a player is offering, face down, with only the count called out. One to four of the same commodity."
+      "note": "Cards a player is offering, face down. Private to the owner, which in this model means the other players see the count and not the cards, and the count is exactly what a player calls out. One to four of the same commodity."
     },
     "corner_bell": {
       "zone_type": "single_slot",

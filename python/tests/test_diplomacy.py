@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from baize.definition import GameDefinition
+from baize.definition import GameDefinition, PrivateVisibility
 from baize.runtime import (
     GraphZone,
     GameSession,
@@ -478,11 +478,16 @@ class TestDefinition:
         assert "fleet" in defn.components
         assert "supply_marker" in defn.components
 
-    def test_order_box_is_per_player_hidden(self) -> None:
+    def test_order_box_is_per_player_private(self) -> None:
         defn = _load_definition()
         order_box = defn.zones["order_box"]
         assert order_box.per_player is True
-        assert order_box.visibility == "hidden"
+        # Private to its owner, not hidden: a player knows the orders they
+        # wrote. Hidden would mean nobody held them, which is a different
+        # obligation -- state nobody must deliver, rather than a
+        # commitment one player must later open.
+        assert isinstance(order_box.visibility, PrivateVisibility)
+        assert order_box.visibility.private == "owner"
 
     def test_simultaneous_turn_order(self) -> None:
         defn = _load_definition()
