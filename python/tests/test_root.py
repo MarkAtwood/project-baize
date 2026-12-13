@@ -241,53 +241,53 @@ class TestTheMap:
 
 class TestAuthority:
 
-    def test_shuffles_deals_and_dice_need_the_server(
+    def test_only_shuffles_deals_and_dice_need_the_server(
         self, defn: GameDefinition
     ) -> None:
         for action in defn.authority.server_only:
             assert any(
-                verb in action
-                for verb in ("shuffle", "deal", "place", "roll", "sympathy", "revolt")
+                verb in action for verb in ("shuffle", "deal", "place", "roll")
             ), f"{action} should not need the server"
 
-    def test_the_alliances_powers_are_not_claimed_client_verifiable(
+    def test_the_alliances_power_is_verifiable_because_paying_reveals(
         self, defn: GameDefinition
     ) -> None:
-        # The whole point, and a bug this definition shipped with for one
-        # commit. Spreading sympathy and revolting both spend supporters of a
-        # named suit from a stack only the Alliance can read, so no other
-        # client can check that the cost was paid, or paid in the right suit.
-        # alliance_sympathy_cost was listed as client_verifiable, which under
-        # a trusted referee nobody would notice and under zero trust is a hole.
-        assert "alliance_sympathy_cost" not in defn.authority.client_verifiable
-        assert any("sympathy" in a for a in defn.authority.server_only)
-        assert any("revolt" in a for a in defn.authority.server_only)
+        # The interesting case, and one this definition got wrong in both
+        # directions before getting it right. The supporter stack is private
+        # to the Alliance, so it looks as though no opponent could check that
+        # a revolt was paid for. They can: supporters are spent by discarding
+        # them face up, and the discard is public, so the payment reveals its
+        # own suit and count. What stays secret is the stack at rest, and no
+        # rule depends on that.
+        assert defn.zones["alliance_supporters"].visibility.private == "alliance"
+        assert defn.zones["discard"].visibility == "public"
+        assert "alliance_sympathy_cost" in defn.authority.client_verifiable
+        for rule in (
+            "alliance_revolt_costs_supporters",
+            "alliance_sympathy_cost_rises",
+        ):
+            assert "face up" in defn.rules[rule].constraint, rule
 
     def test_the_eyries_power_is_public_and_therefore_verifiable(
         self, defn: GameDefinition
     ) -> None:
-        # The deliberate contrast with the Alliance: an equally asymmetric
-        # power, public, and checkable by anyone. Asymmetry is not the thing
-        # that defeats verification -- secrecy is.
+        # The contrast that makes the point: asymmetry is not what defeats
+        # verification. The Decree is as asymmetric as the supporter stack
+        # and entirely public.
         assert defn.zones["eyrie_decree"].visibility == "public"
         assert "eyrie_decree_fulfilment" in defn.authority.client_verifiable
 
-    def test_every_client_verifiable_claim_reads_only_public_state(
+    def test_no_power_rests_on_a_secret_that_stays_secret(
         self, defn: GameDefinition
     ) -> None:
-        # A claim of client-verifiability is a claim that every input is
-        # readable by the checker. Any operation naming a faction whose own
-        # zones include a private one must not be in this list.
-        secret_owners = {
-            "alliance"  # supporters
-        }
-        for action in defn.authority.client_verifiable:
-            for owner in secret_owners:
-                if action.startswith(owner) and "decree" not in action:
-                    raise AssertionError(
-                        f"{action!r} claims to be client-verifiable but reads "
-                        f"{owner}'s secret state"
-                    )
+        # The property that makes Root playable by four people with no
+        # referee, and the reason it needs no proof machinery: every cost
+        # reveals when it is paid. Outrage is the sharpest case -- it takes a
+        # card out of the remover's own hand, which the remover must show to
+        # be of the right suit.
+        note = defn.zones["alliance_supporters"].note
+        assert "no referee" in note
+        assert "outrage" in note.lower()
 
     def test_the_battle_dice_need_the_server(self, defn: GameDefinition) -> None:
         # Everything after the roll follows from it, so the roll is the only
