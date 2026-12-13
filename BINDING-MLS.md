@@ -9,7 +9,7 @@ provider**. The two are independent: a table can use either, both, or
 neither.
 
 It tracks these documents (mls-zero-trust-services repository, revision
-`3f4288a`):
+`bdcf275`):
 
 - `draft-atwood-mls-zero-trust-services` — the trust model and the two MLS
   application components ("core").
@@ -19,11 +19,17 @@ It tracks these documents (mls-zero-trust-services repository, revision
 - `draft-atwood-mls-zt-ballot`, `draft-atwood-mls-zt-secure-sum` — profiles
   2 and 4, and profile 1. Needed by `the-resistance`, `werewolf` and
   `red-black`.
+- `draft-atwood-mls-zt-factions` — secret roles and hidden audiences,
+  profile 5 ("factions"). Written for `the-resistance`, `werewolf` and
+  Avalon's Merlin.
 - `guides/` — constructions not yet specified, with a catalogue in
   `guides/README.md`.
 
 Where a guide and a draft differ, the draft wins. `emls-zero-trust`
-implements both components and all four profiles in Rust.
+implements both components and profiles 1 through 4 in Rust. The deal
+profile's except kind and pass round, and all of profile 5, are specified
+and checked against the Python reference in that repository's `ref/`, and
+are not implemented in Rust yet.
 
 ## Why This Binding Exists
 
@@ -95,20 +101,36 @@ Four name an audience that the game's own hidden state picks out —
 `{private: werewolves}` twice in `werewolf` — where which seats those are
 follows from the role deal and must stay secret. A deal to a set of leaf
 indices is not enough: the set itself has to be hidden, which is strictly
-harder and is in no profile. The ninth is `mafia-de-cuba`'s
+harder. **Now specified**, as profile 5, and it turned out to need no new
+cryptographic assumption. Rather than deliver to a hidden set, the deal
+hands every player a key along with their role, arranged so that the
+players who must find each other are dealt the same key; everyone then
+publishes one indistinguishable AEAD tag under the key they hold, and
+whose tags a player can open is their audience. `{private: merlin}` falls
+out of the same mechanism, because a card carries a key to read with and a
+key to write under: Merlin reads the spies and nobody reads Merlin. The ninth is `mafia-de-cuba`'s
 `{private: holder}`, whose audience is whoever is holding the box right
 now, so it moves from player to player as the box does. Each player
 therefore learns the running total of every take before theirs and nothing
 about how it was divided, which is a deliberate and quite specific leak
 that a static recipient set cannot express.
 
-So 369 of 380 zone declarations map onto a specified profile as they stand.
-The eleven that do not are of five kinds: two inverted deals, four secret
-audiences, one audience that travels with a component, one pile its owner
-reshuffles, and three quantities that must change in secret (below). That
-remains the headline result of this binding: the visibility model was
-already close to the right shape, and where it falls short it falls short
-in a few related ways rather than many unrelated ones.
+So 369 of 380 zone declarations mapped onto a specified profile as they
+stood, and the eleven that did not were of five kinds: two inverted deals,
+four secret audiences, one audience that travels with a component, one
+pile its owner reshuffles, and three quantities that must change in
+secret (below). Six of those eleven are now specified — the two inverted
+deals by the deal profile's except kind, the four secret audiences by
+profile 5 — which leaves five: `mafia-de-cuba`'s travelling audience,
+`dominion`'s owner-reshuffled pile, and the three secret quantities.
+
+That remains the headline result of this binding, and the closing of six
+of the eleven sharpens rather than softens it: the visibility model was
+already close to the right shape, and where it fell short it fell short
+in a few related ways rather than many unrelated ones — related closely
+enough that two additions covered six of them, and that both additions
+were arrangements of the existing construction rather than new
+cryptography.
 
 These counts are only as good as the declarations, and an audit of all
 seventy-seven definitions found that they had not been. The next section
