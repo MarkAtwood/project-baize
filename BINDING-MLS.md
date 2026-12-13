@@ -55,25 +55,52 @@ mapping cannot carry.
 In trusted-server mode the server holds all state and filters per
 recipient. **An MLS group has no filter**: every member reads everything in
 the GroupContext. So each visibility form becomes a distinct cryptographic
-obligation, and the schema already distinguishes exactly the right four.
-Across the 64 game definitions:
+obligation, and the schema already distinguishes very nearly the right set.
+Across the 76 game definitions:
 
 | `zones[*].visibility` | Count | MLS binding |
 |---|---|---|
-| `public` | 235 | Group state. No component. |
-| `hidden` | 37 | Profile 3 positions that are never dealt. |
-| `{private: owner}` | 26 | Profile 3 private deal to the owner's leaf index. |
-| `{private: <named seat>}` | 1 | Profile 3 private deal to that leaf (fury-of-dracula). |
-| `{private: others}` | 1 | **No construction.** See "Inverted Deal". |
+| `public` | 271 | Group state. No component. |
+| `hidden` | 47 | Profile 3 positions that are never dealt. |
+| `{private: owner}` | 42 | Profile 3 private deal to the owner's leaf index. |
+| `{private: <named seat>}` | 6 | Profile 3 private deal to that leaf. |
+| `{private: others}` | 2 | **No construction.** See "Inverted Deal". |
+
+Two of those rows need qualifying, and both qualifications came out of the
+twelve games added to probe them.
+
+`hidden` means two different things. In most games it is a shared deck that
+belongs to nobody, which is a set of undealt positions. In `dominion` it is
+a *per-player* draw pile: the owner knows every card in it, because they
+bought each one, and must not know the order. There is no shared deck and
+no other player who draws from it, so a joint shuffle is the wrong shape —
+what is wanted is a shuffle its owner performs and cannot predict, which no
+specified profile provides.
+
+`{private: <named seat>}` now covers two unlike things. Two of the six name
+a seat and nothing more: Dracula's location in `fury-of-dracula`, the
+master's rule in `zendo`. A private deal to that leaf index covers them.
+The other four name an audience that the game's own hidden state picks out
+— `{private: spies}` and `{private: merlin}` in `the-resistance`,
+`{private: werewolves}` twice in `werewolf` — where which seats those are
+follows from the role deal and must stay secret. A deal to a set of leaf
+indices is not enough: the set itself has to be hidden, which is strictly
+harder and is in no profile.
+
+So 361 of 368 zone declarations map onto a specified profile as they stand,
+and the seven that do not are of three kinds: two inverted deals, four
+secret audiences, and one deck hidden from its own owner. That remains the
+headline result of this binding: the visibility model was already close to
+the right shape, and where it falls short it falls short in a few related
+ways rather than many unrelated ones.
 
 The counts are per zone declaration. One game can still need a construction
 its zones do not name: `clue`'s hands are `{private: owner}`, but its
 `disprove` phase shows a card to one other player, which is the inverted
-deal again.
-
-298 of 300 zone declarations map onto a specified profile. That is the
-headline result of this binding: the visibility model was already the right
-shape.
+deal again. `coup`'s are too, and its challenge returns a revealed card to
+the hidden deck to be dealt again, which the deal profile forbids for the
+same reason. `love-letter`'s Baron compares two private hands and publishes
+only which was lower, which is not a deal at all.
 
 The cost is that the mapping is not free. Every `private` or `hidden` zone
 becomes a profile 3 run with real bytes in the GroupContext — this is not a
@@ -220,7 +247,19 @@ because the two halves separate:
 So fog over hidden *terrain* needs no new construction. Fog over a hidden
 *unit's* vision is the hidden-movement problem above.
 
-## Inverted Deal: the One Real Gap
+## Deal to a Set: the One Real Gap
+
+Six games want the same thing from six directions, and no specified profile
+provides it.
+
+| Game | What it wants | Why a private deal cannot do it |
+|---|---|---|
+| `hanabi` | A hand visible to everyone but its holder | The one party that must not read the card is the one a private deal gives it to |
+| `indian-poker` | The same, with betting instead of cooperation | As above, and the holder must stay in the dark until the showdown |
+| `clue` | A held card shown to one other player | A second private deal of a position already dealt privately |
+| `coup` | A revealed card returned to the deck and dealt again | As above: the position is dealt privately twice |
+| `sushi-go` | A whole hand passed to the next player | As above, every turn, for every card in the hand |
+| `uno` | A challenged hand shown to the challenger alone | As above, and only on challenge |
 
 `hanabi` declares `hand` as `{private: others}` — each player sees every
 hand but their own, and `clue` shows a card to one player. Profile 3 cannot
@@ -239,8 +278,8 @@ holder then lacks exactly one share and the others lack none. The delivery
 mechanism already exists — `guides/building-blocks.md` defines private
 delivery as `SafeEncryptWithLabel` to a participant's run key, and the
 secure sum profile uses it — so this is a profile change, not a component
-change and not a game-definition change. Three shipped games need it:
-`hanabi`, `clue` and `uno`.
+change and not a game-definition change. It is also the single highest-value
+change on this list, by the count in the table above.
 
 `clue` needs the same thing and more. Its `disprove` phase has a player
 privately show one matching card to the suggester alone — the game
@@ -263,6 +302,20 @@ weaker: the challenged hand must be shown to the challenger alone.
 Revealing it publicly is a small rule deviation that the specified profiles
 support today; showing it to one player, or proving in zero knowledge that
 no card matched, is not.
+
+`coup` adds a wrinkle the others do not have. A challenged player reveals
+one named card in public, proving they held it, and then *returns it to the
+hidden deck, shuffles, and is dealt a replacement*. The reveal is the easy
+half. The return is a position going from dealt-privately back to undealt,
+which a deal round has no operation for: a profile that only ever moves
+positions from undealt to dealt cannot put one back. `dominion`'s reshuffle
+is the same operation at the scale of a whole pile.
+
+`sushi-go` is the cheapest demonstration in the catalog. Every turn, every
+player's remaining hand goes to the next player, so a card that was private
+to one player becomes private to the next while the first still knows
+exactly what it was. There is no proof obligation and no challenge: it is
+the delivery problem on its own, with nothing else in the way.
 
 ## Ordering and Races
 
@@ -310,7 +363,7 @@ heaviest tables are heavy: mahjong's 136-tile wall across four players, and
 scrabble's 100 tiles, each re-run on every reshuffle. Core Open Issue 4
 asks whether large groups should keep only a hash in the GroupContext.
 
-Perfect-information games cost nothing: 24 of the 64 definitions declare an
+Perfect-information games cost nothing: 24 of the 76 definitions declare an
 empty `server_only`, and for those an MLS group is a pure sequencer with no
 component enabled.
 
@@ -333,6 +386,18 @@ answer. Mahjong escapes because its rules resolve ties without timing; a
 rule that genuinely means "fastest hand wins" cannot be run zero-trust and
 should be declared server-only.
 
+`pit` is in the catalogue for this reason and no other. Its deal needs
+nothing unusual, and everything after the deal is a race: offers match
+first-come-first-served among players all calling at once, and the round
+goes to whoever rang the bell first. There is no construction to reach for,
+because the rule being enforced is about arrival time and the carrier
+chooses arrival time. A fair-exchange protocol would make a matched trade
+atomic, which is worth having, and the group would still have no honest
+answer to who got matched with whom. `modern-art` contains the same problem
+in one of its five auctions: the open auction is a free-for-all, and its
+other four are turn-based and bind without trouble. Those two games mark
+the boundary deliberately rather than by omission.
+
 **3. Poker for money where players leave mid-hand.** Profile 3 aborts the
 hand and blames the player who stopped. That is the right answer for a
 friendly game and the wrong one for a cash table, where an abort after the
@@ -342,6 +407,88 @@ settle, which is outside this schema.
 
 Everything else in the catalogue binds. Where it binds by detection rather
 than prevention, the section above says so.
+
+## Which Games Exercise Which Service
+
+The first pass over this mapping turned up a hole on the baize side rather
+than the MLS side. Of the sixty-four definitions the catalogue then held,
+**not one involved a vote, a hidden role, or an aggregate of secret
+inputs**. Three of the five specified services therefore had no game at all:
+
+| Service | Games before | Games now |
+|---|---|---|
+| Commit-reveal, for public randomness | 10 | 10 |
+| Commit-reveal, for a simultaneous choice | 9 | 15 |
+| Profile 3, shuffle and deal | 22 | 33 |
+| Profile 1, secure sum | **0** | 1 |
+| Profile 2, boardroom ballot | **0** | 2 |
+| Profile 4, anonymous veto | **0** | 1 |
+
+Counted by what a game's `server_only` entries and phases ask for: a dice
+roll or a random draw, a phase marked `simultaneous`, a shuffle or a deal.
+The ballot and veto rows are `the-resistance`'s mission and `werewolf`'s
+lynch vote, and the secure sum row is `red-black`.
+
+A draft set that claims to cover group decisions and showed no game making
+one is a weaker argument than it needs to be. Twelve games were added, each
+for a shape nothing else in the catalogue asked for.
+
+**`the-resistance`** is the one that pays for itself. A secret role deal is
+profile 3's secret sortition — one card per seat, privately, from a deck
+whose composition everyone knows. The team vote is a commit and reveal,
+because the game depends on seeing who approved a failing team. The mission
+is a boardroom ballot or an anonymous veto, because it depends on the count
+and must never reveal who played fail. Three services, one small
+definition, and the vote and the mission sitting side by side is the
+clearest statement of why the ballot is not just a commit-reveal.
+
+**`werewolf`** adds the hardest operation in the catalogue. `seer_look` is a
+query against a zone private to someone else, whose answer goes to one
+player alone and must provably be the truth about the card that was dealt.
+A deal gives privacy; it does not give a proof that an answer *about* the
+deal is honest. `clue`'s disprove is the same shape with a smaller answer,
+and `love-letter`'s Priest is the smallest form of it.
+
+**`red-black`** is the only game whose entire trust requirement is an
+aggregate. Nothing is dealt, nothing is shuffled, and the single secret —
+each player's colour — must stay secret after the round resolves, because
+the payoff depends on the counts alone. A commit-reveal cannot do this: the
+reveal publishes who chose what, which turns it into a different game. This
+is what a secure sum is for, and it is the only game here that needs one.
+
+**`cheat`** is the smallest selective reveal. A challenge opens exactly the
+cards of the play that was challenged and leaves the rest of the pile
+closed; opening the whole pile would hand both players a map of the game.
+
+**`coup`** needs a card revealed, proven held, returned to the hidden deck,
+and dealt again. **`dominion`** needs a deck per player, built from cards
+everyone can see, whose order must be secret from everyone including its
+owner. **`sushi-go`** needs a private hand handed on intact. All three are
+the deal profile being asked to move positions in directions it does not
+have.
+
+**`love-letter`** asks for four different things from sixteen cards: a
+predicate over a hidden hand answered yes or no (Guard), a card shown to
+one other player (Priest), a comparison of two secret values that publishes
+only which was larger (Baron), and a constraint over a hand nobody can
+audit until the round ends (Countess). The Baron is the only place in the
+catalogue where the natural operation is a comparison rather than a reveal,
+which is worth knowing: `guides/equality-test.md` exists and the
+greater-than case does not.
+
+**`modern-art`** puts a hidden *quantity* in the catalogue for the first
+time — money, as a private counter — and runs five auctions over it. Four
+bind. **`indian-poker`** gives the inverted deal a second game, so the
+hardest gap no longer rests on one cooperative card game. **`zendo`** hides
+a predicate rather than a token, and is only playable at all because the
+rule is dealt from a published deck: an invented rule in natural language
+is hidden state no commitment can usefully bind. **`pit`** is the boundary,
+documented on purpose.
+
+Each of these claims is asserted as a test in
+`python/tests/test_trust_shapes.py`, so an edit that quietly turns a secret
+ballot into a public vote, or a per-player hidden deck into a private one,
+fails there rather than silently removing the only example of its kind.
 
 ## Limitations of This Binding
 

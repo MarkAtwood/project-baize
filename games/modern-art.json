@@ -1,0 +1,171 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Modern Art",
+    "players": {"min": 3, "max": 5},
+    "information": "imperfect"
+  },
+  "zones": {
+    "deck": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden",
+      "note": "70 paintings by five artists. Shuffled once and dealt over four rounds."
+    },
+    "hand": {
+      "zone_type": "set",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "capacity": "unlimited",
+      "note": "Paintings a player may auction. Which artists a player holds is the private information that drives every bid."
+    },
+    "money": {
+      "zone_type": "counter",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "note": "A hidden quantity rather than a hidden identity, and the only one in the catalog. Nobody may know what anyone can afford, which is what makes a sealed bid worth sealing."
+    },
+    "sealed_bid": {
+      "zone_type": "single_slot",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "note": "One secret amount per player in a one-offer auction. Opened together; the highest wins and pays. The losing bids are revealed by the rules as printed, and the game plays just as well if only the winner and the price come out, which is the stronger thing to provide."
+    },
+    "gallery": {
+      "zone_type": "set",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Paintings bought this round, face up. Scoring is public."
+    },
+    "auction_board": {
+      "zone_type": "set",
+      "visibility": "public",
+      "note": "The painting or paintings up for auction and the auction type."
+    },
+    "price_board": {
+      "zone_type": "track",
+      "visibility": "public",
+      "dimensions": 5,
+      "note": "The value each artist has earned in past rounds. Public and cumulative."
+    }
+  },
+  "components": {
+    "painting": {
+      "owner": "shared",
+      "count": 70,
+      "properties": {
+        "artist": [
+          "lite_metal",
+          "yoko",
+          "christin_p",
+          "karl_gitter",
+          "krypto"
+        ],
+        "auction_type": [
+          "open",
+          "one_offer",
+          "fixed_price",
+          "sealed",
+          "double"
+        ]
+      },
+      "note": "Each painting carries the auction type it must be sold by, so the game runs five different auctions over the same hidden hands."
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "phases": [
+    {
+      "name": "deal_round",
+      "server_action": [
+        "shuffle(deck)",
+        "deal(deck, hand, round_size)"
+      ],
+      "note": "Hand sizes per round depend on the player count."
+    },
+    {
+      "name": "auction",
+      "action": "offer_painting(painting)",
+      "note": "The current player puts one painting up and runs the auction its card names."
+    },
+    {
+      "name": "sealed_auction",
+      "simultaneous": true,
+      "trigger": "auction_type == sealed",
+      "action": "submit_sealed_bid(amount)",
+      "resolve": "open every bid at once; the highest bidder buys at their own bid; ties go to the seller's left",
+      "note": "A sealed-bid first-price auction. Commit and reveal gives it to you if every bid is opened; publishing only the winner and the price needs a comparison over hidden numbers."
+    },
+    {
+      "name": "open_auction",
+      "trigger": "auction_type == open",
+      "action": "shout_bid(amount)",
+      "ends_when": "no new bid arrives before the auctioneer calls time",
+      "note": "A free-for-all with no turn order. The winner is whoever was loudest before time, which is a race, and a race needs someone to decide who was first."
+    },
+    {
+      "name": "fixed_price_auction",
+      "trigger": "auction_type == fixed_price",
+      "action": "accept_or_decline",
+      "starts_with": "seller_left",
+      "ends_when": "a player accepts or everyone declines",
+      "note": "The seller names a price and each player in turn takes it or passes. Turn-based, so no race."
+    },
+    {
+      "name": "score_round",
+      "trigger": "the fifth painting of one artist is auctioned",
+      "resolve": "rank the top three artists of the round, add their values to the price board, and pay every gallery out at the new values",
+      "note": "Entirely public arithmetic over public cards."
+    }
+  ],
+  "rules": {
+    "round_ends_on_fifth": {
+      "trigger": "a fifth painting by one artist comes up for auction",
+      "effect": "that painting is not sold and the round ends immediately",
+      "note": "The painting on the table when the round ends is worthless, so counting what has been auctioned is part of the game."
+    },
+    "double_auction": {
+      "action": "offer_painting",
+      "requires": [
+        "painting.auction_type == double"
+      ],
+      "effect": "a second painting by the same artist may be added by the next player, who then runs the auction and keeps the proceeds",
+      "note": "Changes who holds the auction, not how bids are collected."
+    },
+    "pay_the_bank_or_the_seller": {
+      "definition": "A buyer pays the seller, unless the seller bought their own painting, in which case the money goes to the bank.",
+      "action": "resolve_auction",
+      "note": "The transfer has to be checkable without revealing either balance, which is the hidden-quantity problem again."
+    }
+  },
+  "library": {
+    "four_rounds_done": "round_counter == 4"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "most_money",
+      "condition": "four_rounds_done",
+      "name": "richest_dealer"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(deck)",
+      "deal(deck, hand, round_size)",
+      "open_auction",
+      "resolve_sealed_bids",
+      "money"
+    ],
+    "client_verifiable": [
+      "offer_painting",
+      "accept_or_decline",
+      "double_auction",
+      "round_ends_on_fifth",
+      "score_round"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

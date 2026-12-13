@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Pit",
+    "players": {"min": 3, "max": 8},
+    "information": "imperfect"
+  },
+  "zones": {
+    "hand": {
+      "zone_type": "set",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "capacity": 9,
+      "note": "Nine commodity cards. The deal is an ordinary private deal and the only part of this game that the specified services cover."
+    },
+    "offer": {
+      "zone_type": "set",
+      "visibility": "public",
+      "per_player": true,
+      "capacity": 4,
+      "note": "Cards a player is offering, face down, with only the count called out. One to four of the same commodity."
+    },
+    "corner_bell": {
+      "zone_type": "single_slot",
+      "visibility": "public",
+      "note": "Rung by the first player to hold a complete commodity. First, by the clock, not by turn order: that is the whole problem."
+    },
+    "score": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "per_player": true
+    }
+  },
+  "components": {
+    "commodity": {
+      "owner": "shared",
+      "count": 74,
+      "properties": {
+        "commodity": [
+          "wheat",
+          "corn",
+          "barley",
+          "oats",
+          "rye",
+          "rice",
+          "flax",
+          "soybeans"
+        ],
+        "value": [
+          100,
+          75,
+          65,
+          60,
+          55,
+          50,
+          45,
+          40
+        ]
+      },
+      "types": {
+        "bull": {"note": "Wild. Counts as any commodity, or doubles a corner."},
+        "bear": {"note": "Penalty. Costs the holder points at the end of a round."}
+      },
+      "note": "Nine cards of each commodity in play, one set per player, plus the bull and bear."
+    }
+  },
+  "turn_order": {
+    "type": "simultaneous",
+    "mandatory": false
+  },
+  "phases": [
+    {
+      "name": "deal",
+      "server_action": [
+        "shuffle(commodity)",
+        "deal(commodity, hand, 9)"
+      ],
+      "note": "Nine cards each, privately."
+    },
+    {
+      "name": "trade",
+      "simultaneous": true,
+      "action": "call_offer(count)",
+      "ends_when": "a player rings the corner bell",
+      "note": "A player calls a number and waits for someone to call the same number. The two then swap that many cards, sight unseen. Matching is first come first served among everyone shouting at once."
+    },
+    {
+      "name": "corner",
+      "action": "ring_bell",
+      "resolve": "the first ring wins the round and scores the commodity's value",
+      "note": "Two players can complete a corner within the same instant, and the rules award the round to whoever rang first."
+    }
+  ],
+  "rules": {
+    "matched_trade": {
+      "action": "call_offer",
+      "requires": [
+        "offer cards are all the same commodity",
+        "counts match"
+      ],
+      "effect": "the two players exchange their offered cards",
+      "server_resolves": "pair the earliest unmatched offer of each count with the next offer of that count",
+      "note": "A swap of two private sets, atomic in the physical game because the cards cross the table together. Over a network either side can take the cards and walk away unless something makes the exchange all or nothing."
+    },
+    "first_ring_wins": {
+      "action": "ring_bell",
+      "server_resolves": "order the rings by arrival and award the round to the first",
+      "note": "Not a rule a group can check. Every member sees the rings in whatever order they were delivered in, and nothing in the message says when it was sent that cannot be forged by the sender or delayed by the carrier."
+    },
+    "bear_penalty": {
+      "trigger": "a round ends",
+      "effect": "a player holding the bear loses 20 points per bear",
+      "note": "Public once hands are revealed at the end of a round."
+    }
+  },
+  "library": {
+    "someone_reached_500": "max_score >= 500"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "highest_score",
+      "condition": "someone_reached_500",
+      "name": "market_cornered"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(commodity)",
+      "deal(commodity, hand, 9)",
+      "matched_trade",
+      "first_ring_wins",
+      "sequence_offers"
+    ],
+    "client_verifiable": [
+      "bear_penalty"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

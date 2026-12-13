@@ -1,0 +1,122 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Cheat",
+    "players": {"min": 3, "max": 6},
+    "information": "imperfect"
+  },
+  "zones": {
+    "hand": {
+      "zone_type": "set",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "capacity": "unlimited",
+      "note": "A standard deck dealt out entirely, so hand sizes are public knowledge and the cards are not."
+    },
+    "pile": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden",
+      "note": "Cards played face down. Hidden from every player, including the ones who played them: the engine holds the order, and each player remembers only their own plays. The count of cards in each play is public."
+    },
+    "last_play": {
+      "zone_type": "set",
+      "visibility": "hidden",
+      "capacity": 4,
+      "note": "The cards of the most recent play, kept separable from the rest of the pile so that a challenge can reveal exactly those and nothing else."
+    },
+    "claim": {
+      "zone_type": "single_slot",
+      "visibility": "public",
+      "note": "The rank the current player says they just played, and how many. Always public, often false."
+    }
+  },
+  "components": {
+    "card": {
+      "registry": "standard:french-52",
+      "owner": "shared",
+      "count": 52,
+      "facing": "face_down"
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "phases": [
+    {
+      "name": "deal",
+      "server_action": [
+        "shuffle(card)",
+        "deal_all(hand)"
+      ],
+      "note": "The whole deck is dealt, so no cards are left undealt and every card is in exactly one hand."
+    },
+    {
+      "name": "play",
+      "action": "play_cards(count, claimed_rank)",
+      "actions_per_turn": 1,
+      "note": "One to four cards face down with a claim about their rank. The claimed rank must be the next in sequence from the previous claim."
+    }
+  ],
+  "triggers": {
+    "call_cheat": {
+      "on_action": "play_cards",
+      "claim_window": {
+        "eligible": "all_except_current",
+        "actions": [
+          "call_cheat",
+          "pass"
+        ],
+        "priority": [
+          "call_cheat",
+          "pass"
+        ],
+        "timeout": 15,
+        "default": "pass"
+      }
+    }
+  },
+  "rules": {
+    "claim_must_follow": {
+      "action": "play_cards",
+      "constraint": "claimed_rank == next_rank(previous_claim)",
+      "note": "Checkable by anyone: the claim is public. Whether the cards match it is not."
+    },
+    "resolve_call": {
+      "action": "call_cheat",
+      "server_resolves": "reveal the cards of last_play in public; if any card is not of the claimed rank the player who played them takes the whole pile into hand, otherwise the caller takes it",
+      "note": "A selective reveal: exactly the cards of one play out of a hidden stack, with the rest of the stack staying hidden. Revealing the whole pile would hand both players a map of what everyone has left."
+    },
+    "pile_to_hand": {
+      "trigger": "a call is resolved",
+      "effect": "the loser takes every card in the pile into their hand",
+      "note": "The cards move from hidden to one player's private zone. Their identities become known to that player and must stay unknown to the rest, including the players who played them earlier."
+    }
+  },
+  "library": {
+    "a_hand_is_empty": "min_hand_count == 0"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "first_empty_hand",
+      "condition": "a_hand_is_empty",
+      "name": "played_out"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(card)",
+      "deal_all(hand)",
+      "resolve_call",
+      "pile_to_hand"
+    ],
+    "client_verifiable": [
+      "play_cards",
+      "claim_must_follow",
+      "call_cheat"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

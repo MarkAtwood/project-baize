@@ -1,0 +1,108 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Red-Black",
+    "players": {"min": 4, "max": 10},
+    "information": "imperfect"
+  },
+  "zones": {
+    "choice": {
+      "zone_type": "single_slot",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "note": "Red or black for this round. Secret when submitted and secret afterwards: the round resolves on how many chose each colour, and never on who chose what."
+    },
+    "tally": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "note": "How many red and how many black were played this round. This is the entire public output of a round."
+    },
+    "score": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Points are public, and a long enough game lets other players infer a player's choices from the way their score moves. The game is short for that reason."
+    },
+    "round_counter": {
+      "zone_type": "counter",
+      "visibility": "public"
+    }
+  },
+  "components": {
+    "card": {
+      "owner": "per_player",
+      "count": 2,
+      "properties": {
+        "colour": [
+          "red",
+          "black"
+        ]
+      },
+      "note": "Two cards per player, played one per round and taken back afterwards. Nothing is consumed, so a player's past choices leave no trace in any zone."
+    }
+  },
+  "turn_order": {
+    "type": "simultaneous",
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "phases": [
+    {
+      "name": "choose",
+      "simultaneous": true,
+      "action": "play_colour(red|black)",
+      "ends_when": "every player has submitted",
+      "note": "No turn order and no information: every player chooses blind."
+    },
+    {
+      "name": "resolve",
+      "server_action": "tally_choices",
+      "resolve": "publish the two counts and pay every player from the payoff table",
+      "note": "The counts go out and the choices do not. A commit and reveal cannot do this: opening the commitments publishes who chose what, which changes the game into a different one."
+    }
+  ],
+  "rules": {
+    "payoff": {
+      "definition": "A player who played black scores 3 if everyone played black, and 5 if at least one player played red. A player who played red scores 0 if any other player played red, and 5 + the number of black players otherwise.",
+      "action": "tally_choices",
+      "server_resolves": "compute each player's score from their own choice and the two counts",
+      "note": "A player's payoff needs their own choice and the counts, nothing else. So each player can check their own score, and nobody can check anyone else's, which is the point."
+    },
+    "ten_rounds": {
+      "definition": "The game runs ten rounds, and rounds five and eight are worth triple.",
+      "trigger": "round_counter == 10",
+      "effect": "the game ends"
+    },
+    "no_table_talk": {
+      "definition": "Negotiation between rounds is the whole social content of the game and happens outside it.",
+      "note": "Out-of-band communication is out of scope for this project, as elsewhere in the catalog."
+    }
+  },
+  "library": {
+    "ten_rounds_done": "round_counter == 10"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "highest_score",
+      "condition": "ten_rounds_done",
+      "name": "most_points"
+    },
+    {
+      "result": "draw",
+      "condition": "ten_rounds_done AND tied_on_score",
+      "name": "tied"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "tally_choices",
+      "payoff"
+    ],
+    "client_verifiable": [
+      "play_colour",
+      "ten_rounds"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

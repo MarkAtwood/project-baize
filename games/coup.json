@@ -1,0 +1,151 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Coup",
+    "players": {"min": 2, "max": 6},
+    "information": "imperfect"
+  },
+  "zones": {
+    "court_deck": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden",
+      "note": "Fifteen character cards, three of each of five characters. Composition public, order hidden."
+    },
+    "influence": {
+      "zone_type": "set",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "capacity": 2,
+      "note": "The two characters a player may claim to be. A player who holds none is out."
+    },
+    "revealed": {
+      "zone_type": "set",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Influence lost face up. Once here a card is public and can no longer be claimed."
+    },
+    "coins": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Public: the whole bluffing game rests on everyone knowing who can afford a coup."
+    },
+    "treasury": {
+      "zone_type": "counter",
+      "visibility": "public"
+    }
+  },
+  "components": {
+    "character": {
+      "owner": "shared",
+      "count": 15,
+      "types": {
+        "duke": {"note": "Tax: take 3 coins. Blocks foreign aid."},
+        "assassin": {"note": "Pay 3 to assassinate. Blocked by contessa."},
+        "captain": {"note": "Steal 2 coins. Blocks stealing."},
+        "ambassador": {"note": "Exchange cards with the court deck. Blocks stealing."},
+        "contessa": {"note": "Blocks assassination."}
+      },
+      "note": "Three of each. Two dealt privately to each player at setup; the rest stay in the deck."
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "phases": [
+    {
+      "name": "deal",
+      "server_action": [
+        "shuffle(court_deck)",
+        "deal(court_deck, influence, 2)"
+      ],
+      "note": "Two cards per player, privately, from a deck with cards left over."
+    },
+    {
+      "name": "act",
+      "action": "claim_action",
+      "choices": [
+        "income",
+        "foreign_aid",
+        "coup(target)",
+        "tax",
+        "assassinate(target)",
+        "steal(target)",
+        "exchange"
+      ],
+      "note": "Every action but income and coup is a claim about a card the player may or may not hold. The claim is public; the card is not."
+    }
+  ],
+  "triggers": {
+    "challenge_a_claim": {
+      "on_action": "claim_action",
+      "condition": "action_requires_character",
+      "claim_window": {
+        "eligible": "all_except_current",
+        "actions": [
+          "challenge",
+          "block",
+          "pass"
+        ],
+        "priority": [
+          "challenge",
+          "block",
+          "pass"
+        ],
+        "timeout": 20,
+        "default": "pass"
+      }
+    }
+  },
+  "rules": {
+    "resolve_challenge": {
+      "action": "challenge",
+      "server_resolves": "if the claimed character is in the claimer's influence, reveal that one card publicly, return it to the court deck, shuffle, and deal the claimer a replacement; the challenger loses an influence. Otherwise the claimer loses an influence and the action does not happen.",
+      "note": "Two things happen here that no other game in the catalog asks for. One card of a private hand is revealed in public while the other stays private, and that card then goes back into the hidden deck and is privately dealt again. Returning a card and re-dealing it is a second private deal of a position already dealt privately."
+    },
+    "lose_influence": {
+      "action": "lose_influence(card)",
+      "effect": "the player chooses one of their own cards and moves it from influence to revealed",
+      "note": "The choice is the player's, which keeps the remaining card secret."
+    },
+    "exchange": {
+      "action": "exchange",
+      "server_resolves": "deal two cards from the court deck privately, let the player keep any two of the cards now in hand, and return the rest to the deck and shuffle",
+      "note": "A private draw and a private return: the other players must learn nothing about what was taken or put back."
+    },
+    "forced_coup": {
+      "trigger": "coins >= 10",
+      "effect": "the player must coup this turn",
+      "note": "A coup cannot be challenged or blocked."
+    }
+  },
+  "library": {
+    "one_player_left": "players_with_influence == 1"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "last_standing",
+      "condition": "one_player_left",
+      "name": "last_influence"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(court_deck)",
+      "deal(court_deck, influence, 2)",
+      "resolve_challenge",
+      "exchange"
+    ],
+    "client_verifiable": [
+      "claim_action",
+      "challenge",
+      "block",
+      "lose_influence",
+      "forced_coup"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

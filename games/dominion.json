@@ -1,0 +1,175 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Dominion",
+    "players": {"min": 2, "max": 4},
+    "information": "imperfect"
+  },
+  "zones": {
+    "supply": {
+      "zone_type": "set",
+      "visibility": "public",
+      "note": "Ten kingdom piles plus treasure, victory and curse piles. Every pile's contents and count are public all game: there is nothing hidden about what can be bought."
+    },
+    "trash": {
+      "zone_type": "set",
+      "visibility": "public"
+    },
+    "deck": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden",
+      "per_player": true,
+      "note": "The player's own draw pile, and hidden from its owner too. The owner knows exactly which cards are in it, because they bought every one of them, and must not know the order. Every other hidden zone in the catalog is a shared deck that nobody owns; this one belongs to a player who may not see it."
+    },
+    "hand": {
+      "zone_type": "set",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "capacity": "unlimited",
+      "note": "Five cards drawn from the player's own deck at the end of each turn."
+    },
+    "discard": {
+      "zone_type": "ordered_stack",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Public, and deliberately so: the top card is face up and the contents are known. The order is what players are allowed to forget, and when the discard is reshuffled into the deck it is the order that becomes secret again."
+    },
+    "play_area": {
+      "zone_type": "set",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Cards played this turn."
+    }
+  },
+  "components": {
+    "card": {
+      "owner": "shared",
+      "count": 500,
+      "properties": {
+        "card_type": [
+          "treasure",
+          "victory",
+          "action",
+          "attack",
+          "reaction",
+          "curse"
+        ],
+        "cost": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8
+        ]
+      },
+      "types": {
+        "copper": {"note": "Treasure, cost 0, worth 1."},
+        "silver": {"note": "Treasure, cost 3, worth 2."},
+        "gold": {"note": "Treasure, cost 6, worth 3."},
+        "estate": {"note": "Victory, cost 2, worth 1 point."},
+        "duchy": {"note": "Victory, cost 5, worth 3 points."},
+        "province": {"note": "Victory, cost 8, worth 6 points."},
+        "village": {"note": "Action, cost 3, +1 card +2 actions."},
+        "smithy": {"note": "Action, cost 4, +3 cards."},
+        "militia": {"note": "Attack, cost 4, other players discard down to 3."},
+        "moat": {"note": "Reaction, cost 2, +2 cards or blocks an attack."},
+        "market": {"note": "Action, cost 5, +1 card +1 action +1 buy +1 coin."},
+        "curse": {"note": "Curse, cost 0, worth -1 point."}
+      },
+      "note": "Counts per pile are fixed and public. A player's collection grows out of the supply, so by the end of the game every player's deck contents are common knowledge."
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "actions_per_turn": 1,
+    "mandatory": false
+  },
+  "phases": [
+    {
+      "name": "setup",
+      "server_action": [
+        "build_starting_decks",
+        "shuffle(deck)",
+        "draw(deck, hand, 5)"
+      ],
+      "note": "Seven coppers and three estates each, shuffled by their owner and then unknown in order to everyone."
+    },
+    {
+      "name": "action",
+      "action": "play_action(card)",
+      "note": "One action card by default."
+    },
+    {
+      "name": "buy",
+      "action": "buy(card)",
+      "note": "Play treasures, then buy one card from the supply into the discard pile."
+    },
+    {
+      "name": "cleanup",
+      "server_action": [
+        "discard_all",
+        "draw(deck, hand, 5)"
+      ],
+      "note": "Draws five for the next turn, reshuffling the discard into the deck when the deck runs short."
+    }
+  ],
+  "rules": {
+    "reshuffle": {
+      "trigger": "a draw needs more cards than the deck holds",
+      "server_resolves": "draw what remains, shuffle the owner's discard pile into a new deck, and draw the rest from it",
+      "note": "The one operation that makes this game different. The cards going in are public, their new order must be unknown to everyone including their owner, and no other player has any reason to trust a shuffle their opponent performs."
+    },
+    "attack_and_reaction": {
+      "action": "play_action",
+      "trigger": "an attack card is played",
+      "window": "before the attack resolves",
+      "effect": "a target holding a reaction may reveal it from hand to block",
+      "note": "A voluntary reveal of one named card out of a private hand, like Coup's challenge but without the return to the deck."
+    },
+    "militia_discard": {
+      "action": "militia",
+      "effect": "each other player discards down to three cards of their own choosing",
+      "note": "The choice keeps the rest of the hand secret while the discarded cards become public."
+    },
+    "pile_exhaustion": {
+      "trigger": "three supply piles are empty OR the province pile is empty",
+      "effect": "the game ends after the current player finishes their turn"
+    }
+  },
+  "library": {
+    "provinces_gone": "supply.province == 0",
+    "three_piles_gone": "supply.empty_piles >= 3",
+    "game_over": "provinces_gone OR three_piles_gone"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "highest_victory_points",
+      "condition": "game_over",
+      "name": "most_points"
+    },
+    {
+      "result": "draw",
+      "condition": "game_over AND tied_on_points AND tied_on_turns",
+      "name": "shared_victory"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(deck)",
+      "reshuffle",
+      "draw(deck, hand, 5)"
+    ],
+    "client_verifiable": [
+      "play_action",
+      "buy",
+      "discard_all",
+      "attack_and_reaction",
+      "militia_discard",
+      "pile_exhaustion"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

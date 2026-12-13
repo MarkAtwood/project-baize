@@ -1,0 +1,24 @@
+{
+  "id": "baize-kwh0.5",
+  "title": "Add Sushi Go: hand passing",
+  "description": "A position dealt privately to one player then dealt privately to the next, which the deal profile's check 4 forbids. A fourth game needing deal-to-a-set.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T07:17:29.088845159Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T07:32:58.085990902Z",
+  "closed_at": "2026-12-13T07:32:58.085990902Z",
+  "close_reason": "Definition added, schema-validated, parsed by both engines, and its trust shape asserted in python/tests/test_trust_shapes.py.",
+  "dependencies": [
+    {
+      "issue_id": "baize-kwh0.5",
+      "depends_on_id": "baize-kwh0",
+      "type": "parent-child",
+      "created_at": "2026-12-13T07:17:29.143151371Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Werewolf",
+    "players": {"min": 5, "max": 12},
+    "information": "imperfect"
+  },
+  "zones": {
+    "role": {
+      "zone_type": "single_slot",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "note": "Each player's role, dealt once at setup. Revealed on death and not before."
+    },
+    "pack_roster": {
+      "zone_type": "set",
+      "visibility": {"private": "werewolves"},
+      "note": "The wolves know each other. Audience defined by the role deal, not by seat."
+    },
+    "seer_notebook": {
+      "zone_type": "set",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "note": "One entry per night: a seat and the role the seer was told it holds. The entries are answers about another player's hidden card, delivered to one player alone. Nothing else in the catalog puts a fact about one player's private zone into another player's private zone."
+    },
+    "village": {
+      "zone_type": "set",
+      "visibility": "public",
+      "note": "Living players."
+    },
+    "graveyard": {
+      "zone_type": "set",
+      "visibility": "public",
+      "note": "Dead players with their roles face up. Death is what makes a role public."
+    },
+    "night_target": {
+      "zone_type": "single_slot",
+      "visibility": {"private": "werewolves"},
+      "per_player": false,
+      "note": "The pack's choice for the night, agreed among the wolves and hidden from the village until morning."
+    },
+    "lynch_vote": {
+      "zone_type": "single_slot",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "note": "The day vote, counted without attribution. Public-vote play is the common variant; this definition takes the secret ballot because it is the harder thing to provide and the rules support both."
+    },
+    "day_counter": {
+      "zone_type": "counter",
+      "visibility": "public"
+    }
+  },
+  "components": {
+    "role_card": {
+      "owner": "per_player",
+      "count": 12,
+      "types": {
+        "villager": {"note": "No night action."},
+        "werewolf": {"note": "Kills one villager each night. Knows the other wolves."},
+        "seer": {"note": "Learns one player's role each night."},
+        "doctor": {"note": "Protects one player each night, the choice itself hidden."},
+        "hunter": {"note": "Takes someone with them when they die."}
+      },
+      "note": "Dealt one per seat. The composition is public and the assignment is not, which is the shuffle-and-deal profile's secret sortition case."
+    },
+    "vote_token": {
+      "owner": "per_player",
+      "count": 1
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "mandatory": false
+  },
+  "phases": [
+    {
+      "name": "assign_roles",
+      "server_action": [
+        "shuffle(role_card)",
+        "deal_roles",
+        "inform_pack"
+      ],
+      "note": "One card per seat, privately, from a deck whose composition every player knows."
+    },
+    {
+      "name": "night",
+      "simultaneous": true,
+      "action": "night_action",
+      "choices": [
+        "pack_kill(seat)",
+        "seer_look(seat)",
+        "doctor_protect(seat)"
+      ],
+      "resolve": "apply protection, then the kill; answer the seer privately",
+      "note": "seer_look is a private query against another player's private zone. The answer must reach the seer, must be the truth about the card that was actually dealt, and must not reach anyone else."
+    },
+    {
+      "name": "morning",
+      "server_action": "announce_deaths",
+      "note": "Who died becomes public, with their role. Who killed them and who was protected do not."
+    },
+    {
+      "name": "day",
+      "simultaneous": true,
+      "action": "lynch_vote(seat)",
+      "resolve": "publish the vote counts per seat; the seat with the most votes dies and its role is revealed",
+      "ends_when": "every living player has voted"
+    }
+  ],
+  "rules": {
+    "seer_answer_must_be_true": {
+      "action": "seer_look",
+      "server_resolves": "look up the target's dealt role and deliver it to the seer alone",
+      "note": "The village cannot check this answer during the game. It becomes checkable at the end, when every role is revealed and a lying answer contradicts the deal."
+    },
+    "dead_players_are_silent": {
+      "trigger": "player enters graveyard",
+      "effect": "the player takes no further actions and their role becomes public"
+    },
+    "pack_agrees": {
+      "action": "pack_kill",
+      "constraint": "every living werewolf submitted the same target",
+      "note": "The pack's deliberation is out of band, which this project leaves to other tools. Only the agreed target is a game action."
+    }
+  },
+  "library": {
+    "no_wolves_left": "graveyard.werewolves == total_werewolves",
+    "wolves_reach_parity": "village.werewolves >= village.villagers",
+    "village_empty": "village.count == 0"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "village",
+      "condition": "no_wolves_left",
+      "name": "pack_hunted_down"
+    },
+    {
+      "result": "win",
+      "player": "werewolves",
+      "condition": "wolves_reach_parity",
+      "name": "pack_outnumbers_village"
+    },
+    {
+      "result": "draw",
+      "condition": "village_empty",
+      "name": "nobody_left"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(role_card)",
+      "deal_roles",
+      "inform_pack",
+      "seer_look",
+      "seer_answer_must_be_true",
+      "doctor_protect",
+      "resolve_night",
+      "tally_lynch_vote"
+    ],
+    "client_verifiable": [
+      "lynch_vote",
+      "dead_players_are_silent",
+      "pack_agrees",
+      "announce_deaths"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

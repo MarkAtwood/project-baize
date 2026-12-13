@@ -1,0 +1,24 @@
+{
+  "id": "baize-kwh0.4",
+  "title": "Add Dominion: a per-player deck its owner shuffles",
+  "description": "Every hidden zone in the catalogue is a shared deck shuffled jointly. A self-shuffled private deck is a trust shape with no construction yet.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T07:17:28.455702398Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T07:32:58.016783171Z",
+  "closed_at": "2026-12-13T07:32:58.016783171Z",
+  "close_reason": "Definition added, schema-validated, parsed by both engines, and its trust shape asserted in python/tests/test_trust_shapes.py.",
+  "dependencies": [
+    {
+      "issue_id": "baize-kwh0.4",
+      "depends_on_id": "baize-kwh0",
+      "type": "parent-child",
+      "created_at": "2026-12-13T07:17:28.685199522Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

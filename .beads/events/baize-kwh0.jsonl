@@ -1,0 +1,2 @@
+{"id":"01a26e43-400c-776a-b92e-25455402aa09","issue_id":"baize-kwh0","event_type":"created","actor":"Mark Atwood","old_value":"","new_value":"","created_at":"2026-12-13T07:17:10.796487294Z"}
+{"id":"01a26e51-b638-79f3-8f40-de4e610c7e37","issue_id":"baize-kwh0","event_type":"closed","actor":"Mark Atwood","old_value":"","new_value":"Twelve definitions added. All 76 games validate and round-trip in both engines; 63 new tests pin each game's trust shape; README, ROADMAP and BINDING-MLS.md counts and analysis updated.","created_at":"2026-12-13T07:32:58.552653054Z"}

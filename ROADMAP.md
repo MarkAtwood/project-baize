@@ -9,7 +9,7 @@ regenerated periodically.
 ## Status: Production-Ready
 
 340 of 368 issues closed. Core engine, server, and web client are
-complete. 64 game definitions. Remaining work is the demo-ready
+complete. 76 game definitions. Remaining work is the demo-ready
 deployment (container, served web client, playable lobby UI), Flutter
 native clients, tooling, and experimental bridges.
 
@@ -78,9 +78,13 @@ native clients, tooling, and experimental bridges.
   coordinated win conditions.
 - **Wargame primitives** — Terrain effects, combat results tables
   (CRT), zones of control (ZOC).
-- **64 game definitions** — including
+- **76 game definitions** — including
   Tic-Tac-Toe, Chess, Go, Infinite Go, Texas Hold'em, Backgammon,
-  Naval Battle, and others.
+  Naval Battle, and others. Twelve of them were added to exercise trust
+  shapes the rest of the catalog never asked for: secret roles and
+  ballots, an aggregate over secret inputs, a deck hidden from its own
+  owner, a hand that passes between players, and one game that cannot be
+  played without a trusted server. See `BINDING-MLS.md`.
 - **Cross-implementation test suite** — Legal moves, state
   transitions, visibility, round-trip, primitives parity.
 

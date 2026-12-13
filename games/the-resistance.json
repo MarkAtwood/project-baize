@@ -1,0 +1,219 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "The Resistance: Avalon",
+    "players": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5"
+    ],
+    "information": "imperfect"
+  },
+  "zones": {
+    "role": {
+      "zone_type": "single_slot",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "note": "Each player's loyalty card, dealt at setup and never shown until the game ends. Three loyal servants and two minions of Mordred at five players."
+    },
+    "spy_roster": {
+      "zone_type": "set",
+      "visibility": {"private": "spies"},
+      "per_player": false,
+      "note": "The minions know each other. Visible to a set of seats that is itself hidden: no seat is named here, membership follows from the role deal. The only zone in the catalog whose audience is defined by hidden state."
+    },
+    "merlin_knowledge": {
+      "zone_type": "set",
+      "visibility": {"private": "merlin"},
+      "note": "Merlin sees the minions but not which of them is Mordred's assassin. A second audience defined by the deal rather than by seat."
+    },
+    "leader_token": {
+      "zone_type": "single_slot",
+      "visibility": "public",
+      "note": "Passes clockwise after every team proposal, whether the proposal is approved or rejected."
+    },
+    "proposed_team": {
+      "zone_type": "set",
+      "visibility": "public",
+      "capacity": 5,
+      "note": "The leader's proposed mission team. Public: everyone must see who is on it to vote."
+    },
+    "team_vote": {
+      "zone_type": "single_slot",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "note": "Approve or reject, submitted simultaneously and then revealed with its author attached. A commit-reveal, not a ballot: the game depends on seeing who approved a failing team."
+    },
+    "mission_card": {
+      "zone_type": "single_slot",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "note": "Success or fail, played only by players on the team. Resolved as a count with no author: the tally is public and the authorship is not. Loyal players may not play fail."
+    },
+    "mission_track": {
+      "zone_type": "track",
+      "visibility": "public",
+      "dimensions": 5,
+      "note": "Five missions, each marked succeeded or failed. Three of either ends the game."
+    },
+    "reject_counter": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "note": "Consecutive rejected proposals. Five in a row and the minions win."
+    }
+  },
+  "components": {
+    "loyalty": {
+      "owner": "per_player",
+      "count": 5,
+      "types": {
+        "merlin": {"note": "Loyal. Knows the minions."},
+        "percival": {"note": "Loyal. Knows Merlin, or thinks so."},
+        "servant": {"note": "Loyal. Knows nothing."},
+        "assassin": {"note": "Minion. May name Merlin at the end."},
+        "morgana": {"note": "Minion. Appears to Percival as Merlin."}
+      },
+      "note": "Dealt one per seat from a deck of exactly the seats' worth of cards: a secret assignment rather than a draw. Each player learns their own card and nothing else."
+    },
+    "vote_token": {
+      "owner": "per_player",
+      "count": 2,
+      "properties": {
+        "face": [
+          "approve",
+          "reject"
+        ]
+      }
+    },
+    "mission_token": {
+      "owner": "per_player",
+      "count": 2,
+      "properties": {
+        "face": [
+          "success",
+          "fail"
+        ]
+      },
+      "note": "A loyal player holds both but may legally play only success."
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "players": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5"
+    ],
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "phases": [
+    {
+      "name": "assign_roles",
+      "server_action": [
+        "shuffle(loyalty)",
+        "deal_roles",
+        "inform_spies",
+        "inform_merlin"
+      ],
+      "note": "The deal is the whole setup: one card per seat, privately, plus two derived facts delivered to audiences the deal itself defines."
+    },
+    {
+      "name": "propose",
+      "action": "propose_team(seats)",
+      "starts_with": "leader",
+      "note": "The leader names the mission team. Team size is fixed per mission number."
+    },
+    {
+      "name": "vote",
+      "simultaneous": true,
+      "action": "vote(approve|reject)",
+      "resolve": "reveal every vote with its author; a simple majority approves",
+      "note": "Rejection passes the leader token and increments reject_counter."
+    },
+    {
+      "name": "mission",
+      "simultaneous": true,
+      "action": "play_mission_card(success|fail)",
+      "resolve": "publish the number of fail cards and nothing else",
+      "note": "Mission 4 at seven or more players needs two fails. Every other mission fails on one. The count matters and the authorship must not leak, which is what separates this phase from the vote phase."
+    },
+    {
+      "name": "assassinate",
+      "trigger": "three missions succeeded",
+      "action": "name_merlin(seat)",
+      "note": "The assassin gets one guess. Correct, and the minions win anyway."
+    }
+  ],
+  "rules": {
+    "loyal_cannot_fail": {
+      "action": "play_mission_card",
+      "constraint": "role is a minion OR card == success",
+      "note": "Enforced against a card the engine can see and the other players cannot, which is why it is server_only."
+    },
+    "team_size": {
+      "definition": "Mission team sizes at five players are 2, 3, 2, 3, 3.",
+      "action": "propose_team",
+      "constraint": "proposed_team.count == team_size(mission_number)"
+    },
+    "five_rejections": {
+      "trigger": "reject_counter == 5",
+      "effect": "the minions win immediately",
+      "note": "Stops a loyal majority from refusing every team forever."
+    }
+  },
+  "library": {
+    "three_successes": "mission_track.successes == 3",
+    "three_failures": "mission_track.failures == 3",
+    "hammer_rejected": "reject_counter == 5",
+    "merlin_named": "assassin_guess == merlin_seat"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "loyal",
+      "condition": "three_successes AND NOT merlin_named",
+      "name": "quest_completed"
+    },
+    {
+      "result": "win",
+      "player": "minions",
+      "condition": "merlin_named",
+      "name": "merlin_assassinated"
+    },
+    {
+      "result": "win",
+      "player": "minions",
+      "condition": "three_failures",
+      "name": "quest_sabotaged"
+    },
+    {
+      "result": "win",
+      "player": "minions",
+      "condition": "hammer_rejected",
+      "name": "no_team_agreed"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(loyalty)",
+      "deal_roles",
+      "inform_spies",
+      "inform_merlin",
+      "tally_mission_cards",
+      "loyal_cannot_fail"
+    ],
+    "client_verifiable": [
+      "propose_team",
+      "team_size",
+      "vote",
+      "reveal_votes",
+      "five_rejections"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

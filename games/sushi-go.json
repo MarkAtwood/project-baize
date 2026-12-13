@@ -1,0 +1,139 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Sushi Go",
+    "players": {"min": 2, "max": 5},
+    "information": "imperfect"
+  },
+  "zones": {
+    "deck": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden",
+      "note": "108 cards. Shuffled once and dealt in three rounds."
+    },
+    "hand": {
+      "zone_type": "set",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "capacity": 10,
+      "note": "A hand that moves. At the end of every turn each player passes their remaining cards to the next player, so a card is private to one player and then private to the next, and the player who passed it still knows exactly what it was."
+    },
+    "tableau": {
+      "zone_type": "set",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Cards picked this round, face up. Scoring is entirely public."
+    },
+    "dessert_pile": {
+      "zone_type": "set",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Puddings are kept across all three rounds and scored at the end."
+    },
+    "score": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "per_player": true
+    },
+    "round_counter": {
+      "zone_type": "counter",
+      "visibility": "public"
+    }
+  },
+  "components": {
+    "card": {
+      "owner": "shared",
+      "count": 108,
+      "types": {
+        "tempura": {"note": "5 points per pair, nothing for a single. 14 cards."},
+        "sashimi": {"note": "10 points per three, nothing for fewer. 14 cards."},
+        "dumpling": {"note": "1, 3, 6, 10, 15 points for 1 to 5. 14 cards."},
+        "maki_roll": {"note": "Most and second-most rolls score. 12 cards."},
+        "salmon_nigiri": {"note": "2 points, tripled on wasabi. 10 cards."},
+        "squid_nigiri": {"note": "3 points, tripled on wasabi. 5 cards."},
+        "egg_nigiri": {"note": "1 point, tripled on wasabi. 5 cards."},
+        "wasabi": {"note": "Triples the next nigiri played on it. 6 cards."},
+        "chopsticks": {"note": "Swap for two cards on a later turn. 4 cards."},
+        "pudding": {"note": "Most puddings scores 6, fewest loses 6. 10 cards."}
+      }
+    }
+  },
+  "turn_order": {
+    "type": "simultaneous",
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "phases": [
+    {
+      "name": "deal_round",
+      "server_action": [
+        "deal(deck, hand, hand_size)"
+      ],
+      "note": "Hand size depends on the player count: 10 at two players down to 7 at five."
+    },
+    {
+      "name": "pick",
+      "simultaneous": true,
+      "action": "pick_card(card)",
+      "resolve": "every player reveals their pick at the same time and puts it in their tableau",
+      "note": "Simultaneous choice from a private hand, which is an ordinary commit and reveal."
+    },
+    {
+      "name": "pass_hands",
+      "server_action": "pass_hands(clockwise)",
+      "note": "The whole remaining hand goes to the next player. This is the operation that no specified service provides: the same cards must become private to a second player while remaining known to the first."
+    },
+    {
+      "name": "score_round",
+      "trigger": "hands are empty",
+      "resolve": "score every tableau in public, clear the tableaux, keep the puddings",
+      "note": "Nothing hidden here: all scoring is over public cards."
+    }
+  ],
+  "rules": {
+    "chopsticks_swap": {
+      "action": "use_chopsticks",
+      "requires": [
+        "chopsticks in tableau",
+        "hand.count >= 2"
+      ],
+      "effect": "take two cards this turn and return the chopsticks to the hand",
+      "note": "The returned chopsticks then travel on with the hand to the next player."
+    },
+    "pass_direction": {
+      "definition": "Hands pass clockwise in rounds one and three and counterclockwise in round two.",
+      "action": "pass_hands",
+      "note": "Direction matters only for play. Either way a hand visits every player in turn."
+    }
+  },
+  "library": {
+    "three_rounds_done": "round_counter == 3"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "highest_score",
+      "condition": "three_rounds_done",
+      "name": "best_meal"
+    },
+    {
+      "result": "draw",
+      "condition": "three_rounds_done AND tied_on_score AND tied_on_puddings",
+      "name": "shared_meal"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(deck)",
+      "deal(deck, hand, hand_size)",
+      "pass_hands"
+    ],
+    "client_verifiable": [
+      "pick_card",
+      "use_chopsticks",
+      "score_round",
+      "pass_direction"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

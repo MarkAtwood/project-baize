@@ -1,0 +1,2 @@
+{"id":"01a26e43-9862-7668-b468-eff612021be8","issue_id":"baize-kwh0.9","event_type":"created","actor":"Mark Atwood","old_value":"","new_value":"","created_at":"2026-12-13T07:17:33.410421456Z"}
+{"id":"01a26e51-b56a-708b-b4dd-6c0299c73667","issue_id":"baize-kwh0.9","event_type":"closed","actor":"Mark Atwood","old_value":"","new_value":"Definition added, schema-validated, parsed by both engines, and its trust shape asserted in python/tests/test_trust_shapes.py.","created_at":"2026-12-13T07:32:58.346036442Z"}

@@ -1,0 +1,134 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Indian Poker",
+    "players": {"min": 2, "max": 6},
+    "information": "imperfect"
+  },
+  "zones": {
+    "deck": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden",
+      "note": "A standard deck. One card per player per hand."
+    },
+    "forehead": {
+      "zone_type": "single_slot",
+      "visibility": {"private": "others"},
+      "per_player": true,
+      "note": "The card every player holds against their own forehead. Everyone can see it except the player holding it, which is the inverted deal. Hanabi is the other game in the catalog with this zone shape, and that one is cooperative; this one is a betting game, so the same shape has to survive players who want each other to be wrong."
+    },
+    "pot": {
+      "zone_type": "counter",
+      "visibility": "public"
+    },
+    "chips": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Public, as at a real table: the stack sizes are part of the information."
+    },
+    "folded": {
+      "zone_type": "set",
+      "visibility": "public",
+      "note": "Players out of the current hand. A folded player's card is shown, so folding gives information away."
+    }
+  },
+  "components": {
+    "card": {
+      "registry": "standard:french-52",
+      "owner": "shared",
+      "count": 52,
+      "facing": "face_up",
+      "note": "Face up is literally true here and still private to its holder, which is why facing and visibility are separate things."
+    },
+    "chip": {
+      "owner": "per_player",
+      "count": 50
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "betting_round": {
+    "actions": [
+      "fold",
+      "check",
+      "call",
+      "raise",
+      "all_in"
+    ],
+    "ends_when": "every player still in the hand has matched the current bet or folded"
+  },
+  "phases": [
+    {
+      "name": "ante",
+      "server_action": "collect_ante",
+      "note": "Everyone pays in before seeing anything, which they never do for their own card anyway."
+    },
+    {
+      "name": "deal",
+      "server_action": [
+        "shuffle(deck)",
+        "deal_to_forehead(1)"
+      ],
+      "note": "One card each, dealt so that every player learns every card but their own. A deal that gives a position to everyone except one named recipient."
+    },
+    {
+      "name": "bet",
+      "type": "betting_round",
+      "action": "bet_action",
+      "note": "A player bets on a card they cannot see, reading the other players' cards and their behaviour."
+    },
+    {
+      "name": "showdown",
+      "server_action": "reveal_all",
+      "resolve": "the highest card still in the hand takes the pot",
+      "note": "Every player finally sees their own card."
+    }
+  ],
+  "rules": {
+    "no_looking": {
+      "action": "deal_to_forehead",
+      "constraint": "the holder never learns their own card before the showdown",
+      "note": "The rule the whole game rests on. With a trusted server it is a filter on an outgoing message. In a group with no trusted member it is the one thing a deal cannot currently express."
+    },
+    "fold_reveals": {
+      "action": "fold",
+      "effect": "the folding player's card becomes public and they are out of the hand",
+      "note": "Which means a fold tells the table something it did not know: what the folder was holding, as seen by everyone but them."
+    },
+    "all_in_short_stack": {
+      "action": "all_in",
+      "effect": "a side pot is formed for the remaining bettors",
+      "note": "Ordinary poker side-pot arithmetic over public chip counts."
+    }
+  },
+  "library": {
+    "one_player_with_chips": "players_with_chips == 1"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "last_standing",
+      "condition": "one_player_with_chips",
+      "name": "took_every_chip"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(deck)",
+      "deal_to_forehead(1)",
+      "no_looking",
+      "reveal_all"
+    ],
+    "client_verifiable": [
+      "bet_action",
+      "fold_reveals",
+      "all_in_short_stack",
+      "collect_ante"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

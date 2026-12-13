@@ -1,0 +1,172 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Love Letter",
+    "players": {"min": 2, "max": 4},
+    "information": "imperfect"
+  },
+  "zones": {
+    "deck": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden",
+      "note": "Sixteen cards. Small enough that counting what has been played is most of the skill."
+    },
+    "aside": {
+      "zone_type": "single_slot",
+      "visibility": "hidden",
+      "note": "One card removed face down at setup and never shown. A position that is dealt to nobody, which is how a deal expresses a card nobody may ever see."
+    },
+    "burned": {
+      "zone_type": "set",
+      "visibility": "public",
+      "capacity": 3,
+      "note": "At two players, three further cards are removed face up. Public at setup: positions revealed to everyone rather than dealt."
+    },
+    "hand": {
+      "zone_type": "set",
+      "visibility": {"private": "owner"},
+      "per_player": true,
+      "capacity": 2,
+      "note": "One card, two while taking a turn."
+    },
+    "played": {
+      "zone_type": "ordered_stack",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Every card played is face up in front of its player, which is what makes the deduction tractable."
+    },
+    "tokens": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Rounds won."
+    }
+  },
+  "components": {
+    "card": {
+      "owner": "shared",
+      "count": 16,
+      "properties": {
+        "rank": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "types": {
+        "guard": {"note": "Rank 1, five copies. Name a rank: if a chosen player holds it they are out."},
+        "priest": {"note": "Rank 2, two copies. Look at one player's hand, privately."},
+        "baron": {"note": "Rank 3, two copies. Compare hands privately with one player; the lower rank is out."},
+        "handmaid": {"note": "Rank 4, two copies. Immune until your next turn."},
+        "prince": {"note": "Rank 5, two copies. A chosen player discards their hand and draws."},
+        "king": {"note": "Rank 6, one copy. Trade hands with a chosen player."},
+        "countess": {"note": "Rank 7, one copy. Must be played if you also hold a king or prince."},
+        "princess": {"note": "Rank 8, one copy. Out if you ever discard it."}
+      }
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "phases": [
+    {
+      "name": "setup",
+      "server_action": [
+        "shuffle(deck)",
+        "set_aside(1)",
+        "burn_face_up(3 at two players)",
+        "deal(deck, hand, 1)"
+      ],
+      "note": "Three different fates for a card at setup: dealt privately, set aside unseen, or revealed to everyone."
+    },
+    {
+      "name": "turn",
+      "action": "draw_then_play",
+      "actions_per_turn": 1,
+      "note": "Draw one, play one, apply its effect."
+    }
+  ],
+  "rules": {
+    "guard_guess": {
+      "action": "play_guard(target, rank)",
+      "constraint": "rank != 1",
+      "server_resolves": "compare the named rank against the target's hand and announce only whether it matched; on a match the target is out and their card becomes public",
+      "note": "A guess against a private hand that is answered yes or no. A miss must leak nothing beyond the no."
+    },
+    "priest_look": {
+      "action": "play_priest(target)",
+      "server_resolves": "show the target's card to the priest player alone",
+      "note": "A card private to one player becoming visible to a second, while staying hidden from everyone else. The same operation as Clue's disprove and Hanabi's hand, in the smallest form the catalog has."
+    },
+    "baron_compare": {
+      "action": "play_baron(target)",
+      "server_resolves": "compare the two hands and eliminate the holder of the lower rank; both players learn the other's card and nobody else learns either",
+      "note": "A comparison of two secret numbers whose public output is only which is larger. Neither value is revealed to the table, and in the printed rules the two players do see each other's card, which is the weaker version. This is the only place in the catalog where the natural operation is a comparison rather than a reveal."
+    },
+    "king_trade": {
+      "action": "play_king(target)",
+      "effect": "the two players exchange hands",
+      "note": "Two private cards swap owners, and each player learns the card they receive and remembers the one they gave. An exchange, not a deal: afterwards two players know each card."
+    },
+    "countess_constraint": {
+      "action": "play_card",
+      "constraint": "NOT (hand contains countess AND hand contains king OR prince) OR played_card == countess",
+      "note": "A constraint over a hand nobody else can see, so nobody else can check it was obeyed. It becomes checkable when the hand is revealed at the end of the round."
+    },
+    "handmaid_immunity": {
+      "trigger": "a target played handmaid on their last turn",
+      "effect": "the target cannot be chosen",
+      "note": "Public, because the handmaid is face up."
+    }
+  },
+  "library": {
+    "one_player_left": "players_in_round == 1",
+    "deck_exhausted": "deck.count == 0",
+    "enough_tokens": "max_tokens >= tokens_to_win"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "most_tokens",
+      "condition": "enough_tokens",
+      "name": "letter_delivered"
+    },
+    {
+      "result": "win",
+      "player": "last_standing",
+      "condition": "one_player_left",
+      "name": "last_in_round"
+    },
+    {
+      "result": "win",
+      "player": "highest_card",
+      "condition": "deck_exhausted",
+      "name": "highest_at_the_end"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(deck)",
+      "set_aside(1)",
+      "deal(deck, hand, 1)",
+      "guard_guess",
+      "priest_look",
+      "baron_compare",
+      "countess_constraint"
+    ],
+    "client_verifiable": [
+      "draw_then_play",
+      "king_trade",
+      "handmaid_immunity",
+      "burn_face_up(3 at two players)"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

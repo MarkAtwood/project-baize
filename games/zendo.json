@@ -1,0 +1,160 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Zendo",
+    "players": [
+      "master",
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "information": "imperfect"
+  },
+  "zones": {
+    "rule": {
+      "zone_type": "single_slot",
+      "visibility": {"private": "master"},
+      "note": "The secret rule, dealt to the master from the rule deck at setup. Private to one named seat, like Dracula's location in Fury of Dracula, and unlike a hand it is never shown until the game ends."
+    },
+    "rule_deck": {
+      "zone_type": "ordered_stack",
+      "visibility": "hidden",
+      "note": "The candidate rules. The classic game lets the master invent a rule in natural language, which no engine can check and no commitment can usefully bind. Drawing from a published deck of machine-checkable predicates turns unbounded hidden state into a deal from a known deck, at the cost of ruling out rules nobody wrote down."
+    },
+    "koans": {
+      "zone_type": "set",
+      "visibility": "public",
+      "note": "Every arrangement built so far, each marked by the master as having the rule or not. All public: the shared evidence is the game."
+    },
+    "guessing_stones": {
+      "zone_type": "counter",
+      "visibility": "public",
+      "per_player": true,
+      "note": "Spend one to guess the rule. Earned when the master builds a counterexample."
+    }
+  },
+  "components": {
+    "rule_card": {
+      "owner": "neutral",
+      "count": 60,
+      "properties": {
+        "arity": [
+          "unary",
+          "relational",
+          "counting"
+        ]
+      },
+      "types": {
+        "has_a_red_piece": {"note": "Unary: the koan contains at least one red piece."},
+        "exactly_three_pieces": {"note": "Counting: the koan has exactly three pieces."},
+        "a_piece_touches_another": {"note": "Relational: some two pieces touch."},
+        "more_blue_than_red": {"note": "Counting: strictly more blue pieces than red."},
+        "all_upright": {"note": "Unary: every piece is upright."},
+        "a_piece_points_at_another": {"note": "Relational: some piece points at another."}
+      },
+      "note": "Each card is a predicate over a koan that the engine can evaluate. The deck's composition is public, so the players know the space of rules they are searching."
+    },
+    "piece": {
+      "owner": "shared",
+      "count": 48,
+      "properties": {
+        "colour": [
+          "red",
+          "blue",
+          "yellow"
+        ],
+        "size": [
+          "small",
+          "medium",
+          "large"
+        ],
+        "orientation": [
+          "upright",
+          "flat",
+          "leaning"
+        ]
+      }
+    }
+  },
+  "turn_order": {
+    "type": "round_robin",
+    "players": [
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "actions_per_turn": 1,
+    "mandatory": true
+  },
+  "phases": [
+    {
+      "name": "choose_rule",
+      "server_action": [
+        "shuffle(rule_deck)",
+        "deal(rule_deck, rule, 1)"
+      ],
+      "note": "One card to the master, privately. The engine keeps the rule so that it can check every marking against it."
+    },
+    {
+      "name": "build",
+      "action": "build_koan(pieces)",
+      "note": "A player arranges pieces and asks whether the arrangement has the rule."
+    },
+    {
+      "name": "mark",
+      "server_action": "mark_koan",
+      "resolve": "evaluate the dealt rule against the koan and publish the verdict",
+      "note": "The master's job in the physical game. Here the engine answers from the card it dealt, so a master cannot drift, forget, or cheat. That is the whole reason to deal the rule from a deck instead of letting the master hold one in their head."
+    },
+    {
+      "name": "guess",
+      "action": "guess_rule(rule_card)",
+      "requires": [
+        "guessing_stones > 0"
+      ],
+      "resolve": "if the guess names the dealt card the guesser wins; otherwise the master must build a koan that tells the two rules apart",
+      "note": "A guess is checked against a committed card, so a wrong answer cannot be defended after the fact."
+    }
+  ],
+  "rules": {
+    "marking_is_the_rule": {
+      "action": "mark_koan",
+      "server_resolves": "evaluate rule(koan) and publish the boolean",
+      "note": "The players cannot check an answer while the rule is secret. They can check every answer at the end, when the rule card is revealed and any answer that contradicts it is visible in the public koan list."
+    },
+    "counterexample_earns_a_stone": {
+      "trigger": "a guess is refuted",
+      "effect": "the master builds a koan that the guessed rule and the real rule disagree about, and every other player earns a guessing stone",
+      "note": "A refutation is itself checkable: the counterexample must satisfy exactly one of the two rules."
+    },
+    "master_is_not_a_player": {
+      "definition": "The master does not win or lose. The game ends when a player names the rule.",
+      "note": "Which is why the master can be the engine, and in this definition is."
+    }
+  },
+  "library": {
+    "rule_guessed": "last_guess == dealt_rule"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "correct_guesser",
+      "condition": "rule_guessed",
+      "name": "rule_found"
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(rule_deck)",
+      "deal(rule_deck, rule, 1)",
+      "mark_koan",
+      "marking_is_the_rule"
+    ],
+    "client_verifiable": [
+      "build_koan",
+      "guess_rule",
+      "counterexample_earns_a_stone"
+    ],
+    "trust_mode": "trusted_server"
+  }
+}

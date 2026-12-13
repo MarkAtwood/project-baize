@@ -1,0 +1,24 @@
+{
+  "id": "baize-kwh0.3",
+  "title": "Add Coup and Cheat: claim and challenge against hidden state",
+  "description": "Assert something about your hidden state, be challenged, reveal part of it. Only Uno's wild-draw-four touches this path today.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T07:17:27.671432106Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T07:32:57.948968649Z",
+  "closed_at": "2026-12-13T07:32:57.948968649Z",
+  "close_reason": "Definition added, schema-validated, parsed by both engines, and its trust shape asserted in python/tests/test_trust_shapes.py.",
+  "dependencies": [
+    {
+      "issue_id": "baize-kwh0.3",
+      "depends_on_id": "baize-kwh0",
+      "type": "parent-child",
+      "created_at": "2026-12-13T07:17:27.715225204Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}
