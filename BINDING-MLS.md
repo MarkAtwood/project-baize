@@ -9,7 +9,7 @@ provider**. The two are independent: a table can use either, both, or
 neither.
 
 It tracks these documents (mls-zero-trust-services repository, revision
-`8587b08`):
+`3f4288a`):
 
 - `draft-atwood-mls-zero-trust-services` — the trust model and the two MLS
   application components ("core").
@@ -65,7 +65,7 @@ Across the 77 game definitions:
 | `hidden` | 46 | Profile 3 positions that are never dealt. |
 | `{private: owner}` | 51 | Profile 3 private deal to the owner's leaf index. |
 | `{private: <a named role>}` | 9 | Profile 3 private deal to that leaf — sometimes. |
-| `{private: others}` | 2 | **No construction.** See "Deal to a Set". |
+| `{private: others}` | 2 | Profile 3 deal to all but one. See "Deal to a Set". |
 
 Two of those rows need qualifying, and both qualifications came out of
 games added to probe them.
@@ -358,10 +358,12 @@ because the two halves separate:
 So fog over hidden *terrain* needs no new construction. Fog over a hidden
 *unit's* vision is the hidden-movement problem above.
 
-## Deal to a Set: the One Real Gap
+## Deal to a Set: Now Specified
 
 Seven games want the same thing from seven directions, and no specified
-profile provides it.
+profile provided it. Two kinds of target and one round were added to the
+deal draft to close this; this section is kept as the reasoning that led
+there, with what the draft now says marked at the end of each part.
 
 | Game | What it wants | Why a private deal cannot do it |
 |---|---|---|
@@ -392,6 +394,17 @@ delivery as `SafeEncryptWithLabel` to a participant's run key, and the
 secure sum profile uses it — so this is a profile change, not a component
 change and not a game-definition change. It is also the single highest-value
 change on this list, by the count in the table above.
+
+**Specified.** The deal draft's `to_all_but_one` target kind does exactly
+this, by the cheaper of two arrangements: the excluded participant publishes
+its own share in the clear, which tells it nothing it did not hold, and the
+complement seals its shares under one exclusion key rather than exchanging
+them pairwise. The draft also argues the necessity, which this section
+asserted without proof: the excluded participant is a member, it reads
+everything the group state holds, and it can always compute its own share,
+so no arrangement of public values can keep a card from it. The channel is
+not an implementation convenience. It is the only thing that makes the deal
+possible.
 
 `clue` needs the same thing and more. Its `disprove` phase has a player
 privately show one matching card to the suggester alone — the game
@@ -428,6 +441,24 @@ player's remaining hand goes to the next player, so a card that was private
 to one player becomes private to the next while the first still knows
 exactly what it was. There is no proof obligation and no challenge: it is
 the delivery problem on its own, with nothing else in the way.
+
+**Specified, and cheaper than this section guessed.** A pass needs no deal
+at all. Every share but the holder's is already public from the round that
+dealt the card, so the holder sends the one share the new reader lacks and
+sends it to that reader alone: one HPKE ciphertext, no new key, no
+re-encryption proof. The phrase this section used — "the first still knows
+exactly what it was" — turns out to be the defining property rather than an
+aside. A pass adds a reader; it cannot move a card, because the passer
+computed a share and cannot be made to forget it. Hearts and Sushi Go want
+precisely that. A game that needs the giver to forget is not expressible,
+and the draft says so rather than leaving it to be discovered.
+
+Of the seven, five are now specified: `hanabi` and `indian-poker` by
+`to_all_but_one`, `hearts` and `sushi-go` by the pass, and `clue`'s and
+`uno`'s private showing by the pass as well, since both are a held card
+reaching one more reader. What stays open is `coup`: returning a position to
+the deck and dealing it again, which is open issue 4 of the deal draft, and
+the same operation `dominion`'s reshuffle needs.
 
 ## Hidden Quantities and Secret Increments
 
