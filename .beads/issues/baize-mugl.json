@@ -1,0 +1,12 @@
+{
+  "id": "baize-mugl",
+  "title": "Both engines drop 'note' on a phase, silently",
+  "description": "games/root.json declares 15 phase notes. After a Python round trip there are 0: from_json then to_json loses every one. Neither the Python dataclass nor the Rust struct has the field, so each engine parses the key, discards it, and writes the definition back without it.\n\nSame class as the 'library' bug fixed in 6aed3d7 -- a field games use, that validates because the relevant schema def is permissive, and that no round trip preserves. Noticed while writing Root and recorded only in conversation, hence filed late.\n\nIt matters more than a dropped comment usually would. A phase note is where a definition says why a phase exists, and Root leans on them: fifteen phases across four asymmetric factions, where the note is often the only thing distinguishing eyrie_resolve_decree from the Marquise's daylight. An export that drops them turns a readable definition into an unreadable one, and any consumer reading a definition back from an engine rather than from the file gets the unreadable version.\n\nThe fix is a field on Phase in both engines plus a round-trip assertion that a note survives. Note that engine/tests/definition_roundtrip passes today precisely because both sides drop it identically, which is why a parity test did not catch it: agreeing to lose data is not agreement. Check EndCondition at the same time, same shape and no games using it yet, and audit the other permissive schema defs for the same pattern.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "bug",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T21:34:49.64588161Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T21:34:49.64588161Z"
+}
