@@ -1,0 +1,15 @@
+{
+  "id": "baize-yn3v",
+  "title": "Attested statements: let a reader outside the group check a run",
+  "description": "The gap found while asking whether MLS zero-trust state could reach a smart contract. The answer was that the chain is the wrong frame: what a contract would need is a statement about a run that a reader outside the group can check against public information, without joining, without reading application messages and without trusting a member. An auditor, an insurer, a regulator, a court or a second group all need the same object, and a contract is the LEAST demanding of them because it cannot exercise judgement.\n\nMost of it exists already. RunTranscript in draft-atwood-mls-zero-trust-services is canonical -- group_id, run_id, context, and every participant's input sorted by leaf index -- and every output is a pure function of it through the cipher suite's KDF. A reader holding a transcript can recompute the output and check it against a claimed result with no cryptography beyond that.\n\nTwo things are missing, both narrow, and they are the children of this epic. Nothing signs the transcript as a unit. And nothing tells an outside reader which key belongs to which leaf index.\n\nThe space looks unoccupied: the MLS working group's current work is extensions, partial clients, post-quantum cipher suites, virtual clients, ratchet tree options and targeted messages, none of which attests anything outward, and RFC 9420's nearest features -- exporter secrets and external_pub in GroupInfo -- are for joining or for keying other protocols.\n\nConstraint from the user, standing: no cryptocurrency handling in any of our code or specs, and nothing foreclosed. guides/settlement.md in mls-zero-trust-services records what is already open at no cost and what could still shut the door. These documents stay chain-free; a consumer-side standard is someone else's document in someone else's process.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "epic",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T21:27:30.320633928Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T21:27:30.320633928Z",
+  "labels": [
+    "mls-zt"
+  ]
+}

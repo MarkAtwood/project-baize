@@ -1,0 +1,33 @@
+{
+  "id": "baize-yn3v.5",
+  "title": "Consumer-side standard: prefer a CAIP to an ERC",
+  "description": "Where the ledger-facing half goes, so that none of it lands in our repository. Not to be started before the epic's parent object exists, since it would cite it normatively.\n\nEthereum's analogue of the RFC process is the EIP, and its application-level category is the ERC, governed by EIP-1 and now with its own site and repository at ercs.ethereum.org. The process is to discuss first on Ethereum Magicians or ethresear.ch, then open a pull request, then Draft to Review to Last Call.\n\nThe recommendation is a CAIP rather than an ERC. Chain Agnostic Improvement Proposals, under the Chain Agnostic Standards Alliance, are the multi-chain venue; CAIP-2 for chain IDs, CAIP-10 for accounts and CAIP-19 for assets are the widely used ones in wallet tooling, and the process is lighter -- join CASA, start a working group by pull request, two codeowners to merge. The reason is the epic's own argument: the object is not ledger-specific, and a document in one chain's standards track would tie the general thing to that chain and age with it. An ERC would be the right venue only for a construction that genuinely needs the EVM.\n\nEither way the split holds and is the point of filing this separately. The IETF draft is general and chain-free with no ledger anywhere in it. The consumer-side document is somebody else's, in somebody else's process, citing ours. The user's constraint -- no cryptocurrency handling in our code or specs, nothing foreclosed -- is satisfied by that boundary and not by any text we write.\n\nChecked 2026-12-13. Verify the ERC repository split and the current CASA process before acting: several sources for both were mirrors and forks rather than canonical.",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T21:28:35.373318682Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T21:28:35.373318682Z",
+  "labels": [
+    "mls-zt"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "baize-yn3v.5",
+      "depends_on_id": "baize-yn3v",
+      "type": "parent-child",
+      "created_at": "2026-12-13T21:28:35.494744245Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "baize-yn3v.5",
+      "depends_on_id": "baize-yn3v.1",
+      "type": "blocks",
+      "created_at": "2026-12-13T21:28:42.135200178Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

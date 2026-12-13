@@ -1,0 +1,25 @@
+{
+  "id": "baize-yn3v.4",
+  "title": "Do not let any document assume one cipher suite",
+  "description": "The live foreclosure risk named in guides/settlement.md, and the cheapest thing on this epic: it is a review discipline rather than work.\n\nOf the MLS signature schemes -- Ed25519, Ed448, P-256, P-384, P-521 -- only the NIST curves are ones a common EVM can check, and a P-256 verification precompile is in progress (EIP-7951, at Last Call when checked on 2026-12-13). So a group on cipher suite 0x0002 would have members whose own MLS signatures an outside reader could verify directly, and a group on 0x0001 would not.\n\nNothing in these documents assumes a suite today and nothing should start to. The group's prime-order group was made to follow the cipher suite in commit aa30249, which removed the one place that did. Check new text against this.\n\nNote the related finding: EIP-665 (an Ed25519 precompile) has been Stagnant since 2018 and would not have helped anyway, being signature verification rather than group arithmetic. There is no proposal that would make 25519 group arithmetic cheap on an EVM.",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-13T21:28:17.335475975Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-13T21:28:17.335475975Z",
+  "labels": [
+    "mls-zt"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "baize-yn3v.4",
+      "depends_on_id": "baize-yn3v",
+      "type": "parent-child",
+      "created_at": "2026-12-13T21:28:18.456152252Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}
