@@ -239,14 +239,14 @@ authority:
     - hand_comparison()  # given visible cards, client knows rankings
 ```
 
-## Tile Kingdoms (tile placement, complex scoring needs WASM)
+## Carcassonne (tile placement, complex scoring needs WASM)
 
 ```yaml
 game:
-  name: Tile Kingdoms
+  name: Carcassonne
   players: { min: 2, max: 5 }
   information: imperfect  # tile draw is hidden
-  wasm_module: tile_kingdoms_scoring.wasm  # field scoring is too complex
+  wasm_module: carcassonne_scoring.wasm  # field scoring is too complex
 
 zones:
   draw_pile:
@@ -383,11 +383,11 @@ authority:
   client_verifiable: [all]
 ```
 
-## Naval Battle (hidden information, spatial)
+## Battleship (hidden information, spatial)
 
 ```yaml
 game:
-  name: Naval Battle
+  name: Battleship
   players: [A, B]
   information: imperfect
 

@@ -80,7 +80,7 @@ native clients, tooling, and experimental bridges.
   (CRT), zones of control (ZOC).
 - **77 game definitions** — including
   Tic-Tac-Toe, Chess, Go, Infinite Go, Texas Hold'em, Backgammon,
-  Naval Battle, and others. Twelve of them were added to exercise trust
+  Battleship, and others. Twelve of them were added to exercise trust
   shapes the rest of the catalog never asked for: secret roles and
   ballots, an aggregate over secret inputs, a deck hidden from its own
   owner, a hand that passes between players, a quantity that grows by an

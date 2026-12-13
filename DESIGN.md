@@ -288,7 +288,7 @@ Primitives that every game is built from:
 - **Card** — has suit, rank, face-up/down. Lives in stacks or sets.
 - **Die/Dice** — N-sided, produces random value on roll.
 - **Counter** — numeric value (score, hit points, mana).
-- **Tile** — placed onto grid/board, may have edges/sides (Tile Kingdoms).
+- **Tile** — placed onto grid/board, may have edges/sides (Carcassonne).
 - **Marker** — stateless position indicator (last-move dot, legal-move highlight).
 
 ### Properties
@@ -372,7 +372,7 @@ zone("board").cells.all(c, c.component != null)
 // Rule trigger: pawn reaches promotion rank
 component.position.rank == promote_rank(component.owner)
 
-// Tile Kingdoms: tile edges must match neighbors
+// Carcassonne: tile edges must match neighbors
 adjacent_cells(target).all(neighbor,
     neighbor.component == null ||
     edge_matches(component, target.rotation, neighbor.component, neighbor.direction))
@@ -517,7 +517,7 @@ a finite resource:
 | Checkers | Multi-jump captures | Opponent pieces |
 | Match-3 / Candy Crush | Remove matches, gravity fill, re-match | Pieces on board |
 | Othello | Flip sandwiched lines | N/A (one pass, not cascading) |
-| Tile Kingdoms | Complete feature → return meeples | Meeples on features |
+| Carcassonne | Complete feature → return meeples | Meeples on features |
 | MTG/Dominion | Card triggers card | Actions/mana remaining |
 
 ### Tier Boundary Redefined
@@ -707,7 +707,7 @@ For perfect-information games, the server is already just a sequencer
 and can be replaced by any message ordering mechanism (turn-based
 WebRTC, blockchain, or even email).
 
-For imperfect-information games (poker, Naval Battle), the full mental
+For imperfect-information games (poker, Battleship), the full mental
 poker protocol replaces the server as card dealer. The 1979 SRA protocol
 uses commutative encryption: each player encrypts every card with their
 own key, they shuffle in encrypted form, and a card is revealed only

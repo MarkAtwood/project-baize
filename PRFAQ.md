@@ -170,7 +170,7 @@ not a schema concern.
 
 Not always. For perfect-information games (chess, Go, checkers), the server
 is just a move sequencer — any message ordering mechanism works, including
-peer-to-peer WebRTC. For imperfect-information games (poker, Naval Battle),
+peer-to-peer WebRTC. For imperfect-information games (poker, Battleship),
 the default is a trusted server, but every server-only operation has a known
 cryptographic replacement: commit-reveal for dice rolls and simultaneous
 moves (2 extra rounds), mental poker for card shuffling and dealing (SRA

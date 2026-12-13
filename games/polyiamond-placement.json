@@ -1,14 +1,23 @@
 {
   "$schema": "../schema/game-definition.schema.json",
   "game": {
-    "name": "Polyiamond Placement",
-    "players": ["Blue", "Yellow", "Red", "Green"],
-    "information": "perfect"
+    "name": "Blokus Trigon",
+    "players": [
+      "Blue",
+      "Yellow",
+      "Red",
+      "Green"
+    ],
+    "information": "perfect",
+    "note": "Blokus Trigon, the triangular variant: 22 polyiamond pieces a player on a hexagonal board, where Blokus proper uses 21 polyominoes on a square one. Named for the same reason as games/polyomino-placement.json."
   },
   "zones": {
     "board": {
       "zone_type": "grid",
-      "dimensions": [35, 18],
+      "dimensions": [
+        35,
+        18
+      ],
       "visibility": "public",
       "adjacency": "orthogonal_4",
       "note": "Bounding box for hexagonal triangular-tiled board (side 9, 486 cells). Triangles alternate up/down by (col+row)%2 parity. Type A (col+row even): edge neighbors (-1,0),(+1,0),(0,-1). Type B (col+row odd): edge neighbors (-1,0),(+1,0),(0,+1). Valid cells computed by game wrapper as hex mask."
@@ -23,7 +32,12 @@
   },
   "turn_order": {
     "type": "round_robin",
-    "players": ["Blue", "Yellow", "Red", "Green"],
+    "players": [
+      "Blue",
+      "Yellow",
+      "Red",
+      "Green"
+    ],
     "actions_per_turn": 1,
     "mandatory": false
   },
@@ -50,6 +64,8 @@
   ],
   "authority": {
     "server_only": [],
-    "client_verifiable": ["place(polyiamond, board/cells)"]
+    "client_verifiable": [
+      "place(polyiamond, board/cells)"
+    ]
   }
 }

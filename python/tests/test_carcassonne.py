@@ -354,11 +354,15 @@ class CarcassonneGame:
         # Meeple tracking: (col, row, feature_type) -> player
         self.meeples: dict[tuple[int, int, str], str] = {}
 
+        # Seats come from the definition rather than being hardcoded, so the
+        # harness survives a change to the seat list.
+        self.players: list[str] = list(self.session.runtime.players)
+
         # Meeple supply per player
-        self.meeple_supply: dict[str, int] = {"Red": 7, "Blue": 7}
+        self.meeple_supply: dict[str, int] = dict.fromkeys(self.players, 7)
 
         # Scores
-        self.scores: dict[str, int] = {"Red": 0, "Blue": 0}
+        self.scores: dict[str, int] = dict.fromkeys(self.players, 0)
 
         # Place start tile at center (10, 10)
         start_tile = TILE_DEFS[0]
@@ -606,9 +610,16 @@ class TestDefinition:
         defn = _load_definition()
         assert defn.game.name == "Carcassonne"
 
-    def test_two_players(self) -> None:
+    def test_two_named_seats_and_the_reason_for_only_two(self) -> None:
+        # The base game is 2-5 in five colours. A named seat list means
+        # exactly those seats and the schema cannot yet say 2-5 with names
+        # (baize-8bo5), so this declares the smallest true configuration and
+        # records the rest in a note rather than asserting a count the seat
+        # names contradict.
         defn = _load_definition()
         assert defn.game.players == ["Red", "Blue"]
+        assert "2-5" in defn.game.note
+        assert "baize-8bo5" in defn.game.note
 
     def test_imperfect_information(self) -> None:
         defn = _load_definition()
@@ -618,7 +629,10 @@ class TestDefinition:
         defn = _load_definition()
         zone = defn.zones["board"]
         assert zone.zone_type == "grid"
-        assert zone.dimensions == [20, 20]
+        # Not a fixed 20x20: the board grows from the start tile and the base
+        # game bounds it only by the tiles in the box.
+        assert zone.dimensions is None
+        assert zone.dynamic is True
         assert zone.adjacency == "orthogonal_4"
 
     def test_tile_deck_zone(self) -> None:
@@ -626,7 +640,8 @@ class TestDefinition:
         zone = defn.zones["tile_deck"]
         assert zone.zone_type == "ordered_stack"
         assert zone.visibility == "hidden"
-        assert zone.capacity == 29
+        # 71 remaining of the 72 in the box, the start tile being pre-placed.
+        assert zone.capacity == 71
 
     def test_meeple_supply_zone(self) -> None:
         defn = _load_definition()
@@ -638,14 +653,18 @@ class TestDefinition:
     def test_score_zone(self) -> None:
         defn = _load_definition()
         zone = defn.zones["score"]
-        assert zone.zone_type == "counter"
-        assert zone.per_player is True
+        # A 50-space track that wraps, not an unbounded counter.
+        assert zone.zone_type == "track"
+        assert zone.length == 50
+        assert zone.lanes == "per_player"
 
     def test_tile_component(self) -> None:
         defn = _load_definition()
         comp = defn.components["tile"]
         assert comp.owner == "neutral"
-        assert comp.count == 30
+        # 72 in the box, in 24 distinct configurations.
+        assert comp.count == 72
+        assert comp.physical_form == "square_tile"
 
     def test_meeple_component(self) -> None:
         defn = _load_definition()
@@ -655,7 +674,8 @@ class TestDefinition:
 
     def test_turn_order(self) -> None:
         defn = _load_definition()
-        assert defn.turn_order.type == "alternating"
+        # Round robin, since the seat count is a range rather than two seats.
+        assert defn.turn_order.type == "round_robin"
 
     def test_has_phases(self) -> None:
         defn = _load_definition()
@@ -701,7 +721,12 @@ class TestDefinition:
 
 class TestTileDefinitions:
     def test_tile_count(self) -> None:
+        # TILE_DEFS is a representative subset for exercising rotation and
+        # edge matching, not the deck: the game has 72 tiles in 24
+        # configurations, which games/carcassonne.json declares.
         assert len(TILE_DEFS) == 30
+        defn = _load_definition()
+        assert defn.components["tile"].count == 72
 
     def test_all_tiles_have_four_edges(self) -> None:
         for i, tile in enumerate(TILE_DEFS):
@@ -835,17 +860,17 @@ class TestInitialState:
 
     def test_meeple_supply(self) -> None:
         game = CarcassonneGame()
-        assert game.meeple_supply["Red"] == 7
-        assert game.meeple_supply["Blue"] == 7
+        for seat in game.players:
+            assert game.meeple_supply[seat] == 7
 
     def test_scores_start_at_zero(self) -> None:
         game = CarcassonneGame()
-        assert game.scores["Red"] == 0
-        assert game.scores["Blue"] == 0
+        for seat in game.players:
+            assert game.scores[seat] == 0
 
     def test_red_moves_first(self) -> None:
         game = CarcassonneGame()
-        assert game.current_player() == "Red"
+        assert game.current_player() == game.players[0]
 
     def test_grid_has_component_at_center(self) -> None:
         game = CarcassonneGame()
@@ -1320,11 +1345,11 @@ class TestMonasteryScoring:
 class TestGameFlow:
     def test_turn_alternates(self) -> None:
         game = CarcassonneGame()
-        assert game.current_player() == "Red"
+        assert game.current_player() == game.players[0]
         game.end_turn()
         assert game.current_player() == "Blue"
         game.end_turn()
-        assert game.current_player() == "Red"
+        assert game.current_player() == game.players[0]
 
     def test_draw_tile(self) -> None:
         game = CarcassonneGame()

@@ -1,4 +1,4 @@
-"""End-to-end test for a complete Naval Battle game.
+"""End-to-end test for a complete Battleship game.
 
 Plays two complete games from ship placement through firing to the last ship
 being sunk, verifying the winner's ships_remaining counter reaches zero and
@@ -13,10 +13,10 @@ from baize.runtime import GameSession, GridZone
 from baize.transition import apply_action
 
 
-# Minimal Naval Battle definition with two ship types (carrier and destroyer)
+# Minimal Battleship definition with two ship types (carrier and destroyer)
 # so tests complete quickly.  Two ships per player → ships_remaining starts at 2.
 NAVAL_BATTLE_JSON = """{
-    "game": { "name": "Naval Battle", "players": ["player_1", "player_2"], "information": "imperfect" },
+    "game": { "name": "Battleship", "players": ["player_1", "player_2"], "information": "imperfect" },
     "zones": {
         "ocean": { "zone_type": "grid", "dimensions": [10, 10], "per_player": true, "visibility": { "private": "owner" } },
         "target": { "zone_type": "grid", "dimensions": [10, 10], "per_player": true, "visibility": { "private": "owner" } },
@@ -39,7 +39,7 @@ NAVAL_BATTLE_JSON = """{
 
 
 def _make_session() -> GameSession:
-    """Create a Naval Battle session with ships_remaining initialised to 2."""
+    """Create a Battleship session with ships_remaining initialised to 2."""
     definition = GameDefinition.from_json(NAVAL_BATTLE_JSON)
     session = GameSession(definition)
     for player in session.runtime.players.values():

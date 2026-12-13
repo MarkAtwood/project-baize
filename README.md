@@ -208,7 +208,7 @@ the games whose rules are implemented.
 | Battleship™ | Imperfect | Hidden ship placement, multi-cell spans, hit/miss/sunk tracking |
 | Blokus™ | Perfect | 20×20 grid, 21 polyomino shapes, rotation/flip, corner-only adjacency |
 | Bridge | Imperfect | 4-player partnership, auction bidding, dummy hand exposure, trick-taking |
-| Carcassonne™ | Imperfect | 30 tiles with edge matching, meeple placement, city/road/monastery scoring |
+| Carcassonne™ | Imperfect | 72 tiles with edge matching, meeple placement, city/road/monastery/field scoring via WASM extension |
 | Cheat | Imperfect | Face-down plays with a claimed rank; a challenge opens exactly that play and the loser takes the pile |
 | Checkers | Perfect | Hop captures, multi-jump chains, mandatory captures, king promotion |
 | Chess | Perfect | All pieces, castling, en passant, promotion, check/checkmate/stalemate, repetition, 50-move, insufficient material |
@@ -252,7 +252,7 @@ the games whose rules are implemented.
 | Pandemic™ | Imperfect | Cooperative, 12 cities, disease cubes, outbreaks, cure mechanics |
 | Pig | Perfect + random | Push-your-luck dice, multi-action turns, counter-based scoring |
 | Pit™ | Imperfect | Real-time commodity trading. Server-only by design: offers match by arrival and the first bell wins |
-| Polyiamond Placement | Perfect | 486-cell hex triangular grid, D6 symmetry, 22 polyiamond pieces |
+| Blokus Trigon™ | Perfect | 486-cell hex triangular grid, D6 symmetry, 22 polyiamond pieces |
 | Funkenschlag / Power Grid™ | Imperfect | City network graph, auction economy, resource market, Dijkstra path costs |
 | Quarto™ | Perfect | 4×4, opponent chooses your piece, 4-in-a-row by shared property |
 | Red-Black | Imperfect | A secret colour each round, payoff from the counts alone; the one game whose only trust need is an aggregate |
@@ -271,7 +271,6 @@ the games whose rules are implemented.
 | Sushi Go™ | Imperfect | Simultaneous pick, then the whole hand passes to the next player; set-collection scoring over public tableaux |
 | Texas Hold'em | Imperfect | Betting FSM, hand evaluator (7-card best-of-21), server deal/burn/reveal phases, showdown with pot distribution |
 | Ticket to Ride™ | Imperfect | 11-city route network, train card deck, route claiming/scoring, secret destination tickets that score up or down at the end |
-| Tile Kingdoms | Imperfect | Tile placement with edge matching, meeple followers, field scoring via WASM extension |
 | Triangle Dominoes | Imperfect | Triangular tiles on sparse hex grid, edge matching, region scoring |
 | Uno™ | Imperfect | 108-card color-matching, Skip/Reverse/Draw Two/Wild effects, direction reversal, 2-10 players |
 | Werewolf | Imperfect | Night actions with private results (the seer's look), secret lynch ballot, roles revealed on death |
@@ -318,7 +317,7 @@ cd client && npm test
 ## Key Documents
 
 - `DESIGN.md` — Architecture, trust boundaries, prior art analysis, decided and open questions
-- `EXAMPLES.md` — Full schema examples (chess, poker, Tile Kingdoms, Naval Battle, tic-tac-toe)
+- `EXAMPLES.md` — Full schema examples (chess, poker, Carcassonne, Battleship, tic-tac-toe)
 - `COMPONENTS.md` — Standard component registry specification
 - `PRESENTATION.md` — How a game is shown: the declaration both clients read
 - `PRIOR-ART.md` — Survey of 12 existing systems and what Baize borrows from each

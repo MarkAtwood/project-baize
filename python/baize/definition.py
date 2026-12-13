@@ -1474,6 +1474,7 @@ class GameMetadata:
     name: str
     players: Players
     information: InformationTypeLiteral | None = None
+    note: str | None = None
 
     # Keys the schema permits here but this dataclass does not model:
     # see _extra_keys. An attribution notice lives here until typed.
@@ -1489,6 +1490,7 @@ class GameMetadata:
             name=d["name"],
             players=_players_from_raw(d["players"]),
             information=d.get("information"),
+            note=d.get("note"),
             extra=_extra_keys(GameMetadata, d),
         )
 
@@ -1499,6 +1501,8 @@ class GameMetadata:
         }
         if self.information is not None:
             out["information"] = self.information
+        if self.note is not None:
+            out["note"] = self.note
         out.update(self.extra)
         return out
 

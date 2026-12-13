@@ -257,6 +257,11 @@ export interface GameMetadata {
   readonly name: string;
   readonly players: readonly string[] | PlayerRange;
   readonly information?: "perfect" | "imperfect";
+  /**
+   * Prose about the game as a whole: what the definition simplifies, and
+   * what it cannot yet say.
+   */
+  readonly note?: string;
 }
 
 export interface PlayerRange {

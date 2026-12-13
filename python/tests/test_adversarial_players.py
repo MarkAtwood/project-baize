@@ -484,7 +484,7 @@ class TestHiddenStateProbing:
         """Create a session with per-player private zones."""
         data = {
             "game": {
-                "name": "Naval Battle",
+                "name": "Battleship",
                 "players": ["A", "B"],
                 "information": "imperfect",
             },

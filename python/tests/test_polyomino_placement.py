@@ -314,7 +314,8 @@ class PolyominoGame:
 class TestDefinition:
     def test_loads(self) -> None:
         defn = _load_definition()
-        assert defn.game.name == "Polyomino Placement"
+        # Blokus. The file keeps its descriptive name; the game does not.
+        assert defn.game.name == "Blokus"
 
     def test_four_players(self) -> None:
         defn = _load_definition()

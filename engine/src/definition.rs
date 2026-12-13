@@ -44,6 +44,11 @@ pub struct GameMetadata {
     pub players: Players,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub information: Option<InformationType>,
+    /// Prose about the game as a whole: what the definition simplifies, and
+    /// what it cannot yet say. Zones, components, phases, rules and end
+    /// conditions have carried one all along; `game` did not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
     /// Keys the schema permits here but this struct does not model.
     ///
     /// `game` is as permissive as zone, component, phase, rule and

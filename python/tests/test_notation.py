@@ -527,23 +527,23 @@ class TestBackgammonNotation:
 
 
 class TestTileKingdomsNotation:
-    """Tile Kingdoms (Carcassonne-style) notation: pass special move."""
+    """Carcassonne notation: pass special move."""
 
     @staticmethod
-    def _load_tile_kingdoms_def() -> GameDefinition:
+    def _load_carcassonne_def() -> GameDefinition:
         import json
 
-        raw = json.loads((_GAMES_DIR / "tile-kingdoms.json").read_text())
+        raw = json.loads((_GAMES_DIR / "carcassonne.json").read_text())
         return GameDefinition._from_dict(raw)
 
     def test_notation_block_exists(self) -> None:
-        """Load tile-kingdoms.json and verify notation block is present."""
-        defn = self._load_tile_kingdoms_def()
+        """Load carcassonne.json and verify notation block is present."""
+        defn = self._load_carcassonne_def()
         assert defn.notation is not None
         assert "pass" in defn.notation["special_moves"]
 
     def test_parse_special_move_pass(self) -> None:
         """'pass' maps to pass action."""
-        defn = self._load_tile_kingdoms_def()
+        defn = self._load_carcassonne_def()
         result = parse_special_move("pass", defn.notation)
         assert result == {"action_type": "pass"}

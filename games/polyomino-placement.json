@@ -1,14 +1,23 @@
 {
   "$schema": "../schema/game-definition.schema.json",
   "game": {
-    "name": "Polyomino Placement",
-    "players": ["Blue", "Yellow", "Red", "Green"],
-    "information": "perfect"
+    "name": "Blokus",
+    "players": [
+      "Blue",
+      "Yellow",
+      "Red",
+      "Green"
+    ],
+    "information": "perfect",
+    "note": "Blokus, named plainly. The file keeps its descriptive name because the polyomino placement is what the definition exercises, but the game is Blokus and README.md has always listed it as such: a name is not copyrightable (37 CFR 202.1(a)) and naming a game to identify that game is nominative use."
   },
   "zones": {
     "board": {
       "zone_type": "grid",
-      "dimensions": [20, 20],
+      "dimensions": [
+        20,
+        20
+      ],
       "visibility": "public",
       "adjacency": "orthogonal_4",
       "note": "20x20 square grid. Starting corners: Blue(0,0), Yellow(19,0), Red(19,19), Green(0,19)."
@@ -23,7 +32,12 @@
   },
   "turn_order": {
     "type": "round_robin",
-    "players": ["Blue", "Yellow", "Red", "Green"],
+    "players": [
+      "Blue",
+      "Yellow",
+      "Red",
+      "Green"
+    ],
     "actions_per_turn": 1,
     "mandatory": false
   },
@@ -50,6 +64,8 @@
   ],
   "authority": {
     "server_only": [],
-    "client_verifiable": ["place(polyomino, board/cells)"]
+    "client_verifiable": [
+      "place(polyomino, board/cells)"
+    ]
   }
 }

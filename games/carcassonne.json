@@ -6,26 +6,24 @@
       "Red",
       "Blue"
     ],
-    "information": "imperfect"
+    "information": "imperfect",
+    "note": "The base game is 2-5 players in the colours Red, Blue, Green, Yellow and Black. Only two seats are named here because a named seat list means exactly those seats and the schema cannot yet say 2-5 with names: see baize-8bo5. Two-player Carcassonne is a real way to play, so this declares the smallest true configuration rather than a count the seat names contradict."
   },
   "zones": {
     "tile_deck": {
       "zone_type": "ordered_stack",
-      "capacity": 29,
+      "capacity": 71,
       "visibility": "hidden",
       "draw_visibility": "public",
-      "note": "29 remaining tiles (1 start tile pre-placed on the board); server shuffles and draws"
+      "note": "71 remaining tiles of the 72 in the box, the start tile being pre-placed; the server shuffles and draws, and the drawn tile is then public"
     },
     "board": {
       "zone_type": "grid",
-      "dimensions": [
-        20,
-        20
-      ],
       "visibility": "public",
+      "dynamic": true,
       "adjacency": "orthogonal_4",
       "cell_type": "tile_slot",
-      "note": "20x20 grid; start tile placed at center (10,10); tiles placed adjacent to existing tiles with matching edges"
+      "note": "grows as tiles are placed, starting from the one tile at the origin. A fixed 20x20 was wrong: the base game bounds the board only by the tiles in the box."
     },
     "meeple_supply": {
       "zone_type": "set",
@@ -35,16 +33,17 @@
       "note": "each player's unplaced meeples; returned when features complete"
     },
     "score": {
-      "zone_type": "counter",
-      "per_player": true,
+      "zone_type": "track",
       "visibility": "public",
-      "note": "running score for each player"
+      "length": 50,
+      "lanes": "per_player",
+      "note": "scores wrap: points past 50 continue around the track"
     }
   },
   "components": {
     "tile": {
       "owner": "neutral",
-      "count": 30,
+      "count": 72,
       "properties": {
         "edge_types": [
           "city",
@@ -54,20 +53,18 @@
         "has_monastery": false,
         "has_pennant": false
       },
-      "note": "each tile instance has north_edge, east_edge, south_edge, west_edge set to one of: city, road, field; some tiles have monastery or pennant flags"
+      "note": "72 tiles in 24 distinct configurations. Each has north, east, south and west edges typed city, road or field; some carry a monastery or a pennant.",
+      "physical_form": "square_tile"
     },
     "meeple": {
       "owner": "per_player",
       "count": 7,
-      "note": "placed on a feature (city, road, monastery, field) of the tile just placed this turn"
+      "note": "placed on a feature (city, road, monastery, field) of the tile just placed this turn",
+      "physical_form": "meeple"
     }
   },
   "turn_order": {
-    "type": "alternating",
-    "players": [
-      "Red",
-      "Blue"
-    ],
+    "type": "round_robin",
     "actions_per_turn": [
       {
         "draw_tile": 1
@@ -112,7 +109,8 @@
         "cell must be empty",
         "cell must be orthogonally adjacent to at least one placed tile",
         "all edges touching adjacent tiles must match terrain type (city-city, road-road, field-field)"
-      ]
+      ],
+      "note": "edge matching is validated by the WASM module"
     },
     "tile_rotation": {
       "definition": "tiles may be rotated 0, 90, 180, or 270 degrees before placement"
@@ -123,7 +121,8 @@
         "player must have at least one meeple in supply",
         "meeple is placed on the tile just placed this turn",
         "chosen feature (city, road, monastery, field) must not already be occupied by any meeple on connected segments"
-      ]
+      ],
+      "note": "connected feature occupancy needs WASM flood-fill"
     },
     "city_scoring": {
       "trigger": "city feature is completely enclosed",
@@ -143,7 +142,7 @@
     "field_scoring": {
       "trigger": "end of game only",
       "effect": "3 points per completed city adjacent to the field",
-      "note": "fields are scored only at game end; meeples on fields are never returned during play"
+      "note": "fields never return meeples; field adjacency to cities needs WASM analysis"
     },
     "majority_rule": {
       "definition": "when a feature has multiple meeples (via merging), the player(s) with the most meeples score; tied players all receive full points"
@@ -162,6 +161,13 @@
       "name": "tied_scores"
     }
   ],
+  "notation": {
+    "special_moves": {
+      "pass": {
+        "action_type": "pass"
+      }
+    }
+  },
   "authority": {
     "server_only": [
       "shuffle(tile_deck)",

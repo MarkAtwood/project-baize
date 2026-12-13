@@ -141,7 +141,7 @@ of describing itself. The name refers to a preset the client ships, not art
 this definition carries. `plain` is the default and always available: shapes,
 colours and glyphs, with no themed assets to ship or to miss.
 
-The point of a style vocabulary is that 77 games do not need 77 sets of art.
+The point of a style vocabulary is that 78 games do not need 78 sets of art.
 They need about eight families and a tint rule.
 
 ## Interaction: legality is not interaction
@@ -208,7 +208,7 @@ between them they exercise every part of it:
   back, a counter shown but not touched, and a three-step play sequence with
   two optional picks.
 
-The remaining 75 games declare no presentation and render from `plain`.
+The remaining 74 games declare no presentation and render from `plain`.
 
 ## What this does not do
 

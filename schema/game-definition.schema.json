@@ -418,6 +418,10 @@
             "imperfect"
           ],
           "description": "Whether all game state is visible to all players."
+        },
+        "note": {
+          "type": "string",
+          "description": "Prose about the game as a whole: what the definition simplifies, and what it cannot yet say. Zones, components, phases, rules and end conditions have carried one all along; game did not."
         }
       }
     },
