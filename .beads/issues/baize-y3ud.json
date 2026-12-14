@@ -1,0 +1,12 @@
+{
+  "id": "baize-y3ud",
+  "title": "players: named seats with a variable count",
+  "description": "game.players takes either a list of seat names or a {min, max} range, and nothing can say \"these named seats, of which any N may be present\". 18 games declare a range and get generated names (player_0, player_1); games with named seats get exactly those seats and no fewer.\n\nCarcassonne is the clear case and currently cites baize-8bo5 for it, which is wrong: 8bo5 is the factions decision and this is not a factions problem. Carcassonne's base game is 2-5 in Red, Blue, Green, Yellow and Black. Naming all five would mean a five-player-only game; naming two means a two-player-only one. It declares two seats and records the real range in game.note, which is honest and unchecked.\n\nRoot has the same shape for a different reason: four factions, playable with two or three of them.\n\nWorth noting what the range form costs a definition that takes it, because it is the reason games with real colours do not: a range generates player_0 through player_n, so every rule, zone override and test that wanted to say \"Red\" loses the name. Carcassonne was briefly changed to {min: 2, max: 5} and it broke about 25 test references for exactly this reason.\n\nThe shape that would fix it is a named list with a minimum -- the names are the seats that may be filled, in order, and a table seats the first N. That is a small schema change and a smaller engine one, since the runtime already takes a seat list. What needs thought is whether seat order is significant (Carcassonne: no, Root: yes, since factions have a fixed turn order) and whether a game can say which seats are mandatory.\n",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-14T00:56:16.550486838Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-14T00:56:16.550486838Z"
+}

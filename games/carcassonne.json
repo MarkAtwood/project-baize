@@ -7,7 +7,7 @@
       "Blue"
     ],
     "information": "imperfect",
-    "note": "The base game is 2-5 players in the colours Red, Blue, Green, Yellow and Black. Only two seats are named here because a named seat list means exactly those seats and the schema cannot yet say 2-5 with names: see baize-8bo5. Two-player Carcassonne is a real way to play, so this declares the smallest true configuration rather than a count the seat names contradict."
+    "note": "The base game is 2-5 players in the colours Red, Blue, Green, Yellow and Black. Only two seats are named here because a named seat list means exactly those seats and the schema cannot yet say 2-5 with names: see baize-y3ud. Two-player Carcassonne is a real way to play, so this declares the smallest true configuration rather than a count the seat names contradict."
   },
   "zones": {
     "tile_deck": {

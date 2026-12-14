@@ -613,13 +613,13 @@ class TestDefinition:
     def test_two_named_seats_and_the_reason_for_only_two(self) -> None:
         # The base game is 2-5 in five colours. A named seat list means
         # exactly those seats and the schema cannot yet say 2-5 with names
-        # (baize-8bo5), so this declares the smallest true configuration and
+        # (baize-y3ud), so this declares the smallest true configuration and
         # records the rest in a note rather than asserting a count the seat
         # names contradict.
         defn = _load_definition()
         assert defn.game.players == ["Red", "Blue"]
         assert "2-5" in defn.game.note
-        assert "baize-8bo5" in defn.game.note
+        assert "baize-y3ud" in defn.game.note
 
     def test_imperfect_information(self) -> None:
         defn = _load_definition()

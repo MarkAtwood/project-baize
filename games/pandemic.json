@@ -6,7 +6,8 @@
       "medic",
       "scientist"
     ],
-    "information": "imperfect"
+    "information": "imperfect",
+    "note": "Two of the real game's seven roles, each with the power its name carries. Pandemic is cooperative and the roles are dealt from a pool larger than the seat count, which this definition does not express: it fixes two seats and gives each the role its name says. Pool asymmetry -- which roles are in play, and which seat drew which -- is baize-8bo5."
   },
   "zones": {
     "board": {
@@ -293,6 +294,21 @@
     "epidemic": {
       "trigger": "epidemic card drawn from player deck",
       "effect": "increase infection rate; infect bottom card of infection deck at 3 cubes; shuffle infection discard on top of infection deck"
+    },
+    "medic_treat": {
+      "action": "remove(disease_cube, current_city)",
+      "constraint": "actor is medic",
+      "effect": "remove every cube of the chosen colour from current_city, not one",
+      "definition": "The Medic removes all cubes of one colour from the city rather than one, and removes cubes of a cured disease merely by entering a city. This is what the 'treat' rule would say if a rule could vary by seat; it is a separate rule naming the seat instead, as fury-of-dracula names dracula and scotland-yard names mr_x. The seat names 'medic' and 'scientist' appeared in game.players and nowhere else until this was written, so the asymmetry the names promised was in the roster and not in the rules."
+    },
+    "scientist_discover_cure": {
+      "action": "discard(4 same-color city_cards) AND place(cure_marker)",
+      "requires": [
+        "actor is scientist",
+        "player at any research station city",
+        "4 city cards of same color in hand"
+      ],
+      "definition": "The Scientist cures with four cards where every other role needs five. Written as its own rule for the same reason as medic_treat: the base rule cannot carry a per-seat number."
     }
   },
   "library": {
