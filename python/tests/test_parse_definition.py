@@ -198,7 +198,7 @@ POKER_IMPERFECT = """{
         }
     ],
     "authority": {
-        "server_only": ["shuffle(deck)", "deal(deck, hand)", "burn(deck, discard)", "reveal(deck, community)"],
+        "server_only": ["shuffle(deck)", "deal(deck, hand)", "burn(deck, discard)", "reveal(deck, community)"], "classes": {"hidden_state": ["shuffle(deck)", "deal(deck, hand)", "burn(deck, discard)", "reveal(deck, community)"]},
         "client_verifiable": ["fold()", "check()", "call()", "raise(amount)", "hand_comparison()"],
         "parameters": ["amount"]
     }

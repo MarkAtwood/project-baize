@@ -1,0 +1,22 @@
+{
+  "id": "baize-r6s5",
+  "title": "server_action: game-specific names that no executor has",
+  "description": "Nineteen phase `server_action` declarations name a verb that is neither one\nthe transition function runs nor one baize-xy2t routed to the room. They are\ngame-specific composites, and most decompose into the primitives:\n\n  clue        select_envelope(suspect_card, weapon_card, room_card, envelope)\n              three deals into the envelope\n  dominion    build_starting_decks(supply, deck)        deals from the supply\n  pandemic    draw_player_cards(2)                      draw(player_deck, hand, 2)\n  pandemic    draw_infection_cards(infection_deck, board)  a draw\n  skip-bo     flip_top(stockpile, to:each_player)       a reveal\n  mahjong     reserve(wall, dead_wall, count:14)        a 14-count move\n  indian-poker deal_to_forehead(1)                      a deal, odd visibility\n  azul        fill_factories(bag, factory_1..factory_5, count:4)  deals, and\n              that range syntax is in no grammar\n  scotland-yard place(mr_x_token, mr_x_position)        a move\n  fury        place_hidden(dracula_token, dracula_position)  a move\n\nand some do not, because they are not moves at all:\n\n  sushi-go    pass_hands(clockwise)          a rotation of every hand at once\n  red-black   tally_choices                  a secret aggregate\n  mafia-de-cuba fill_box(diamonds, roles) / count_returned\n  werewolf    announce_deaths(graveyard)\n  zendo       mark_koan\n  indian-poker reveal_all\n\nThis is baize-afkd's job done once more, a layer down: afkd made one\noperation have one spelling in the authority lists, and this would make a\nphase name operations the engine can act on. Do it per game, not by pattern,\nbecause the two groups above need opposite treatment -- the first wants\nrewriting into primitives, the second wants either a real implementation or\nan admission in the schema that some server actions are not the transition\nfunction's to run, which baize-xy2t has already written down for shuffle.\n\nLeft out of baize-xy2t deliberately. That issue settled who runs what and\nfixed the two declarations that were outright malformed -- azul had prose\nwhere a declaration goes, love-letter had prose inside an argument list --\nbut decomposing nineteen composites is a semantic judgement per game and\nwants its own pass.\n",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-14T21:26:45.012500745Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-14T21:26:45.012500745Z",
+  "dependencies": [
+    {
+      "issue_id": "baize-r6s5",
+      "depends_on_id": "baize-xy2t",
+      "type": "blocks",
+      "created_at": "2026-12-14T21:26:53.49484465Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

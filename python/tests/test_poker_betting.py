@@ -66,7 +66,7 @@ POKER_JSON = """{
         { "result": "win", "condition": "false", "name": "never" }
     ],
     "authority": {
-        "server_only": ["shuffle(deck)"],
+        "server_only": ["shuffle(deck)"], "classes": {"hidden_state": ["shuffle(deck)"]},
         "client_verifiable": ["fold()", "check()", "call()", "raise(amount)"],
         "parameters": ["amount"]
     }

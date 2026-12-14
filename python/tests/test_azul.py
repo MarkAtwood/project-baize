@@ -494,8 +494,12 @@ class TestDefinition:
         defn = _load_definition()
         cv = defn.authority.client_verifiable
         assert "draft(factory_or_center, color, pattern_row)" in cv
-        assert "adjacency_scoring" in cv
         assert "floor_penalty_calculation" in cv
+        # adjacency_scoring is wasm_required and only there. It used to be in
+        # both lists, which claimed a client could check what it needs a module
+        # to compute; baize-afkd removed the duplicate.
+        assert "adjacency_scoring" not in cv
+        assert "adjacency_scoring" in defn.authority.wasm_required
 
     def test_authority_wasm_required(self) -> None:
         defn = _load_definition()

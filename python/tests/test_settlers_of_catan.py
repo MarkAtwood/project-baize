@@ -388,6 +388,7 @@ class TestDefinition:
         assert "shuffle(development_deck)" in defn.authority.server_only
         assert "hidden_victory_points" in defn.authority.server_only
         assert set(defn.authority.client_verifiable) == {
+            "distribute_resources(roll_result)",
             "build_road(vertex_a, vertex_b)",
             "build_settlement(vertex)",
             "trade(resource_give, resource_want)",

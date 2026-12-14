@@ -1269,6 +1269,55 @@ class ParsedServerAction:
     keyword: dict[str, str]
 
 
+#: Verbs this function runs: component moves over an order already fixed.
+_PURE_VERBS = frozenset({"deal", "draw", "burn", "reveal"})
+
+#: Verbs that belong to the room, and what in the room has them.
+#:
+#: A phase's ``server_action`` names work at the trust boundary, and the
+#: boundary has more than one executor. This module is the pure one. Shuffling,
+#: cutting and rolling need the committed seed the room draws when it opens
+#: (see :mod:`baize.commitment`, and ``shuffle_zone`` in the server's vault),
+#: because a ``(state, action) -> (state, events)`` function that reached for
+#: randomness would stop being replayable from its own event log, which is what
+#: the cross-implementation vectors and the tournament hash chain rest on.
+#: Informing a subset needs the delivery layer, since a pure function returns
+#: events to everyone or to no one.
+#:
+#: So a declaration naming one of these is not a mistake and must not be
+#: rejected: it is a routing fact, and this map exists so the error says which
+#: way to route rather than calling a well-known verb unknown.
+_RUN_ELSEWHERE: dict[str, str] = {
+    "shuffle": "the committed seed the room holds",
+    "cut": "the committed seed the room holds",
+    "roll": "the committed seed the room holds",
+    "inform_spies": "the delivery layer, which can write to a subset of players",
+    "inform_merlin": "the delivery layer, which can write to a subset of players",
+    "inform_pack": "the delivery layer, which can write to a subset of players",
+    "wasm": "the game's WASM module",
+}
+
+
+def _count_of(parsed: ParsedServerAction, action_str: str) -> int:
+    """How many components to move, as an integer.
+
+    A ``count:`` naming a parameter rather than a number cannot be resolved
+    here: Scrabble's ``draw(tile_bag, rack, count:tiles_played)`` depends on
+    how many tiles that player just played, which is state this function is
+    given but the declaration does not say how to read. Raising names the
+    parameter instead of letting ``int()`` raise ``ValueError`` from inside a
+    transition.
+    """
+    raw = parsed.keyword.get("count", "1")
+    if not raw.isdigit():
+        raise IllegalActionError(
+            f"server action {action_str!r} has count {raw!r}, which is not a "
+            "number. A count naming a parameter has to be resolved against "
+            "state before the action is executed."
+        )
+    return int(raw)
+
+
 def parse_server_action(action_str: str) -> ParsedServerAction:
     """Parse a server action string like ``deal(deck, hand, count:2, to:each_player)``.
 
@@ -1293,6 +1342,14 @@ def parse_server_action(action_str: str) -> ParsedServerAction:
                 keyword[key.strip()] = val.strip()
             else:
                 positional.append(part)
+    # A trailing all-digit positional is the count. `deal(draw_deck, hand, 2)`
+    # is the form documented in docs/design.md and used by ten declarations,
+    # and dropping it was not harmless: coup dealt one influence instead of
+    # two, pit nine commodities became one, and Ticket to Ride handed out one
+    # destination ticket instead of two. An explicit `count:` wins, so a
+    # declaration carrying both is not silently reinterpreted.
+    if positional and positional[-1].isdigit():
+        keyword.setdefault("count", positional.pop())
     return ParsedServerAction(verb=verb, positional=positional, keyword=keyword)
 
 
@@ -1352,18 +1409,35 @@ def execute_server_action(session: GameSession, action_str: str) -> list[GameEve
       - ``deal(src, dst, count:N)`` — deal N cards from src to active player's dst
       - ``burn(src, dst, count:N)`` — move N cards from src to shared dst zone
       - ``reveal(src, dst, count:N)`` — move N cards from src to shared dst zone
+      - ``draw(src, dst, count:N)`` — the same as ``deal``; a draw is a deal to
+        one player, and ``draw(tile_bag, rack, count:7, to:each_player)`` in
+        Scrabble's setup is a deal to all of them
+
+    Every one of these moves components between zones given an order that is
+    already fixed, which is all a ``(state, action) -> (state, events)``
+    function can do without a seed. A verb needing the seed, or needing to
+    write to a subset of players, belongs to the room instead; see
+    :data:`_RUN_ELSEWHERE` for what that means and why naming one here is a
+    routing fact rather than a mistake.
     """
     parsed = parse_server_action(action_str)
     events: list[GameEvent] = []
 
-    if parsed.verb == "deal":
+    if (owner := _RUN_ELSEWHERE.get(parsed.verb.split(":")[0])) is not None:
+        raise IllegalActionError(
+            f"server action {action_str!r} is not this function's to run: "
+            f"{parsed.verb!r} needs {owner}. The declaration is not wrong; "
+            "the pure transition function is not what executes it."
+        )
+
+    if parsed.verb in ("deal", "draw"):
         if len(parsed.positional) < 2:
             raise IllegalActionError(
-                f"deal requires at least src and dst zones, got: {action_str!r}"
+                f"{parsed.verb} requires at least src and dst zones, got: {action_str!r}"
             )
         src_name = parsed.positional[0]
         dst_name = parsed.positional[1]
-        count = int(parsed.keyword.get("count", "1"))
+        count = _count_of(parsed, action_str)
         to = parsed.keyword.get("to")
 
         if to == "each_player":
@@ -1409,7 +1483,7 @@ def execute_server_action(session: GameSession, action_str: str) -> list[GameEve
             )
         src_name = parsed.positional[0]
         dst_name = parsed.positional[1]
-        count = int(parsed.keyword.get("count", "1"))
+        count = _count_of(parsed, action_str)
         dst = _resolve_zone(session, dst_name)
         for _ in range(count):
             cid = _pop_from_stack(session, src_name)
@@ -1431,7 +1505,7 @@ def execute_server_action(session: GameSession, action_str: str) -> list[GameEve
             )
         src_name = parsed.positional[0]
         dst_name = parsed.positional[1]
-        count = int(parsed.keyword.get("count", "1"))
+        count = _count_of(parsed, action_str)
         dst = _resolve_zone(session, dst_name)
         for _ in range(count):
             cid = _pop_from_stack(session, src_name)
@@ -1449,7 +1523,13 @@ def execute_server_action(session: GameSession, action_str: str) -> list[GameEve
             session.runtime.sequence += 1
 
     else:
-        raise IllegalActionError(f"unknown server action verb: {parsed.verb!r}")
+        raise IllegalActionError(
+            f"unknown server action verb: {parsed.verb!r}. It is neither one this "
+            f"function runs ({', '.join(sorted(_PURE_VERBS))}) nor one listed in "
+            "_RUN_ELSEWHERE as belonging to the room, so either it is a typo or "
+            "it is a game-specific name that should be spelled as the primitives "
+            "it composes."
+        )
 
     return events
 

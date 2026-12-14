@@ -1339,6 +1339,8 @@ class Authority:
         disagreeing with the entries; deriving the membership instead of
         declaring it removed the possibility.
         """
+        from baize.error import ValidationError
+
         owner: dict[str, str] = {}
         for cls, entries in self.classes.items():
             if cls not in TRUST_CLASSES:

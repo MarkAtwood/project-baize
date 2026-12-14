@@ -91,7 +91,7 @@ TWO_PLAYER_JSON = """{
         { "result": "win", "condition": "false", "name": "showdown" }
     ],
     "authority": {
-        "server_only": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"],
+        "server_only": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"], "classes": {"hidden_state": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"]},
         "client_verifiable": ["fold()", "check()", "call()", "raise(amount)", "hand_comparison()"],
         "parameters": ["amount"]
     }
@@ -142,7 +142,7 @@ FOUR_PLAYER_JSON = """{
         { "result": "win", "condition": "false", "name": "showdown" }
     ],
     "authority": {
-        "server_only": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"],
+        "server_only": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"], "classes": {"hidden_state": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"]},
         "client_verifiable": ["fold()", "check()", "call()", "raise(amount)"],
         "parameters": ["amount"]
     }
@@ -598,3 +598,148 @@ class TestParseServerAction:
         assert p.verb == "deal"
         assert p.positional == ["deck", "hand"]
         assert p.keyword == {"count": "2"}
+
+
+# ===========================================================================
+# Which executor a server_action belongs to
+# ===========================================================================
+
+
+class TestPositionalCountIsTheCount:
+    """`deal(draw_deck, hand, 2)` dealt one card, silently.
+
+    The trailing positional count is the form `docs/design.md` documents and
+    ten declarations use, and the parser was dropping it on the floor: every
+    one of them fell back to the default of 1. Three games were wrong as a
+    result -- Coup dealt one influence instead of two, Pit one commodity
+    instead of nine, Ticket to Ride one destination ticket instead of two --
+    and nothing failed, because dealing fewer cards than intended is still a
+    legal deal.
+    """
+
+    def test_trailing_integer_is_read_as_count(self) -> None:
+        p = parse_server_action("deal(court_deck, influence, 2)")
+        assert p.positional == ["court_deck", "influence"]
+        assert p.keyword == {"count": "2"}
+
+    def test_an_explicit_count_wins(self) -> None:
+        """A declaration carrying both is not silently reinterpreted."""
+        p = parse_server_action("deal(deck, hand, count:3, 2)")
+        assert p.keyword["count"] == "3"
+
+    def test_a_lone_integer_is_still_the_count(self) -> None:
+        p = parse_server_action("set_aside(1)")
+        assert p.positional == []
+        assert p.keyword == {"count": "1"}
+
+    def test_a_zone_named_like_a_number_is_not_taken(self) -> None:
+        """Only an all-digit argument is a count; factory_1 is a zone."""
+        p = parse_server_action("fill_factories(bag, factory_1)")
+        assert p.positional == ["bag", "factory_1"]
+        assert "count" not in p.keyword
+
+
+class TestDrawIsDeal:
+    """A draw is a deal, and was the one pure verb left unimplemented.
+
+    The engine ran deal, burn and reveal -- three moves over an order already
+    fixed -- and refused draw, which is the same move. Scrabble's setup draws
+    to every player and Dominion's cleanup draws to one, which are exactly
+    deal's two forms.
+    """
+
+    def test_draw_moves_cards_to_one_player(self) -> None:
+        session = _four_player_session()
+        _make_deck(session)
+        _shuffle_deck(session)
+        deck = session.runtime.zones["deck"]
+        assert isinstance(deck, StackZone)
+
+        events = execute_server_action(session, "draw(deck, hand, count:2)")
+
+        assert len(events) == 2
+        assert deck.count() == 50
+
+    def test_draw_to_each_player_goes_round(self) -> None:
+        session = _four_player_session()
+        _make_deck(session)
+        _shuffle_deck(session)
+        deck = session.runtime.zones["deck"]
+        assert isinstance(deck, StackZone)
+
+        execute_server_action(session, "draw(deck, hand, count:1, to:each_player)")
+
+        assert deck.count() == 48
+
+    def test_draw_with_a_positional_count(self) -> None:
+        """Dominion's cleanup is draw(deck, hand, 5), and drew one."""
+        session = _two_player_session()
+        _make_deck(session)
+        _shuffle_deck(session)
+        deck = session.runtime.zones["deck"]
+        assert isinstance(deck, StackZone)
+
+        execute_server_action(session, "draw(deck, hand, 5)")
+
+        assert deck.count() == 47
+
+
+class TestAVerbThisFunctionDoesNotOwn:
+    """Shuffling is not unknown; it is not this function's to run.
+
+    A phase's server_action names work at the trust boundary, and the boundary
+    has more than one executor. This one is pure, so it moves components over
+    an order already fixed. The seed that fixes the order belongs to the room,
+    which committed to it before anyone acted, and a transition function that
+    reached for randomness would stop being replayable from its own event log
+    -- which the cross-implementation vectors and the tournament hash chain
+    both rest on. Reporting that as an unknown verb told a reader the
+    declaration was wrong, when it is the routing that needed saying.
+    """
+
+    def test_shuffle_names_the_room_not_a_typo(self) -> None:
+        session = _two_player_session()
+        _make_deck(session)
+        with pytest.raises(IllegalActionError) as exc:
+            execute_server_action(session, "shuffle(deck)")
+        message = str(exc.value)
+        assert "not this function's to run" in message
+        assert "committed seed" in message
+        assert "unknown" not in message
+
+    def test_informing_a_subset_names_the_delivery_layer(self) -> None:
+        session = _two_player_session()
+        _make_deck(session)
+        with pytest.raises(IllegalActionError) as exc:
+            execute_server_action(session, "inform_spies(role)")
+        assert "delivery layer" in str(exc.value)
+
+    def test_a_wasm_action_names_the_module(self) -> None:
+        session = _two_player_session()
+        _make_deck(session)
+        with pytest.raises(IllegalActionError) as exc:
+            execute_server_action(session, "wasm:score_placed_tile(board)")
+        assert "WASM module" in str(exc.value)
+
+    def test_a_verb_no_executor_has_still_reads_as_unknown(self) -> None:
+        """A game-specific composite is a different problem from a routing one."""
+        session = _two_player_session()
+        _make_deck(session)
+        with pytest.raises(IllegalActionError) as exc:
+            execute_server_action(session, "tally_choices(votes)")
+        message = str(exc.value)
+        assert "unknown server action verb" in message
+        assert "primitives it composes" in message
+
+
+class TestACountThatIsNotANumber:
+    def test_a_parameter_count_names_itself(self) -> None:
+        """Scrabble draws count:tiles_played, which is state, not a number.
+
+        It used to reach int() and raise ValueError from inside a transition.
+        """
+        session = _two_player_session()
+        _make_deck(session)
+        with pytest.raises(IllegalActionError) as exc:
+            execute_server_action(session, "draw(deck, hand, count:tiles_played)")
+        assert "tiles_played" in str(exc.value)

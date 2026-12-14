@@ -175,7 +175,7 @@ def test_per_player_zones() -> None:
         },
         "turn_order": { "type": "round_robin" },
         "end_conditions": [{ "result": "win", "condition": "hand_empty" }],
-        "authority": { "server_only": ["deal"], "client_verifiable": ["play_card"] }
+        "authority": { "server_only": ["deal"], "classes": {"hidden_state": ["deal"]}, "client_verifiable": ["play_card"] }
     }"""
     definition = GameDefinition.from_json(card_game_json)
     session = GameSession(definition)

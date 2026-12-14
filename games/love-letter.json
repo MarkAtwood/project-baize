@@ -204,11 +204,11 @@
       "name": "setup",
       "server_action": [
         "shuffle(deck)",
-        "set_aside(1)",
-        "burn_face_up(3 at two players)",
+        "set_aside(deck, aside, 1)",
+        "burn_face_up(deck, burned, count:3)",
         "deal(deck, hand, 1)"
       ],
-      "note": "Three different fates for a card at setup: dealt privately, set aside unseen, or revealed to everyone."
+      "note": "Three different fates for a card at setup: dealt privately, set aside unseen, or revealed to everyone. The three face-up cards are the two-player rule; at three or more there are none, which the count cannot say and this note has to."
     },
     {
       "name": "turn",

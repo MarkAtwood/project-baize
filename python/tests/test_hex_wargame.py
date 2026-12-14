@@ -359,13 +359,21 @@ class TestPhaseStructure:
         expected = ["reinforcement", "movement", "combat", "exploitation", "supply"]
         assert names == expected, f"expected phases {expected}, got {names}"
 
-    def test_reinforcement_has_server_action(self) -> None:
+    def test_reinforcement_is_the_players_action(self) -> None:
+        """Not a server action, though a server will be the one to run it.
+
+        A ``server_action`` says the work needs the trust boundary, and this
+        does not: the board is open and the player chooses the hexes. It was
+        declared as one, which is what kept ``place_reinforcements`` in
+        ``server_only`` until baize-6w6y asked what class of trust it needed.
+        """
         defn = _load_game()
         reinf = defn.phases[0]
         assert reinf.name == "reinforcement"
-        assert reinf.server_action == "place_reinforcements", (
-            f"reinforcement phase server_action should be 'place_reinforcements', "
-            f"got {reinf.server_action!r}"
+        assert reinf.server_action is None
+        assert reinf.action == "place_reinforcements", (
+            f"reinforcement phase action should be 'place_reinforcements', "
+            f"got {reinf.action!r}"
         )
 
     def test_movement_phase_action(self) -> None:
@@ -632,11 +640,17 @@ class TestAuthorityModel:
         assert "resolve_combat" not in defn.authority.server_only
         assert "crt_lookup" in defn.authority.wasm_required
 
-    def test_server_only_includes_reinforcements(self) -> None:
+    def test_reinforcement_placement_needs_no_trust(self) -> None:
+        """Placing reinforcements is the player's own move, on an open board.
+
+        It sat in ``server_only`` because the server happened to run it, which
+        is the same mistake ``resolve_combat`` above was making. Requiring each
+        trusted operation to name a class of trust is what caught it: needing
+        none is not a class.
+        """
         defn = _load_game()
-        assert "place_reinforcements" in defn.authority.server_only, (
-            "place_reinforcements should be in server_only"
-        )
+        assert "place_reinforcements" not in defn.authority.server_only
+        assert "place_reinforcements" in defn.authority.client_verifiable
 
     def test_wasm_required_includes_crt(self) -> None:
         defn = _load_game()
@@ -688,14 +702,15 @@ class TestAuthorityModel:
 
     def test_server_only_count(self) -> None:
         defn = _load_game()
-        assert len(defn.authority.server_only) == 2, (
-            f"expected 2 server_only entries, got {len(defn.authority.server_only)}"
+        # The die roll, and nothing else. Everything on this board is open.
+        assert len(defn.authority.server_only) == 1, (
+            f"expected 1 server_only entry, got {len(defn.authority.server_only)}"
         )
 
     def test_client_verifiable_count(self) -> None:
         defn = _load_game()
-        assert len(defn.authority.client_verifiable) == 3, (
-            f"expected 3 client_verifiable entries, got {len(defn.authority.client_verifiable)}"
+        assert len(defn.authority.client_verifiable) == 4, (
+            f"expected 4 client_verifiable entries, got {len(defn.authority.client_verifiable)}"
         )
 
     def test_wasm_required_count(self) -> None:

@@ -1111,7 +1111,7 @@
               }
             }
           ],
-          "description": "Server-initiated actions at the start of this phase."
+          "description": "Work at the trust boundary that this phase begins with, which is not all run by the same thing. A move of components over an order that is already fixed -- deal, draw, burn, reveal -- is run by the engine's transition function, because a pure (state, action) -> (state, events) function can do it. Shuffling, cutting and rolling are run by the room, which holds the seed it committed to when it opened: a transition function that reached for randomness would stop being replayable from its own event log, and the cross-implementation vectors and the tournament hash chain rest on that replay. Informing a subset of players is run by the delivery layer, since a pure function returns its events to everyone or to no one. A wasm: prefix names the game's module. So naming shuffle here is a routing fact and not a mistake, and the engine says which way to route rather than calling the verb unknown. Every verb a phase names must also appear in authority.server_only, or in authority.wasm_required for a wasm: action."
         },
         "action": {
           "type": "string",

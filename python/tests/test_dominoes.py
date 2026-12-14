@@ -383,7 +383,10 @@ class TestDefinition:
 
     def test_authority_shuffle_is_server_only(self) -> None:
         defn = _load_game()
-        assert "shuffle_and_deal" in defn.authority.server_only
+        # Two operations, not one word: baize-afkd decomposed shuffle_and_deal
+        # because a transport opens a shuffle and a deal separately.
+        assert "shuffle(boneyard)" in defn.authority.server_only
+        assert "deal(boneyard, hand)" in defn.authority.server_only
 
     def test_authority_play_is_client_verifiable(self) -> None:
         defn = _load_game()

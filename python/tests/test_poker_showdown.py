@@ -103,7 +103,7 @@ TWO_PLAYER_JSON = """{
         { "result": "win", "condition": "false", "name": "showdown" }
     ],
     "authority": {
-        "server_only": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"],
+        "server_only": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"], "classes": {"hidden_state": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"]},
         "client_verifiable": ["fold()", "check()", "call()", "raise(amount)", "hand_comparison()"],
         "parameters": ["amount"]
     }
@@ -154,7 +154,7 @@ THREE_PLAYER_JSON = """{
         { "result": "win", "condition": "false", "name": "showdown" }
     ],
     "authority": {
-        "server_only": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"],
+        "server_only": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"], "classes": {"hidden_state": ["shuffle(deck)", "deal(deck,hand)", "burn(deck,discard)", "reveal(deck,community)"]},
         "client_verifiable": ["fold()", "check()", "call()", "raise(amount)"],
         "parameters": ["amount"]
     }

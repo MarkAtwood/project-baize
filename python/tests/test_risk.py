@@ -316,8 +316,8 @@ class TestDefinition:
 
     def test_authority_sections(self) -> None:
         defn = _load_definition()
-        assert "roll_dice(attack)" in defn.authority.server_only
-        assert "roll_dice(defend)" in defn.authority.server_only
+        assert "roll(attack)" in defn.authority.server_only
+        assert "roll(defend)" in defn.authority.server_only
         # Territory cards are dealt privately, so the deal joins the dice
         # as something a player cannot do for themselves.
         assert "shuffle(card_deck)" in defn.authority.server_only

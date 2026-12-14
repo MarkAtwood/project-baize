@@ -161,9 +161,12 @@
     },
     {
       "name": "prepare_next_round",
-      "server_action": "if bag empty, refill from box_lid and shuffle",
+      "server_action": [
+        "refill_bag(box_lid, bag)",
+        "shuffle(bag)"
+      ],
       "resolve": "reset floor lines, check end condition",
-      "note": "If any player completed a horizontal wall row, game ends after final scoring. Otherwise start new round."
+      "note": "If any player completed a horizontal wall row, game ends after final scoring. Otherwise start new round. The refill happens only when the bag is empty, which the rule end_of_round states and a server_action cannot: the list has no conditional form, so the condition lives with the rule and the phase names the two operations it entails."
     }
   ],
   "library": {
