@@ -1,0 +1,22 @@
+{
+  "id": "baize-ivz2",
+  "title": "Delete the chess vocabulary nothing executes",
+  "description": "castle and en_passant are declared in ActionType in both engines, Action carries a side field typed CastleSide (kingside | queenside), and the schema's move primitive enum lists castle. Neither engine's transition code references any of it: grep ActionType::Castle and ActionType::EnPassant over engine/src returns nothing, and the Python transition has no \"castle\" or \"en_passant\" branch.\n\ngames/chess.json, the one game this was named for, does not use it either. Chess declares rules named castling and en_passant and expresses both through them.\n\nSo this is the cheapest child of the epic: it is not a rename, it is a deletion. Nothing can break, because nothing calls it and no game emits it.\n\nWhat to remove: ActionType::Castle, ActionType::EnPassant and the castle/en_passant members of ActionTypeLiteral; Action.side and the CastleSide type in both engines; \"castle\" from the move primitive enum in the schema; \"kingside\"/\"queenside\" from the schema's side enum. Check schema/move-action.schema.json for the same names.\n\nKeep promote. It has engine implementation and names a family (chess, shogi, checkers) rather than one game, though whether \"promote\" or a general \"replace a component with another\" is the right name belongs to the rename pass, not here.\n",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-14T00:41:02.717086664Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-14T00:41:02.717086664Z",
+  "dependencies": [
+    {
+      "issue_id": "baize-ivz2",
+      "depends_on_id": "baize-88tk",
+      "type": "parent-child",
+      "created_at": "2026-12-14T00:41:05.270540937Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

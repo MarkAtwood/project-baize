@@ -55,7 +55,7 @@
         "private": "werewolves"
       },
       "per_player": false,
-      "note": "The pack's choice for the night, agreed among the wolves and hidden from the village until morning."
+      "note": "The pack's choice for the night, agreed among the wolves and hidden from the village until morning. Private to the werewolves group, so the engine serves it to nobody and does not publish its size: between an empty zone and a chosen victim the difference is one component, and that difference is whether the pack has acted yet."
     },
     "lynch_vote": {
       "zone_type": "single_slot",

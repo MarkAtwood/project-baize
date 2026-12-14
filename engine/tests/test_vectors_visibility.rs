@@ -152,7 +152,7 @@ fn every_shared_vector_case_holds() {
 
     let cases = vectors["test_cases"].as_array().expect("test_cases");
     assert!(
-        cases.len() >= 17,
+        cases.len() >= 22,
         "the vectors were unexecuted long enough for a copy of the filter to \
          drift unnoticed; adding a case without running it should fail",
     );

@@ -1,0 +1,22 @@
+{
+  "id": "baize-041z",
+  "title": "Rust has no showdown: poker resolution is Python-only",
+  "description": "python/baize/poker.py (144 lines, hand ranking), showdown.py (231, showdown resolution) and betting.py (70, the betting round state machine) have no Rust equivalent. The Python engine can resolve a showdown and the Rust engine cannot.\n\nThis is the same class of defect as baize-qlt1, where the Python filter lacked the Rust engine's cell-level fog: the two engines are documented as feature-parallel, a game in the corpus needs the feature, and one engine does not have it. It is larger than the fog gap at 445 lines, and it is in the opposite direction.\n\nTwo questions have to be answered before any of it is written, and they are why this is filed rather than done.\n\nFirst, whether hand ranking belongs in the engine at all. It is exactly what DESIGN.md decision 7 describes as the WASM tier's remaining job -- computed scoring. felt/ already ships a poker example extension. If a showdown is a Felt extension then neither engine needs it and the Python modules are the thing to move, not the thing to copy.\n\nSecond, whether these are poker modules or general ones. A betting round is a general construct (see the sibling bead on the betting action names). A hand evaluator over (rank, suit) tuples with a five-of-seven selector is specific to one family of games, but a large family: every poker variant, and with a different ranking table, several climbing and trick-taking games.\n\nNote that the naming is the smaller half here. mental_poker.rs is fine -- that is the cryptographic problem's name, from Shamir-Rivest-Adleman 1979, not the game -- but poker.py, showdown.py and betting.py name a game in the package's module namespace, which is the surface a reader of the API sees first.\n",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "bug",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-14T00:41:27.585936701Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-14T00:41:27.585936701Z",
+  "dependencies": [
+    {
+      "issue_id": "baize-041z",
+      "depends_on_id": "baize-88tk",
+      "type": "parent-child",
+      "created_at": "2026-12-14T00:41:27.923690702Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

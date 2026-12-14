@@ -70,39 +70,43 @@ In trusted-server mode the server holds all state and filters per
 recipient. **An MLS group has no filter**: every member reads everything in
 the GroupContext. So each visibility form becomes a distinct cryptographic
 obligation, and the schema already distinguishes very nearly the right set.
-Across the 77 game definitions:
+Across the 78 game definitions:
 
 | `zones[*].visibility` | Count | MLS binding |
 |---|---|---|
-| `public` | 272 | Group state. No component. |
-| `hidden` | 46 | Profile 3 positions that are never dealt. |
-| `{private: owner}` | 51 | Profile 3 private deal to the owner's leaf index. |
-| `{private: <a named role>}` | 9 | Profile 3 private deal to that leaf — sometimes. |
+| `public` | 293 | Group state. No component. |
+| `hidden` | 49 | Profile 3 positions that are never dealt. |
+| `{private: owner}` | 54 | Profile 3 private deal to the owner's leaf index. |
+| `{private: <a named role>}` | 10 | Profile 3 private deal to that leaf — sometimes. |
 | `{private: others}` | 2 | Profile 3 deal to all but one. See "Deal to a Set". |
 
 Two of those rows need qualifying, and both qualifications came out of
 games added to probe them.
 
-`hidden` covers three different things, and the schema does not
+`hidden` covers two different things, and the schema does not
 distinguish them. In most games it is a shared deck that belongs to
-nobody, which is a set of undealt positions and maps cleanly. Four zones
-are per-player, and those split again. `skip-bo`'s stockpile and
-`dominion`'s draw pile really are hidden from their own owner, and
-Skip-Bo's maps anyway: thirty undealt positions in one player's region,
-each privately dealt to its owner as it is turned up. Dominion's does not,
-and the hiding is not why. Its pile is *re-shuffled by its owner, from
-their own public discard, several times a game*, which is a set of
-positions going from dealt back to undealt and being re-randomised. A deal
-round has no operation that moves a position backwards. The remaining two
-— `diplomacy`'s order box and `hearts`' passing staging — are declared
-`hidden` but mean `{private: owner}`: a player certainly knows the orders
-they wrote and the cards they chose to pass. Those two are mis-declared
-rather than hard.
+nobody, which is a set of undealt positions and maps cleanly. Two zones
+are per-player, and those split. `skip-bo`'s stockpile and `dominion`'s
+draw pile really are hidden from their own owner, and Skip-Bo's maps
+anyway: thirty undealt positions in one player's region, each privately
+dealt to its owner as it is turned up. Dominion's does not, and the hiding
+is not why. Its pile is *re-shuffled by its owner, from their own public
+discard, several times a game*, which is a set of positions going from
+dealt back to undealt and being re-randomised. A deal round has no
+operation that moves a position backwards.
 
-`{private: <a named role>}` covers three unlike things. Four of the nine
+Two more used to sit here and no longer do. `diplomacy`'s order box and
+`hearts`' passing staging were declared `hidden` and meant
+`{private: owner}` — a player certainly knows the orders they wrote and
+the cards they chose to pass — and both have since been corrected in the
+definitions. They are recorded because a survey that silently drops what
+it found cannot be checked against the corpus it surveyed.
+
+`{private: <a named role>}` covers three unlike things. Five of the ten
 name a seat and nothing more: Dracula's location in `fury-of-dracula`, the
 master's rule in `zendo`, the codemaker's code in `mastermind`, Mr X's
-position in `scotland-yard`. A private deal to that leaf index covers them.
+position in `scotland-yard`, and the Alliance's supporter stack in `root`.
+A private deal to that leaf index covers them.
 Four name an audience that the game's own hidden state picks out —
 `{private: spies}` and `{private: merlin}` in `the-resistance`,
 `{private: werewolves}` twice in `werewolf` — where which seats those are
@@ -115,14 +119,27 @@ players who must find each other are dealt the same key; everyone then
 publishes one indistinguishable AEAD tag under the key they hold, and
 whose tags a player can open is their audience. `{private: merlin}` falls
 out of the same mechanism, because a card carries a key to read with and a
-key to write under: Merlin reads the spies and nobody reads Merlin. The ninth is `mafia-de-cuba`'s
+key to write under: Merlin reads the spies and nobody reads Merlin. The tenth is `mafia-de-cuba`'s
 `{private: holder}`, whose audience is whoever is holding the box right
 now, so it moves from player to player as the box does. Each player
 therefore learns the running total of every take before theirs and nothing
 about how it was divided, which is a deliberate and quite specific leak
 that a static recipient set cannot express.
 
-So 369 of 380 zone declarations mapped onto a specified profile as they
+One consequence of that gap is now closed on the engine side, which is
+worth recording because it changes what a transport has to deliver. A zone
+private to a group is served to nobody, and the engine now withholds its
+cardinality as well. An engine that cannot say who the audience is has no
+basis for telling the rest of the table how large the zone is, and for two
+of these zones the size is the secret: the box holds the running total of
+every take, and `werewolf`'s `night_target` differs between no victim and
+one by exactly the fact that the pack has acted. So what a transport must
+now deliver for a group-private zone is the contents *and* the count, to
+the audience and to nobody else — which is what profile 5 already does,
+since an AEAD tag a player cannot open tells them nothing about how many
+components the plaintext describes.
+
+So 397 of 408 zone declarations mapped onto a specified profile as they
 stood, and the eleven that did not were of five kinds: two inverted deals,
 four secret audiences, one audience that travels with a component, one
 pile its owner reshuffles, and three quantities that must change in

@@ -1,10 +1,12 @@
 {
   "_comment": "Visibility model test vectors for Baize (baize-562.4). Each test case defines a game state and specifies what a given viewer should and should not see.",
-
   "game_definition": {
     "game": {
       "name": "Visibility Test Game",
-      "players": ["alice", "bob"],
+      "players": [
+        "alice",
+        "bob"
+      ],
       "information": "imperfect"
     },
     "zones": {
@@ -26,18 +28,24 @@
         "zone_type": "set",
         "per_player": true,
         "capacity": 5,
-        "visibility": { "private": "owner" }
+        "visibility": {
+          "private": "owner"
+        }
       },
       "forehead": {
         "zone_type": "set",
         "per_player": true,
         "capacity": 1,
-        "visibility": { "private": "others" }
+        "visibility": {
+          "private": "others"
+        }
       },
       "secret_code": {
         "zone_type": "set",
         "capacity": 4,
-        "visibility": { "private": "alice" }
+        "visibility": {
+          "private": "alice"
+        }
       },
       "score": {
         "zone_type": "counter",
@@ -47,134 +55,229 @@
       "purse": {
         "zone_type": "counter",
         "per_player": true,
-        "visibility": { "private": "owner" },
+        "visibility": {
+          "private": "owner"
+        },
         "note": "A counter whose value is the secret: Power Grid's Elektro, Modern Art's money, Mafia de Cuba's stash. A redacted counter omits its value, because the value is all the zone holds."
+      },
+      "cabal_roster": {
+        "zone_type": "set",
+        "visibility": {
+          "private": "cabal"
+        },
+        "capacity": 5
       }
     },
     "components": {
-      "card": { "count": 52 }
+      "card": {
+        "count": 52
+      }
     },
-    "turn_order": { "type": "alternating", "players": ["alice", "bob"] },
+    "turn_order": {
+      "type": "alternating",
+      "players": [
+        "alice",
+        "bob"
+      ]
+    },
     "end_conditions": [
-      { "result": "win", "condition": "hand_empty" }
+      {
+        "result": "win",
+        "condition": "hand_empty"
+      }
     ],
     "authority": {
-      "server_only": ["shuffle", "deal"],
-      "client_verifiable": ["play_card"]
+      "server_only": [
+        "shuffle",
+        "deal"
+      ],
+      "client_verifiable": [
+        "play_card"
+      ]
+    },
+    "groups": {
+      "cabal": {
+        "membership": "secret",
+        "determined_by": "cabal_roster",
+        "note": "An audience fixed by hidden state, as the spies in The Resistance and the pack in Werewolf are. The engine cannot resolve it, so a zone private to it is served to nobody -- including its own members, who learn who they are by another route."
+      }
     }
   },
-
   "setup": {
     "_comment": "Component placements. Each entry names a component and its location.",
     "components": [
       {
         "id": "card-AH",
         "component_type": "card",
-        "properties": { "suit": "hearts", "rank": "A" },
+        "properties": {
+          "suit": "hearts",
+          "rank": "A"
+        },
         "zone": "community",
         "owner": null
       },
       {
         "id": "card-KH",
         "component_type": "card",
-        "properties": { "suit": "hearts", "rank": "K" },
+        "properties": {
+          "suit": "hearts",
+          "rank": "K"
+        },
         "zone": "community",
         "owner": null
       },
       {
         "id": "card-QS",
         "component_type": "card",
-        "properties": { "suit": "spades", "rank": "Q" },
+        "properties": {
+          "suit": "spades",
+          "rank": "Q"
+        },
         "zone": "community",
         "owner": null
       },
       {
         "id": "card-2D",
         "component_type": "card",
-        "properties": { "suit": "diamonds", "rank": "2" },
+        "properties": {
+          "suit": "diamonds",
+          "rank": "2"
+        },
         "zone": "deck",
         "owner": null
       },
       {
         "id": "card-3D",
         "component_type": "card",
-        "properties": { "suit": "diamonds", "rank": "3" },
+        "properties": {
+          "suit": "diamonds",
+          "rank": "3"
+        },
         "zone": "deck",
         "owner": null
       },
       {
         "id": "card-4C",
         "component_type": "card",
-        "properties": { "suit": "clubs", "rank": "4" },
+        "properties": {
+          "suit": "clubs",
+          "rank": "4"
+        },
         "zone": "deck",
         "owner": null
       },
       {
         "id": "card-7H",
         "component_type": "card",
-        "properties": { "suit": "hearts", "rank": "7" },
+        "properties": {
+          "suit": "hearts",
+          "rank": "7"
+        },
         "zone": "discard",
         "owner": null
       },
       {
         "id": "card-7D",
         "component_type": "card",
-        "properties": { "suit": "diamonds", "rank": "7" },
+        "properties": {
+          "suit": "diamonds",
+          "rank": "7"
+        },
         "zone": "forehead",
         "owner": "alice"
       },
       {
         "id": "card-8D",
         "component_type": "card",
-        "properties": { "suit": "diamonds", "rank": "8" },
+        "properties": {
+          "suit": "diamonds",
+          "rank": "8"
+        },
         "zone": "forehead",
         "owner": "bob"
       },
       {
         "id": "card-AC",
         "component_type": "card",
-        "properties": { "suit": "clubs", "rank": "A" },
+        "properties": {
+          "suit": "clubs",
+          "rank": "A"
+        },
         "zone": "secret_code",
         "owner": null
       },
       {
         "id": "card-JD",
         "component_type": "card",
-        "properties": { "suit": "diamonds", "rank": "J" },
+        "properties": {
+          "suit": "diamonds",
+          "rank": "J"
+        },
         "zone": "hand",
         "owner": "alice"
       },
       {
         "id": "card-10S",
         "component_type": "card",
-        "properties": { "suit": "spades", "rank": "10" },
+        "properties": {
+          "suit": "spades",
+          "rank": "10"
+        },
         "zone": "hand",
         "owner": "alice"
       },
       {
         "id": "card-5C",
         "component_type": "card",
-        "properties": { "suit": "clubs", "rank": "5" },
+        "properties": {
+          "suit": "clubs",
+          "rank": "5"
+        },
         "zone": "hand",
         "owner": "bob"
       },
       {
         "id": "card-9H",
         "component_type": "card",
-        "properties": { "suit": "hearts", "rank": "9" },
+        "properties": {
+          "suit": "hearts",
+          "rank": "9"
+        },
         "zone": "hand",
         "owner": "bob"
       },
       {
         "id": "card-KD",
         "component_type": "card",
-        "properties": { "suit": "diamonds", "rank": "K" },
+        "properties": {
+          "suit": "diamonds",
+          "rank": "K"
+        },
         "zone": "hand",
         "owner": "bob"
+      },
+      {
+        "id": "roster-alice",
+        "component_type": "card",
+        "properties": {
+          "suit": "spades",
+          "rank": "2"
+        },
+        "zone": "cabal_roster",
+        "owner": null
+      },
+      {
+        "id": "roster-bob",
+        "component_type": "card",
+        "properties": {
+          "suit": "spades",
+          "rank": "3"
+        },
+        "zone": "cabal_roster",
+        "owner": null
       }
     ]
   },
-
   "test_cases": [
     {
       "name": "public_zone_visible_to_all",
@@ -182,7 +285,11 @@
       "viewer": "alice",
       "expected_visible": {
         "zones": {
-          "community": ["card-AH", "card-KH", "card-QS"]
+          "community": [
+            "card-AH",
+            "card-KH",
+            "card-QS"
+          ]
         }
       },
       "expected_hidden": {
@@ -195,7 +302,11 @@
       "viewer": "bob",
       "expected_visible": {
         "zones": {
-          "community": ["card-AH", "card-KH", "card-QS"]
+          "community": [
+            "card-AH",
+            "card-KH",
+            "card-QS"
+          ]
         }
       },
       "expected_hidden": {
@@ -211,8 +322,14 @@
       },
       "expected_hidden": {
         "zones": {
-          "deck": ["card-2D", "card-3D", "card-4C"],
-          "discard": ["card-7H"]
+          "deck": [
+            "card-2D",
+            "card-3D",
+            "card-4C"
+          ],
+          "discard": [
+            "card-7H"
+          ]
         }
       }
     },
@@ -225,8 +342,14 @@
       },
       "expected_hidden": {
         "zones": {
-          "deck": ["card-2D", "card-3D", "card-4C"],
-          "discard": ["card-7H"]
+          "deck": [
+            "card-2D",
+            "card-3D",
+            "card-4C"
+          ],
+          "discard": [
+            "card-7H"
+          ]
         }
       }
     },
@@ -237,7 +360,10 @@
       "expected_visible": {
         "player_zones": {
           "alice": {
-            "hand": ["card-JD", "card-10S"]
+            "hand": [
+              "card-JD",
+              "card-10S"
+            ]
           }
         }
       },
@@ -252,14 +378,21 @@
       "expected_visible": {
         "player_zones": {
           "alice": {
-            "hand": ["card-JD", "card-10S"]
+            "hand": [
+              "card-JD",
+              "card-10S"
+            ]
           }
         }
       },
       "expected_hidden": {
         "player_zones": {
           "bob": {
-            "hand": ["card-5C", "card-9H", "card-KD"]
+            "hand": [
+              "card-5C",
+              "card-9H",
+              "card-KD"
+            ]
           }
         }
       }
@@ -271,14 +404,21 @@
       "expected_visible": {
         "player_zones": {
           "bob": {
-            "hand": ["card-5C", "card-9H", "card-KD"]
+            "hand": [
+              "card-5C",
+              "card-9H",
+              "card-KD"
+            ]
           }
         }
       },
       "expected_hidden": {
         "player_zones": {
           "alice": {
-            "hand": ["card-JD", "card-10S"]
+            "hand": [
+              "card-JD",
+              "card-10S"
+            ]
           }
         }
       }
@@ -289,16 +429,33 @@
       "viewer": "__server__",
       "expected_visible": {
         "zones": {
-          "community": ["card-AH", "card-KH", "card-QS"],
-          "deck": ["card-2D", "card-3D", "card-4C"],
-          "discard": ["card-7H"]
+          "community": [
+            "card-AH",
+            "card-KH",
+            "card-QS"
+          ],
+          "deck": [
+            "card-2D",
+            "card-3D",
+            "card-4C"
+          ],
+          "discard": [
+            "card-7H"
+          ]
         },
         "player_zones": {
           "alice": {
-            "hand": ["card-JD", "card-10S"]
+            "hand": [
+              "card-JD",
+              "card-10S"
+            ]
           },
           "bob": {
-            "hand": ["card-5C", "card-9H", "card-KD"]
+            "hand": [
+              "card-5C",
+              "card-9H",
+              "card-KD"
+            ]
           }
         }
       },
@@ -319,8 +476,14 @@
       },
       "expected_hidden": {
         "zones": {
-          "deck": ["card-2D", "card-3D", "card-4C"],
-          "discard": ["card-7H"]
+          "deck": [
+            "card-2D",
+            "card-3D",
+            "card-4C"
+          ],
+          "discard": [
+            "card-7H"
+          ]
         }
       }
     },
@@ -338,7 +501,11 @@
       "expected_hidden": {
         "player_zones": {
           "bob": {
-            "hand": ["card-5C", "card-9H", "card-KD"]
+            "hand": [
+              "card-5C",
+              "card-9H",
+              "card-KD"
+            ]
           }
         }
       }
@@ -349,12 +516,20 @@
       "viewer": "alice",
       "expected_visible": {
         "player_zones": {
-          "bob": { "forehead": ["card-8D"] }
+          "bob": {
+            "forehead": [
+              "card-8D"
+            ]
+          }
         }
       },
       "expected_hidden": {
         "player_zones": {
-          "alice": { "forehead": ["card-7D"] }
+          "alice": {
+            "forehead": [
+              "card-7D"
+            ]
+          }
         }
       }
     },
@@ -364,12 +539,20 @@
       "viewer": "bob",
       "expected_visible": {
         "player_zones": {
-          "alice": { "forehead": ["card-7D"] }
+          "alice": {
+            "forehead": [
+              "card-7D"
+            ]
+          }
         }
       },
       "expected_hidden": {
         "player_zones": {
-          "bob": { "forehead": ["card-8D"] }
+          "bob": {
+            "forehead": [
+              "card-8D"
+            ]
+          }
         }
       }
     },
@@ -379,7 +562,9 @@
       "viewer": "alice",
       "expected_visible": {
         "zones": {
-          "secret_code": ["card-AC"]
+          "secret_code": [
+            "card-AC"
+          ]
         }
       },
       "expected_hidden": {
@@ -395,7 +580,9 @@
       },
       "expected_hidden": {
         "zones": {
-          "secret_code": ["card-AC"]
+          "secret_code": [
+            "card-AC"
+          ]
         }
       }
     },
@@ -453,6 +640,75 @@
       },
       "expected_hidden": {
         "player_zones": {}
+      }
+    },
+    {
+      "name": "group_private_zone_is_served_to_nobody",
+      "description": "A zone private to a group reaches no viewer. 'cabal' names neither a seat nor a per-player role, and the engine is given no game logic with which to resolve it, so the safe reading is that nobody reads it.",
+      "viewer": "alice",
+      "expected_visible": {
+        "zones": {}
+      },
+      "expected_hidden": {
+        "zones": {
+          "cabal_roster": [
+            "roster-alice",
+            "roster-bob"
+          ]
+        }
+      }
+    },
+    {
+      "name": "group_private_zone_is_served_to_nobody_for_bob_either",
+      "description": "The same for the other seat: this is not an owner relation and has no complement.",
+      "viewer": "bob",
+      "expected_visible": {
+        "zones": {}
+      },
+      "expected_hidden": {
+        "zones": {
+          "cabal_roster": [
+            "roster-alice",
+            "roster-bob"
+          ]
+        }
+      }
+    },
+    {
+      "name": "group_private_zone_publishes_no_count",
+      "description": "The cardinality goes too. An engine that cannot say who the audience is cannot say what the rest of the table may know about its size, and for two zones in the corpus the size is the secret: Mafia de Cuba's box holds the running total of every take so far, and Werewolf's night_target differs between no victim and one by exactly the fact that the pack has acted.",
+      "viewer": "alice",
+      "expected_visible": {
+        "zone_counts": {
+          "cabal_roster": null
+        }
+      }
+    },
+    {
+      "name": "group_private_zone_publishes_no_count_to_bob_either",
+      "description": "Symmetric, and stated separately because a count that leaked to one seat and not the other would pass a one-sided test.",
+      "viewer": "bob",
+      "expected_visible": {
+        "zone_counts": {
+          "cabal_roster": null
+        }
+      }
+    },
+    {
+      "name": "seat_private_zone_still_publishes_its_count",
+      "description": "The contrast that keeps the rule narrow. secret_code is private to the seat 'alice', an audience the engine resolves exactly, so Bob is told how many components it holds and nothing else. Only an unresolvable audience costs the count.",
+      "viewer": "bob",
+      "expected_visible": {
+        "zone_counts": {
+          "secret_code": 1
+        }
+      },
+      "expected_hidden": {
+        "zones": {
+          "secret_code": [
+            "card-AC"
+          ]
+        }
       }
     }
   ]

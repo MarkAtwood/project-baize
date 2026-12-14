@@ -15,6 +15,7 @@ is declared as a group instead. See :func:`private_role_admits`.
 from __future__ import annotations
 
 import json
+from collections.abc import Collection
 from typing import Union
 
 from baize.definition import GameDefinition, PrivateVisibility, Visibility
@@ -80,13 +81,22 @@ def zone_component_count(zone: ZoneState) -> int:
     return 0
 
 
-def redacted_zone(zone: ZoneState, count: int) -> ZoneState:
+def redacted_zone(zone: ZoneState, count: int | None) -> ZoneState:
     """Same zone type, contents stripped, count preserved where it applies.
 
     A counter is the exception that matters: its value *is* its contents, so
     there is nothing to strip beside it and the value is dropped. Leaving the
     value in place published Power Grid's and Modern Art's money and Mafia de
     Cuba's stash to every opponent.
+
+    ``count`` is ``None`` for a zone private to a group, whose audience this
+    engine has declared it cannot resolve. Publishing a cardinality to
+    everyone asserts something about what the audience's complement may know,
+    and an engine that cannot say who the audience is has no basis for the
+    assertion. It is also wrong in fact for two zones in the corpus: Mafia de
+    Cuba's box, where the count is the running total of every take so far,
+    and Werewolf's night_target, where an empty set and a chosen victim
+    differ by one and that difference is whether the pack has acted.
     """
     if isinstance(zone, StackState):
         return StackState(components=[], count=count)
@@ -128,15 +138,23 @@ def _apply(
     vis: Visibility | None,
     owner: str | None,
     viewer: str,
+    groups: Collection[str] = (),
 ) -> ZoneState:
-    """Redact one zone, or return it unchanged."""
+    """Redact one zone, or return it unchanged.
+
+    ``groups`` names the definition's declared groups, which is how a private
+    role that names an audience is told apart from one that names a seat. A
+    group-private zone is redacted without its count; see
+    :func:`redacted_zone`.
+    """
     if vis is None or vis == "public":
         return zone
     if vis == "hidden":
         return redacted_zone(zone, zone_component_count(zone))
     if isinstance(vis, PrivateVisibility):
         if not private_role_admits(vis.private, owner, viewer):
-            return redacted_zone(zone, zone_component_count(zone))
+            count = None if vis.private in groups else zone_component_count(zone)
+            return redacted_zone(zone, count)
     return zone
 
 
@@ -248,7 +266,7 @@ def filter_for_viewer(
         # and only a seat can read it.
         vis = effective_visibility(zone_name, zone_name, definition, overrides)
         filtered.zones[zone_name] = _apply(
-            filtered.zones[zone_name], vis, None, viewer
+            filtered.zones[zone_name], vis, None, viewer, definition.groups
         )
         # Fog applies on top of a readable zone, and only there: a zone the
         # viewer may not read at all is already redacted, and reporting its
@@ -268,7 +286,8 @@ def filter_for_viewer(
                 zone_name, f"{zone_name}[{player_name}]", definition, overrides
             )
             player_state.zones[zone_name] = _apply(
-                player_state.zones[zone_name], vis, player_name, viewer
+                player_state.zones[zone_name], vis, player_name, viewer,
+                definition.groups,
             )
 
     return filtered

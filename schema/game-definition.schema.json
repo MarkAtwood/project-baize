@@ -456,7 +456,7 @@
         "determined_by"
       ],
       "additionalProperties": false,
-      "description": "A named audience that is not a seat, and whose membership this engine cannot resolve. A zone private to a group is served to nobody, which is the safe reading and not a useful one: the declaration exists so that a group name is distinguishable from a misspelling of \"owner\", and so that the state fixing the audience is named for a transport that can deliver what the engine cannot.",
+      "description": "A named audience that is not a seat, and whose membership this engine cannot resolve. A zone private to a group is served to nobody, and without its cardinality either: an engine that cannot say who the audience is has no basis for telling the rest of the table how large the zone is, and for two zones in the catalogue the size is the secret -- Mafia de Cuba's box holds the running total of every take so far, and Werewolf's night_target differs between no victim and one by exactly the fact that the pack has acted. That is the safe reading and not a useful one: the declaration exists so that a group name is distinguishable from a misspelling of \"owner\", and so that the state fixing the audience is named for a transport that can deliver what the engine cannot.",
       "properties": {
         "membership": {
           "enum": [

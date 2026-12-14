@@ -1,0 +1,22 @@
+{
+  "id": "baize-s8xn",
+  "title": "Rename the poker betting actions to what they do",
+  "description": "ActionType takes fold, check, call, raise and all_in. These are poker's words for five general betting moves, and the Python engine implements all five (python/baize/transition.py:959 onward, with betting.py holding the round state machine). The Rust engine implements none of them.\n\nThe names describe one game's table talk rather than the moves: fold is withdraw from the round, check is bet nothing without withdrawing, call is match the current bet, raise is increase it, all_in is commit every remaining chip. Any auction, any wagering game and several negotiation games make the same five moves under other names.\n\ncheck is the worse offender, because it collides: ActionType::Check means bet nothing, and games/chess.json has a rule named check meaning the king is attacked. Two games, one word, one namespace.\n\nThis is a wire-format change, so it goes with the other renames in one pass. The work is to choose the general names first -- and to decide whether these are five action types at all or one bet action with an amount, since all_in is raise with a computed amount and check is bet zero. Action already carries an amount field.\n",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-14T00:41:06.348066779Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-14T00:41:06.348066779Z",
+  "dependencies": [
+    {
+      "issue_id": "baize-s8xn",
+      "depends_on_id": "baize-88tk",
+      "type": "parent-child",
+      "created_at": "2026-12-14T00:41:07.923516197Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

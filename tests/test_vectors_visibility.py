@@ -145,4 +145,4 @@ def test_every_case_is_executed() -> None:
     filter drifted and nobody noticed, so the count is asserted here: adding
     a case without running it should fail.
     """
-    assert len(_vectors()["test_cases"]) >= 17
+    assert len(_vectors()["test_cases"]) >= 22

@@ -445,8 +445,12 @@ class TestSeatPrivateSharedZone:
         vectors["game_definition"]["zones"]["secret_code"]["visibility"] = {
             "private": "spies"
         }
-        vectors["game_definition"]["groups"] = {
-            "spies": {"membership": "secret", "determined_by": "secret_code"}
+        # Added rather than assigned: the shared definition already declares
+        # a group, and replacing the block would leave the zone private to it
+        # pointing at nothing.
+        vectors["game_definition"].setdefault("groups", {})["spies"] = {
+            "membership": "secret",
+            "determined_by": "secret_code",
         }
         session = build_session(vectors)
         definition = build_game_definition(vectors)
@@ -459,6 +463,11 @@ class TestSeatPrivateSharedZone:
             assert zone_component_ids(code) == [], (
                 f"{viewer} must not read a zone whose audience "
                 f"this model cannot resolve"
+            )
+            assert code.count is None, (
+                f"{viewer} must not be told the size of a zone whose audience "
+                f"this model cannot resolve either: for Mafia de Cuba's box "
+                f"and Werewolf's night_target the size is the secret"
             )
 
     def test_an_undeclared_audience_is_rejected_rather_than_hidden(self) -> None:

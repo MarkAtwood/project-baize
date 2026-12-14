@@ -1,0 +1,12 @@
+{
+  "id": "baize-syx6",
+  "title": "No game in the corpus declares fog_of_war",
+  "description": "Zero of 78 games use fog_of_war. The schema has it, both runtimes track it, both filters now apply it (baize-qlt1), the README claims it, and nothing plays it. That is how two implementations of one filter drifted apart with a green suite for however long it was.\n\ntests/vectors/fog.json now exercises it from both sides, which closes the parity hole. A game would exercise it from the top: a definition that declares fog, a gameplay test that moves a unit and watches the fog recompute, and a check that a player cannot read what they have not explored.\n\nCandidates already adjacent to the corpus: Stratego (pieces are known to be present but not what they are -- which is actually a different mechanism, per-component rather than per-cell, so it may not fit), Scotland Yard (already present, and hidden movement rather than fog), and a wargame, since games/hex-wargame.json and games/ogre.json already declare cell_properties for terrain and are the two that would most naturally carry vision rules.\n\nWorth checking first whether fog_of_war as declared is the right model for any real game, or whether it was designed for one that was never added. recompute_fog takes a vision range and unit positions, which is the video-game model; a board game more often reveals a tile when a piece enters it and leaves it revealed, which is remember_terrain with no vision range at all.\n",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-14T00:41:41.265531328Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-14T00:41:41.265531328Z"
+}

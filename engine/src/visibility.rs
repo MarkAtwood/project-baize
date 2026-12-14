@@ -39,6 +39,17 @@ fn private_role_admits(role: &str, owner: Option<&str>, viewer: &str) -> bool {
     }
 }
 
+/// Whether a private role names a declared group rather than a seat or a
+/// per-player role.
+///
+/// A group is an audience this engine cannot resolve: whose membership is
+/// fixed by hidden state, or which travels with a component. The schema says
+/// a zone private to one is served to nobody, and this is what tells the
+/// filter that nobody includes the count.
+fn role_is_group(role: &str, definition: &GameDefinition) -> bool {
+    definition.groups.contains_key(role)
+}
+
 /// Resolve effective visibility for a zone, checking runtime overrides first.
 fn effective_visibility<'a>(
     zone_name: &str,
@@ -113,7 +124,7 @@ pub fn filter_for_viewer_with_fog(
                 }
             }
             Some(Visibility::Tier(VisibilityTier::Hidden)) => {
-                let count = zone_component_count(zone_state);
+                let count = Some(zone_component_count(zone_state));
                 filtered
                     .zones
                     .insert(zone_name.clone(), redacted_zone(zone_state, count));
@@ -123,7 +134,11 @@ pub fn filter_for_viewer_with_fog(
                 // nobody and only a seat can read it: Mastermind's secret
                 // code, Scotland Yard's Mr X position, Zendo's rule.
                 if !private_role_admits(private, None, viewer) {
-                    let count = zone_component_count(zone_state);
+                    let count = if role_is_group(private, definition) {
+                        None
+                    } else {
+                        Some(zone_component_count(zone_state))
+                    };
                     filtered
                         .zones
                         .insert(zone_name.clone(), redacted_zone(zone_state, count));
@@ -149,14 +164,18 @@ pub fn filter_for_viewer_with_fog(
             match vis {
                 Some(Visibility::Tier(VisibilityTier::Public)) | None => {}
                 Some(Visibility::Tier(VisibilityTier::Hidden)) => {
-                    let count = zone_component_count(zone_state);
+                    let count = Some(zone_component_count(zone_state));
                     filtered_player
                         .zones
                         .insert(zone_name.clone(), redacted_zone(zone_state, count));
                 }
                 Some(Visibility::Private { private }) => {
                     if !private_role_admits(private, Some(player_name), viewer) {
-                        let count = zone_component_count(zone_state);
+                        let count = if role_is_group(private, definition) {
+                            None
+                        } else {
+                            Some(zone_component_count(zone_state))
+                        };
                         filtered_player
                             .zones
                             .insert(zone_name.clone(), redacted_zone(zone_state, count));
@@ -310,15 +329,26 @@ fn zone_component_count(zone: &ZoneState) -> u32 {
 }
 
 /// Return a redacted zone: same type, empty components, but count preserved.
-fn redacted_zone(zone: &ZoneState, count: u32) -> ZoneState {
+/// Strip a zone to what a viewer who may not read it is told.
+///
+/// `count` is `None` for a zone private to a group, whose audience this engine
+/// has declared it cannot resolve: see [`private_role_admits`] and the
+/// `group` definition in the schema. Publishing a cardinality to everyone
+/// asserts something about what the audience's complement may know, and an
+/// engine that cannot say who the audience is has no basis for the assertion.
+/// It is also wrong in fact for two zones in the corpus: Mafia de Cuba's box,
+/// where the count is the running total of every take so far, and Werewolf's
+/// night_target, where an empty set and a chosen victim differ by one and
+/// that difference is whether the pack has acted.
+fn redacted_zone(zone: &ZoneState, count: Option<u32>) -> ZoneState {
     match zone {
         ZoneState::OrderedStack { .. } => ZoneState::OrderedStack {
             components: Vec::new(),
-            count: Some(count),
+            count,
         },
         ZoneState::Set { .. } => ZoneState::Set {
             components: Vec::new(),
-            count: Some(count),
+            count,
         },
         ZoneState::Grid { .. } => ZoneState::Grid {
             cells: IndexMap::new(),
