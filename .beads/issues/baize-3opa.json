@@ -25,6 +25,14 @@
       "created_at": "2026-12-14T19:48:37.175812044Z",
       "created_by": "Mark Atwood",
       "metadata": "{}"
+    },
+    {
+      "issue_id": "baize-3opa",
+      "depends_on_id": "baize-6w6y",
+      "type": "blocks",
+      "created_at": "2026-12-14T20:29:23.887973317Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
     }
   ]
 }

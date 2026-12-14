@@ -1,0 +1,22 @@
+{
+  "id": "baize-6w6y",
+  "title": "authority.classes: declare each run's class of trust",
+  "description": "Implements the decision in baize-zi2m. Read its design notes first: they\nsettle what attaches to what, and why the vocabulary names trust rather\nthan profiles.\n\nTHE CHANGE. An `authority.classes` map from class name to the entries in\nthat class, closed to seven names:\n\n    \"authority\": {\n      \"server_only\": [\"shuffle(wall)\", \"deal(wall, hand)\",\n                      \"reserve(wall, dead_wall)\", \"draw(wall, hand)\",\n                      \"reveal(dead_wall, dora_indicators)\"],\n      \"classes\": { \"hidden_state\": [\"shuffle(wall)\", \"deal(wall, hand)\",\n                                    \"reserve(wall, dead_wall)\",\n                                    \"draw(wall, hand)\",\n                                    \"reveal(dead_wall, dora_indicators)\"] }\n    }\n\nThe seven: hidden_state, hidden_state_query, public_randomness,\nsecret_aggregate, race, standing_value, secret_audience. Counts and the\nreasoning for each are in zi2m.\n\nWHAT THE VALIDATOR MUST CHECK, which is most of the value:\n\n1. Every server_only entry appears in exactly one class. Six entries will\n   fail this on day one -- the phase-backed no-trust ones baize-15pt left\n   -- and that failure is the point: they have no class because they need\n   no trust, so this is the check that finally makes their misfiling an\n   error instead of a comment.\n2. No entry appears in two classes.\n3. A class name outside the seven is an error.\n4. Runs derived by union-find put no zone in two runs (zi2m sub-question\n   2). A zone in two runs is far more likely a mistake than an intention,\n   so say so.\n5. Every entry in hidden_state names a zone or component, since a run that\n   covers nothing cannot be opened.\n\nDO NOT add a `runs` block. The run membership is derivable from the\nentries by union-find over zones linked by position movement, and zi2m\nmeasured that it comes out right for every game in the catalogue: 41 with\nno run, 32 with one, 6 with two, none wrongly merged. A declared\nmembership would be a second place to get wrong what the entries already\nsay. Write the derivation as a function both engines share behaviour for,\nand give it the mahjong case as its test -- wall and dead_wall look like\ntwo decks and are one, because reserve(wall, dead_wall) moves positions\nbetween them.\n\nSURFACES. schema/game-definition.schema.json, Authority in\nengine/src/definition.rs and python/baize/definition.py, Authority in\nclient/src/types.ts, the cross-engine vectors if the derivation is\nvectored, and the definitions that have a server_only entry -- 38 of them,\nthe other 41 having none.\n\nSCOPE. The declaration only. No transport reads it yet; dispatch is\ndownstream and baize-3opa is the first thing waiting. Not a wire-format\nchange for game state, only for definitions.\n",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-14T20:29:11.471730602Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-14T20:29:11.471730602Z",
+  "dependencies": [
+    {
+      "issue_id": "baize-6w6y",
+      "depends_on_id": "baize-zi2m",
+      "type": "blocks",
+      "created_at": "2026-12-14T20:29:23.575767398Z",
+      "created_by": "Mark Atwood",
+      "metadata": "{}"
+    }
+  ]
+}

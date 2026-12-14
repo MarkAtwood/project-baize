@@ -66,8 +66,8 @@
   "phases": [
     {
       "name": "dress",
-      "server_action": "deal(garment, worn, count:8, to:each_player)",
-      "note": "Once, at the start. Every player is dressed identically, so the eight garments are a stake of equal size and nothing is asymmetric but the cards."
+      "action": "deal(garment, worn, count:8, to:each_player)",
+      "note": "Once, at the start, and not a server action though a server will be the one to run it: every player is dressed identically from a count the rules fix, so any client computes the opening state and nobody has to be trusted for it. The eight garments are a stake of equal size and nothing is asymmetric but the cards."
     },
     {
       "name": "deal",
@@ -139,10 +139,10 @@
     "server_only": [
       "shuffle(deck)",
       "deal(deck, hand)",
-      "deal(garment, worn)",
       "exchange(hand, discard)"
     ],
     "client_verifiable": [
+      "deal(garment, worn)",
       "shed(worn, shed)",
       "layering",
       "stake_is_whole",
