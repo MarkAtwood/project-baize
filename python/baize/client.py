@@ -142,6 +142,22 @@ class BaizeClient:
         }
         self._send(msg)
 
+    def ready(self, is_ready: bool = True) -> None:
+        """Say whether this seat is ready to begin.
+
+        Advisory: the server tracks it to decide when a room is full and
+        willing, and shows it to a lobby, but it does not gate moves. A client
+        that never says it is ready can still play.
+        """
+        self._send(
+            {
+                "message_type": "ready",
+                "game_id": self.game_id,
+                "player": self.seat,
+                "ready": is_ready,
+            }
+        )
+
     def pass_turn(self) -> None:
         """Pass the current turn."""
         self.submit_move({"action_type": "pass"})
@@ -274,6 +290,16 @@ class BaizeClient:
 
         elif msg_type == "move_confirmed":
             self._sequence = msg.get("sequence", self._sequence)
+            # The confirmation carries the resulting state, and for the player
+            # who moved it is the only copy they get: the server sends a
+            # state_sync to the others and a move_confirmed to the mover, so a
+            # client that read state only from state_sync saw its own move
+            # appear one move late, and saw a game it won as still running.
+            result_state = msg.get("result_state")
+            if isinstance(result_state, dict):
+                self.state = result_state
+                if self.on_state is not None:
+                    self.on_state(self.state)
             if self.on_move_confirmed is not None:
                 self.on_move_confirmed(msg)
 

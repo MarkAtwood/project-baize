@@ -1,0 +1,15 @@
+# Everything the image does not need, so a build does not ship it or wait for
+# it. target/ and node_modules/ are the expensive ones: both are rebuilt in
+# the image and a host copy would be the wrong architecture anyway.
+**/target/
+**/node_modules/
+**/dist/
+**/__pycache__/
+.git/
+.beads/
+data/
+python/
+felt/
+tests/
+docs/
+*.md

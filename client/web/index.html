@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baize</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main id="lobby">
+  <h1>Baize</h1>
+  <p class="tagline">Board games as data. Pick one and deal.</p>
+
+  <div class="controls">
+    <select id="game" aria-label="Game"><option value="">Loading&hellip;</option></select>
+    <button id="create" disabled>Open a table</button>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <h2>Tables open now</h2>
+  <div id="open-rooms"><p class="muted">Looking&hellip;</p></div>
+
+  <footer>
+    The server commits to its dice before anyone sits down and reveals the seed
+    when the game ends, so every roll can be checked afterwards.
+  </footer>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

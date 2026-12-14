@@ -519,6 +519,148 @@ pub struct RoomSummary {
     pub max_players: usize,
 }
 
+/// GET /games/{file}: one game definition from the catalogue.
+///
+/// The lobby needs the definition itself to create a room, because POST
+/// /rooms takes a definition and not a name: a room is made from the rules it
+/// will be played by, and the server keeps no mapping from a catalogue name
+/// to a room's rules. Serving the file is what lets the catalogue listing be
+/// a list of names.
+///
+/// `file` is a bare file name within `games/`. Anything with a path
+/// separator, a parent reference, or an extension other than `.json` is
+/// refused before the disk is touched: this is a path the network names and
+/// `games/` sits next to the data directory.
+pub async fn game_definition_handler(Path(file): Path<String>) -> impl IntoResponse {
+    if !config::is_plain_game_file(&file) {
+        return (
+            axum::http::StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "error": "game must be a plain .json file name" })),
+        )
+            .into_response();
+    }
+
+    let path = std::path::Path::new("games").join(&file);
+    match std::fs::read_to_string(&path) {
+        Ok(content) => (
+            axum::http::StatusCode::OK,
+            [(axum::http::header::CONTENT_TYPE, "application/json")],
+            content,
+        )
+            .into_response(),
+        Err(_) => (
+            axum::http::StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "error": format!("no game {file}") })),
+        )
+            .into_response(),
+    }
+}
+
+/// GET /rooms/{id}/definition: the rules this room is actually being played by.
+///
+/// The game page renders from this rather than from the catalogue, so that
+/// what it draws is what the room was created with. A room can be created
+/// from a definition that is not in `games/` at all -- POST /rooms takes the
+/// JSON -- and in that case this is the only place the rules exist.
+pub async fn room_definition_handler(
+    State(registry): State<Arc<RoomRegistry>>,
+    Path(room_id): Path<String>,
+) -> impl IntoResponse {
+    let Some(room_arc) = registry.get_room(&room_id).await else {
+        return (
+            axum::http::StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "error": format!("no room {room_id}") })),
+        )
+            .into_response();
+    };
+    let room = room_arc.lock().await;
+    match serde_json::to_string(&room.session.definition) {
+        Ok(json) => (
+            axum::http::StatusCode::OK,
+            [(axum::http::header::CONTENT_TYPE, "application/json")],
+            json,
+        )
+            .into_response(),
+        Err(e) => (
+            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({ "error": format!("cannot serialise definition: {e}") })),
+        )
+            .into_response(),
+    }
+}
+
+/// One seat of a room, for GET /rooms/{id}.
+///
+/// A seat's name is the player's name: the model has no separate display
+/// name, because a seat in a game definition is named by the game ("white",
+/// "Red", "dracula") and a person takes it rather than bringing a name to it.
+/// The lobby shows the seat name and whether anyone is in it.
+#[derive(serde::Serialize)]
+pub struct SeatSummary {
+    pub seat: String,
+    pub connected: bool,
+    pub ready: bool,
+}
+
+/// Room detail for GET /rooms/{id}.
+#[derive(serde::Serialize)]
+pub struct RoomDetail {
+    pub room_id: String,
+    pub game_name: String,
+    pub max_players: usize,
+    pub seats: Vec<SeatSummary>,
+    pub room_phase: &'static str,
+    pub created_at: u64,
+    /// The room's randomness commitment, as the welcome message carries it.
+    /// A lobby can show it before anyone sits down, which is the point of
+    /// committing before play: see DESIGN.md decision 8.
+    pub randomness_commitment: String,
+}
+
+/// GET /rooms/{id}: what a lobby needs to render a table before joining it.
+///
+/// 404 with a JSON error if the room is not there.
+pub async fn room_detail_handler(
+    State(registry): State<Arc<RoomRegistry>>,
+    Path(room_id): Path<String>,
+) -> impl IntoResponse {
+    let Some(room_arc) = registry.get_room(&room_id).await else {
+        return (
+            axum::http::StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "error": format!("no room {room_id}") })),
+        )
+            .into_response();
+    };
+    let room = room_arc.lock().await;
+
+    // Seats come from the session, not from who has connected, so an empty
+    // table still shows what it is a table for.
+    let seats = room
+        .session
+        .runtime
+        .players
+        .keys()
+        .map(|seat| SeatSummary {
+            seat: seat.clone(),
+            connected: room.players.contains_key(seat),
+            ready: room.ready_players.contains(seat),
+        })
+        .collect();
+
+    let phase = room::phase_name(&room);
+
+    Json(RoomDetail {
+        room_id: room.id.clone(),
+        game_name: room.session.definition.game.name.clone(),
+        max_players: room.max_players,
+        seats,
+        room_phase: phase,
+        created_at: room.created_at,
+        randomness_commitment: room.vault.commitment(),
+    })
+    .into_response()
+}
+
 /// Generate a random room ID: 8 lowercase hex characters.
 fn generate_room_id() -> String {
     let mut rng = rand::rng();

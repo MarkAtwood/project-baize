@@ -294,7 +294,30 @@ endorsement or affiliation.
 - **Tiles** (6): Dominoes (double-six/nine/twelve), Mahjong 144/136, English letter tiles
 - **Tokens** (4): Poker chips, Meeples, Resource cubes, Victory points
 
-## Quick Start
+## Play It
+
+```bash
+docker build -t baize .
+docker run --rm -p 8080:8080 baize
+# then open http://localhost:8080
+```
+
+One container holds the server, the engine, the web client and all 78 game
+definitions, and one binary serves the API and the pages on one port: there
+is nothing to configure and no second process. Pick a game in the lobby, press
+**Open a table**, and send the join link it gives you to whoever is taking the
+other seat.
+
+`scripts/smoke-test.sh` builds the image, starts it, and plays a game of
+tic-tac-toe through the published port to a win, checking that both seats
+agree on the history hash and that the randomness seed is revealed when the
+game ends. It uses docker, or podman if that is what you have.
+
+Two environment variables change anything that needs changing:
+`BAIZE_BIND_ADDR` (default `[::]:8080`) and `BAIZE_DATA_DIR` (default
+`/app/data`, which is a volume).
+
+## Build It
 
 ```bash
 # Rust engine
@@ -308,14 +331,32 @@ cd felt && cargo test
 
 # Server
 cd server && cargo build
-cargo run  # listens on 0.0.0.0:8080
+cargo run  # listens on [::]:8080; serves client/dist if it has been built
 
-# TypeScript client (86 tests)
-cd client && npm test
+# TypeScript client and web app
+cd client && npm install && npm run build && npm test
 ```
+
+### HTTP
+
+| | |
+|---|---|
+| `GET /health` | liveness; answers `ok` |
+| `GET /games` | the catalogue: name, file and player count |
+| `GET /games/{file}` | one game definition |
+| `POST /rooms` | create a room from a definition in the body |
+| `GET /rooms` | open rooms |
+| `GET /rooms/{id}` | one room: seats, phase, randomness commitment |
+| `GET /rooms/{id}/definition` | the rules that room is played by |
+| `GET /ws/{id}` | play, over a WebSocket |
+
+Everything else is the web client: `/` is the lobby and `/game/{room_id}` is a
+table. When `client/dist` has not been built, `/` answers with this list
+instead.
 
 ## Key Documents
 
+- `Dockerfile`, `scripts/smoke-test.sh` — the container, and a game played through it
 - `DESIGN.md` — Architecture, trust boundaries, prior art analysis, decided and open questions
 - `EXAMPLES.md` — Full schema examples (chess, poker, Carcassonne, Battleship, tic-tac-toe)
 - `COMPONENTS.md` — Standard component registry specification

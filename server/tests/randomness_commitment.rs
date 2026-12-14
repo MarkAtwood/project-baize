@@ -61,6 +61,7 @@ fn make_room(room_id: &str) -> Room {
         claim_deadline: None,
         ready_players: std::collections::HashSet::new(),
         room_phase: RoomPhase::InProgress,
+        created_at: baize_server::room::now_secs(),
     };
     // Both seats connected, so a filtered broadcast has a seat to address.
     // The receivers are dropped here; the handlers under test return their

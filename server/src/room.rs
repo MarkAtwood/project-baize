@@ -48,6 +48,40 @@ pub struct Room {
     pub ready_players: HashSet<String>,
     /// Room phase: waiting for players, ready to start, or in progress.
     pub room_phase: RoomPhase,
+    /// When the room was created, in seconds since the Unix epoch.
+    ///
+    /// A lobby sorts by it and shows how long a table has been waiting. It is
+    /// wall-clock time and nothing in the engine reads it: a room restored
+    /// from the store takes the time of its restore, because the store does
+    /// not record the original and a wrong original would be worse than an
+    /// honest new one.
+    pub created_at: u64,
+}
+
+/// What phase to report a room as being in, for GET /rooms/{id}.
+///
+/// A finished game outranks the room's own phase, which tracks who is sitting
+/// down rather than what has happened: `room_phase` returns to `Waiting` when
+/// the players disconnect, so a won game read as waiting for players until
+/// this was checked first. A lobby showing a finished table as open is an
+/// invitation to join a game that is over.
+pub fn phase_name(room: &Room) -> &'static str {
+    if room.session.runtime.status == baize_engine::state::GameStatus::Finished {
+        return "finished";
+    }
+    match room.room_phase {
+        RoomPhase::Waiting => "waiting",
+        RoomPhase::AllReady => "all_ready",
+        RoomPhase::InProgress => "in_progress",
+    }
+}
+
+/// Seconds since the Unix epoch, or 0 if the clock is before it.
+pub fn now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }
 
 impl fmt::Debug for Room {
@@ -242,6 +276,7 @@ impl RoomRegistry {
             claim_deadline: None,
             ready_players: HashSet::new(),
             room_phase: RoomPhase::Waiting,
+            created_at: now_secs(),
         };
 
         // Persist to store if available

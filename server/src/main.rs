@@ -14,9 +14,56 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use axum::Router;
+use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use room::RoomRegistry;
 use tower_http::cors::{Any, CorsLayer};
+
+/// Where the built web client lives, relative to the working directory.
+const WEB_CLIENT_DIR: &str = "client/dist";
+
+/// Serve the web client alongside the API, if it has been built.
+///
+/// The same binary serves both, so `docker run` is the whole of the setup: no
+/// second process, no reverse proxy, no CORS between the page and its own
+/// server. `/game/{room_id}` serves the game page, so a room link can be
+/// pasted and opened; the room id is read from the path by the page itself,
+/// which is why one file answers every room.
+///
+/// When `client/dist` is not there -- a `cargo run` in a checkout that has
+/// not run `npm run build` -- `/` answers with the API's entry points instead
+/// of a 404, because an empty page at the root of a server that works is a
+/// worse answer than a short index of what does.
+fn with_web_client(api: Router) -> Router {
+    let dist = std::path::Path::new(WEB_CLIENT_DIR);
+    if !dist.join("index.html").exists() {
+        eprintln!("web client not built ({WEB_CLIENT_DIR}/index.html absent); serving API only");
+        return api.route("/", get(api_index));
+    }
+    eprintln!("serving web client from {WEB_CLIENT_DIR}/");
+    api.route_service(
+        "/game/{room_id}",
+        tower_http::services::ServeFile::new(dist.join("game.html")),
+    )
+    .fallback_service(tower_http::services::ServeDir::new(dist))
+}
+
+/// What `/` says when there is no web client to serve.
+async fn api_index() -> impl IntoResponse {
+    axum::Json(serde_json::json!({
+        "service": "baize-server",
+        "version": env!("CARGO_PKG_VERSION"),
+        "web_client": "not built; run `npm run build` in client/",
+        "endpoints": {
+            "GET /health": "liveness",
+            "GET /games": "the game catalogue",
+            "GET /rooms": "open rooms",
+            "POST /rooms": "create a room from a game definition",
+            "GET /rooms/{room_id}": "one room's seats and phase",
+            "GET /ws/{room_id}": "play, over a WebSocket",
+        }
+    }))
+}
 
 /// Wait for SIGINT (Ctrl+C) or SIGTERM, then return.
 async fn shutdown_signal() {
@@ -65,14 +112,21 @@ async fn main() {
         .allow_methods(Any)
         .allow_headers(Any);
 
-    let app = Router::new()
+    let api = Router::new()
         .route("/rooms", post(connection::create_room_handler))
         .route("/rooms", get(connection::list_rooms_handler))
+        .route("/rooms/{room_id}", get(connection::room_detail_handler))
         .route("/ws/{room_id}", get(connection::ws_handler))
         .route("/health", get(health))
         .route("/games", get(connection::list_games_handler))
-        .layer(cors)
+        .route("/games/{file}", get(connection::game_definition_handler))
+        .route(
+            "/rooms/{room_id}/definition",
+            get(connection::room_definition_handler),
+        )
         .with_state(registry);
+
+    let app = with_web_client(api).layer(cors);
 
     let bind_addr = std::env::var("BAIZE_BIND_ADDR").unwrap_or_else(|_| "[::]:8080".to_string());
     let listener = tokio::net::TcpListener::bind(&bind_addr)

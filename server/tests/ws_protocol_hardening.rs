@@ -58,6 +58,7 @@ fn make_test_room(room_id: &str) -> Room {
         claim_deadline: None,
         ready_players: std::collections::HashSet::new(),
         room_phase: baize_server::room::RoomPhase::Waiting,
+        created_at: baize_server::room::now_secs(),
     }
 }
 

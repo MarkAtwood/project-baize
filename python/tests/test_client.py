@@ -1,5 +1,9 @@
 """Tests for the headless BaizeClient message handling."""
 
+import json
+
+import pytest
+
 from baize.client import BaizeClient, PROTOCOL_VERSION
 from baize.commitment import SEED_LEN, die, seed_commitment
 
@@ -271,3 +275,100 @@ class TestRandomnessVerification:
 
         assert client.randomness_complaints == []
         assert client._rolls == []
+
+
+class TestOwnMoveIsVisibleToTheMover:
+    """The server answers a mover and the others differently.
+
+    Everyone else gets a ``state_sync``; the player who moved gets a
+    ``move_confirmed`` carrying ``result_state``, and nothing else. A client
+    that read state only from ``state_sync`` therefore saw its own move appear
+    one move late, and saw a game it had just won as still running -- found by
+    playing tic-tac-toe through the container in scripts/smoke-test.sh, where
+    the winner reported status "setup" after the winning move.
+    """
+
+    def _client(self) -> BaizeClient:
+        client = BaizeClient(server_url="ws://localhost:8080", room_id="r")
+        client.seat = "X"
+        client.game_id = "r"
+        return client
+
+    def _confirmation(self, sequence: int, status: str) -> dict[str, object]:
+        return {
+            "message_type": "move_confirmed",
+            "game_id": "r",
+            "sequence": sequence,
+            "action": {"action_type": "place"},
+            "result_state": {"status": status, "move_count": sequence, "turn": "O"},
+        }
+
+    def test_a_confirmation_updates_the_state(self) -> None:
+        client = self._client()
+        client._handle_message(self._confirmation(1, "playing"))
+
+        assert client.state["status"] == "playing"
+        assert client.state["move_count"] == 1
+
+    def test_the_winner_sees_the_game_finish(self) -> None:
+        client = self._client()
+        client._handle_message(self._confirmation(5, "finished"))
+
+        assert client.state["status"] == "finished"
+
+    def test_a_confirmation_notifies_the_state_callback(self) -> None:
+        client = self._client()
+        seen: list[dict[str, object]] = []
+        client.on_state = seen.append
+        client._handle_message(self._confirmation(1, "playing"))
+
+        assert len(seen) == 1
+        assert seen[0]["status"] == "playing"
+
+    def test_a_confirmation_without_a_state_leaves_the_state_alone(self) -> None:
+        client = self._client()
+        client.state = {"status": "playing"}
+        message = self._confirmation(2, "finished")
+        del message["result_state"]
+        client._handle_message(message)
+
+        assert client.state == {"status": "playing"}
+
+    def test_a_confirmation_whose_state_is_not_a_dict_is_ignored(self) -> None:
+        client = self._client()
+        client.state = {"status": "playing"}
+        message = self._confirmation(2, "finished")
+        message["result_state"] = "finished"
+        client._handle_message(message)
+
+        assert client.state == {"status": "playing"}
+
+    def test_the_sequence_still_advances(self) -> None:
+        client = self._client()
+        client._handle_message(self._confirmation(7, "playing"))
+
+        assert client._sequence == 7
+
+
+class TestReady:
+    """Saying whether a seat is willing to start."""
+
+    def test_ready_sends_the_seat_and_the_flag(self) -> None:
+        client = BaizeClient(server_url="ws://localhost:8080", room_id="r")
+        client.seat = "X"
+        client.game_id = "game-1"
+        sent: list[str] = []
+        client._ws = type("FakeWs", (), {"send": lambda _self, data: sent.append(data)})()
+
+        client.ready()
+        client.ready(False)
+
+        assert [json.loads(message) for message in sent] == [
+            {"message_type": "ready", "game_id": "game-1", "player": "X", "ready": True},
+            {"message_type": "ready", "game_id": "game-1", "player": "X", "ready": False},
+        ]
+
+    def test_ready_without_a_connection_is_an_error_not_a_silence(self) -> None:
+        client = BaizeClient(server_url="ws://localhost:8080", room_id="r")
+        with pytest.raises(RuntimeError, match="not connected"):
+            client.ready()
