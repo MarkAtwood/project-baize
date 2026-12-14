@@ -366,7 +366,7 @@
     },
     {
       "name": "collect_resources",
-      "server_action": "distribute_resources(roll_result)",
+      "resolve": "distribute_resources(roll_result)",
       "note": "For each hex matching the roll, each adjacent settlement earns its owner 1 resource card of that hex's type."
     },
     {
@@ -446,12 +446,12 @@
   "authority": {
     "server_only": [
       "roll(2d6)",
-      "distribute_resources(roll_result)",
       "shuffle(development_deck)",
       "deal(development_deck, development_cards)",
       "hidden_victory_points"
     ],
     "client_verifiable": [
+      "distribute_resources(roll_result)",
       "build_road(vertex_a, vertex_b)",
       "build_settlement(vertex)",
       "trade(resource_give, resource_want)",
@@ -465,6 +465,11 @@
       "vertex",
       "vertex_a",
       "vertex_b"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(development_deck)", "deal(development_deck, development_cards)"],
+      "public_randomness": ["roll(2d6)"],
+      "standing_value": ["hidden_victory_points"]
+    }
   }
 }

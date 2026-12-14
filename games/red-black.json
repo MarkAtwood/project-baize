@@ -102,6 +102,9 @@
     "client_verifiable": [
       "play_colour",
       "ten_rounds"
-    ]
+    ],
+    "classes": {
+      "secret_aggregate": ["tally_choices", "payoff"]
+    }
   }
 }

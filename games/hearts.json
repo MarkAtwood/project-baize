@@ -148,6 +148,9 @@
       "trick_winner",
       "score_calculation",
       "shoot_the_moon_check"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal(deck, hand)", "transfer(pass_staging, hand)"]
+    }
   }
 }

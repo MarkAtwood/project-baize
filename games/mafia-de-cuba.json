@@ -180,6 +180,11 @@
     ],
     "parameters": [
       "player"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["fill_box(diamond, role)", "take(diamond)", "take(role)", "interrogate(player)"],
+      "hidden_state_query": ["takes_sum_to_the_shortfall", "non_negative_take", "a_role_is_unique"],
+      "secret_aggregate": ["count_returned"]
+    }
   }
 }

@@ -262,7 +262,10 @@
       "factories",
       "factory_or_center",
       "pattern_row"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(bag)", "fill_factories(bag, factories)", "refill_bag(box_lid, bag)"]
+    }
   },
   "wasm_module": "azul.wasm"
 }

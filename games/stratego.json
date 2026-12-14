@@ -375,6 +375,10 @@
       "placements",
       "player",
       "to_cell"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["store_hidden_ranks(player, placements)", "reveal_rank_on_combat(cell)"],
+      "hidden_state_query": ["resolve_combat(attacker_cell, defender_cell)", "validate_placement(piece_type, cell)", "army_is_the_committed_assignment"]
+    }
   }
 }

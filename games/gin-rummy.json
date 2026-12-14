@@ -205,7 +205,10 @@
     ],
     "parameters": [
       "meld"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(stock)", "deal(stock, hand)", "reveal(stock, discard)", "draw(stock, hand)"]
+    }
   },
   "wasm_module": "gin_rummy.wasm",
   "notation": {

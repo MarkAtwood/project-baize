@@ -49,6 +49,9 @@
   ],
   "authority": {
     "server_only": ["roll(die)"],
-    "client_verifiable": ["keep_dice", "assign_category"]
+    "client_verifiable": ["keep_dice", "assign_category"],
+    "classes": {
+      "public_randomness": ["roll(die)"]
+    }
   }
 }

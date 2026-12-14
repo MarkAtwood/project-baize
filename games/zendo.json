@@ -154,6 +154,10 @@
       "build_koan",
       "guess_rule",
       "counterexample_earns_a_stone"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(rule_deck)", "deal(rule_deck, rule, 1)"],
+      "hidden_state_query": ["mark_koan", "marking_is_the_rule"]
+    }
   }
 }

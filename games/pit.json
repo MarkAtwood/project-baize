@@ -145,6 +145,10 @@
     ],
     "client_verifiable": [
       "bear_penalty"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(commodity)", "deal(commodity, hand, 9)"],
+      "race": ["matched_trade", "first_ring_wins", "sequence_offers"]
+    }
   }
 }

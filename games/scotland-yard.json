@@ -502,6 +502,10 @@
       "turn_18",
       "turn_3",
       "turn_8"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["reveal_mr_x(turn_3, turn_8, turn_13, turn_18)", "place(mr_x_token, mr_x_position)"],
+      "hidden_state_query": ["mr_x_position", "mr_x_movement"]
+    }
   }
 }

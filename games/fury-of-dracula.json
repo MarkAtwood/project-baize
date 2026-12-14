@@ -719,10 +719,10 @@
       "server_action": [
         "shuffle(encounter_deck)",
         "shuffle(event_deck)",
-        "place(hunter_tokens, map)",
         "place_hidden(dracula_token, dracula_position)"
       ],
-      "note": "Server shuffles encounter and event decks. Hunters choose starting cities (publicly). Dracula secretly chooses a starting city (not a sea zone)."
+      "action": "place(hunter_token, map)",
+      "note": "Server shuffles encounter and event decks and takes Dracula's secret starting city. Hunters choose their starting cities publicly, which is why that placement is the phase's action rather than a server action: it needs no trust, and it was once spelled place(hunter_tokens, map) here against a component named hunter_token, which nothing checked because a phase action is not reference-checked."
     },
     {
       "name": "hunter_move",
@@ -763,7 +763,7 @@
     },
     {
       "name": "day_night_cycle",
-      "server_action": "advance(time_track)",
+      "resolve": "advance(time_track)",
       "trigger": "end of round",
       "note": "Time track advances. Day phases give hunters advantage (more actions, items effective). Night phases strengthen Dracula (more combat options, powers available)."
     }
@@ -906,11 +906,11 @@
       "trail_maturation",
       "shuffle(encounter_deck)",
       "shuffle(event_deck)",
-      "place(hunter_token, map)",
-      "place_hidden(dracula_token, dracula_position)",
-      "advance(time_track)"
+      "place_hidden(dracula_token, dracula_position)"
     ],
     "client_verifiable": [
+      "place(hunter_token, map)",
+      "advance(time_track)",
       "hunter_movement",
       "hunter_item_usage",
       "hunter_search",
@@ -921,6 +921,10 @@
     "wasm_required": [
       "combat_card_resolution",
       "encounter_effect_resolution"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(encounter_deck)", "shuffle(event_deck)", "place_hidden(dracula_token, dracula_position)"],
+      "hidden_state_query": ["dracula_position", "dracula_trail", "dracula_movement", "trail_maturation"]
+    }
   }
 }

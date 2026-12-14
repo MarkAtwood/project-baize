@@ -1188,20 +1188,42 @@ class EndCondition:
 # Authority
 # ---------------------------------------------------------------------------
 
+#: The classes of trust a ``server_only`` entry may need, and all of them.
+#:
+#: Closed on purpose. The point of a class is to be arguable: a reviewer
+#: should be able to say "that is not hidden state, it is a query over it" and
+#: be making a checkable claim, which an open vocabulary cannot support.
+#: Counts across the catalogue, and the reasoning for each, are in the issue
+#: tracker under baize-zi2m.
+TRUST_CLASSES: tuple[str, ...] = (
+    "hidden_state",
+    "hidden_state_query",
+    "public_randomness",
+    "secret_aggregate",
+    "race",
+    "standing_value",
+    "secret_audience",
+)
+
+
 @dataclass
 class Authority:
     server_only: list[str]
     client_verifiable: list[str]
     wasm_required: list[str] = field(default_factory=list)
-    # How hidden-state trust is provided: "trusted_server" or
-    # "mental_poker". Rust has always carried it; Python parsed the
-    # definition and dropped it, so every export silently switched a
-    # mental-poker game back to the default.
     # Argument names that refer to nothing declared: which row, which
     # direction, how many players. Declaring them is what gives
     # check_references its teeth, because without the list a parameter and a
     # typo look alike and every unresolved argument has to be tolerated.
     parameters: list[str] = field(default_factory=list)
+    # What class of trust each server_only entry needs, keyed by class name,
+    # which must be one of TRUST_CLASSES. A class says what trust is needed,
+    # never who provides it: hidden_state is not "mental poker" and
+    # public_randomness is not "commit-reveal". Mapping a class onto a
+    # protocol is a transport's job. Empty is tolerated here so a definition
+    # built in memory need not fill it, but check_classes requires every
+    # server_only entry to be classified.
+    classes: dict[str, list[str]] = field(default_factory=dict)
 
     @staticmethod
     def from_dict(d: dict[str, Any]) -> Authority:
@@ -1214,6 +1236,7 @@ class Authority:
             client_verifiable=d["client_verifiable"],
             wasm_required=d.get("wasm_required", []),
             parameters=d.get("parameters", []),
+            classes=d.get("classes", {}),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -1225,6 +1248,8 @@ class Authority:
             out["wasm_required"] = self.wasm_required
         if self.parameters:
             out["parameters"] = self.parameters
+        if self.classes:
+            out["classes"] = self.classes
         return out
 
     def entries(self) -> list[str]:
@@ -1296,6 +1321,100 @@ class Authority:
                     "declared zone, component or player, and is not listed in "
                     "authority.parameters"
                 )
+
+    def check_classes(self) -> None:
+        """Check that every ``server_only`` entry is classified, and only those.
+
+        Four things, in the order a mistake is most likely to be made: every
+        class name is one of :data:`TRUST_CLASSES`; every entry under a class
+        is a ``server_only`` entry, since an operation that needs no trust has
+        no class of it; no entry is under two classes; and every
+        ``server_only`` entry is under one. The last is what the classes exist
+        for, making an unclassified operation an error rather than a comment.
+
+        Note what is *not* checked: that no zone belongs to two runs. A run is
+        derived by :meth:`runs`, which partitions, so a zone is in exactly one
+        run by construction and the check could not fail. The issue that
+        specified it asked for it as a guard against a declared membership
+        disagreeing with the entries; deriving the membership instead of
+        declaring it removed the possibility.
+        """
+        owner: dict[str, str] = {}
+        for cls, entries in self.classes.items():
+            if cls not in TRUST_CLASSES:
+                raise ValidationError(
+                    f"authority.classes names class {cls!r}, which is not one of "
+                    f"{TRUST_CLASSES}"
+                )
+            for entry in entries:
+                if entry not in self.server_only:
+                    raise ValidationError(
+                        f"authority.classes puts {entry!r} under {cls!r}, but it is "
+                        "not in authority.server_only; only an operation that needs "
+                        "trust has a class of it"
+                    )
+                if entry in owner:
+                    raise ValidationError(
+                        f"authority entry {entry!r} is under two classes, "
+                        f"{owner[entry]!r} and {cls!r}; one operation needs one "
+                        "class of trust"
+                    )
+                owner[entry] = cls
+        for entry in self.server_only:
+            if entry not in owner:
+                raise ValidationError(
+                    f"authority.server_only holds {entry!r} with no class in "
+                    f"authority.classes; say which of {TRUST_CLASSES} it needs, or "
+                    "take it out of server_only if it needs no trust at all"
+                )
+
+    def runs(self, known: Collection[str]) -> list[list[str]]:
+        """The runs of hidden state this game opens.
+
+        A run is *not* a zone. It is the transitive closure of the names that
+        ``hidden_state`` operations move positions between, because a
+        transport must open one run over all of them or none: mahjong's
+        ``wall`` and ``dead_wall`` look like two decks and are one, since
+        ``reserve(wall, dead_wall, count:14)`` takes positions from the first
+        into the second, and anything opening them separately could not carry
+        that operation. Grouping by an operation's first argument gets that
+        case wrong, and ``skip-bo``'s ``draw_pile`` and ``stockpile`` with it.
+
+        Nothing declares this, which is the point: the membership follows from
+        entries that are already reference-checked, so there is no second
+        place for it to disagree with itself. Across the catalogue it comes out
+        as 39 games with no run, 35 with one, 3 with two and 2 with three, the
+        largest being ``fury-of-dracula`` -- two decks and a hidden position
+        that never exchange a position with each other -- and ``root``.
+
+        ``known`` holds the declared zones, components and players, so that a
+        parameter such as ``count`` is not mistaken for a zone. Returns the
+        runs in no particular order, each sorted.
+        """
+        # Union-find, flat. ponytail: find walks the parent chain with no rank
+        # or path compression, which is nothing when a run spans a handful of
+        # zones; if a game ever declares hundreds of linked zones, compress.
+        parent: dict[str, str] = {}
+
+        def find(x: str) -> str:
+            while parent.get(x, x) != x:
+                x = parent[x]
+            return x
+
+        for entry in self.classes.get("hidden_state", []):
+            _, atoms = Authority.parse_entry(entry)
+            refs = [a for a in (x.split("/")[0] for x in atoms) if a in known]
+            for r in refs:
+                parent.setdefault(r, r)
+            for a, b in zip(refs, refs[1:]):
+                ra, rb = find(a), find(b)
+                if ra != rb:
+                    parent[ra] = rb
+
+        grouped: dict[str, list[str]] = {}
+        for name in parent:
+            grouped.setdefault(find(name), []).append(name)
+        return [sorted(v) for v in grouped.values()]
 
 
 # ---------------------------------------------------------------------------
@@ -1784,6 +1903,7 @@ class GameDefinition:
         if isinstance(self.game.players, list):
             known |= set(self.game.players)
         self.authority.check_references(known)
+        self.authority.check_classes()
 
         # A phase that declares a server_action is saying the server does that
         # thing, so authority.server_only -- which exists to enumerate exactly

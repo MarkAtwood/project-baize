@@ -22,7 +22,12 @@ from pathlib import Path
 
 import pytest
 
-from baize.definition import Authority, GameDefinition, PrivateVisibility
+from baize.definition import (
+    TRUST_CLASSES,
+    Authority,
+    GameDefinition,
+    PrivateVisibility,
+)
 
 GAMES_DIR = Path(__file__).resolve().parent.parent.parent / "games"
 
@@ -432,4 +437,182 @@ class TestAuthorityIsSpelledOneWay:
                     seen[verb] = (which, args)
         assert not offenders, (
             f"one operation claimed by two authority lists: {offenders}"
+        )
+
+
+class TestEveryTrustedOperationSaysWhatTrustItNeeds:
+    """`server_only` said that trust was needed, never which kind.
+
+    Nine operations across the catalogue were filed there while needing no
+    trust at all -- Power Grid's bureaucracy arithmetic, Settlers' resource
+    distribution, Backgammon's re-entry from the bar, Fury of Dracula's open
+    hunter placement and public time track -- because the server happened to
+    be the thing that ran them. Prose said so for years and nothing checked
+    it. Requiring a class is what turned each of them from a comment into a
+    failing test, since there is no class for needing nothing.
+    """
+
+    def test_every_server_only_entry_has_exactly_one_class(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        offenders = []
+        for name, definition, _ in definitions:
+            try:
+                definition.authority.check_classes()
+            except Exception as exc:  # noqa: BLE001 -- the message is the report
+                offenders.append((name, str(exc)))
+        assert not offenders, f"unclassified or misclassified trust: {offenders}"
+
+    def test_no_definition_invents_a_class(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        """The vocabulary is closed, so that a class is arguable.
+
+        A reviewer should be able to say "that is not hidden state, it is a
+        query over it" and be making a checkable claim, which an open
+        vocabulary cannot support.
+        """
+        offenders = [
+            (name, cls)
+            for name, definition, _ in definitions
+            for cls in definition.authority.classes
+            if cls not in TRUST_CLASSES
+        ]
+        assert not offenders, f"class outside the vocabulary: {offenders}"
+
+    def test_no_class_names_a_protocol(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        """A class says what trust is needed, never who provides it.
+
+        An earlier draft of this vocabulary named MLS profiles -- commit
+        reveal, beacon, deal -- which would have put the provider in the
+        definition and made a trusted server and an MLS group read it
+        differently. The binding owns that table; this guards the boundary by
+        name, since the names are the part that would leak.
+        """
+        protocols = {
+            "commit_reveal",
+            "mental_poker",
+            "beacon",
+            "trusted_server",
+            "ballot",
+            "deal",
+            "mls",
+        }
+        offenders = [
+            (name, cls)
+            for name, definition, _ in definitions
+            for cls in definition.authority.classes
+            if cls in protocols
+        ]
+        assert not offenders, f"class names a protocol, not a class of trust: {offenders}"
+
+
+class TestRunsAreDerivedNotDeclared:
+    """A run is the closure of what an operation links, not one zone.
+
+    Nothing declares which zones a run covers; it follows from entries that
+    are already reference-checked, so there is no second place for it to
+    disagree with itself. These check the derivation against the two cases
+    that pin it.
+    """
+
+    def test_a_reserve_keeps_one_deck_in_one_run(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        """Mahjong's wall and dead wall look like two decks and are one.
+
+        ``reserve(wall, dead_wall, count:14)`` moves positions from the first
+        into the second, so anything opening them as separate runs could not
+        carry that operation. Grouping by an operation's first argument gets
+        exactly this wrong, and Skip-Bo's draw pile and stockpile with it.
+        """
+        for name, definition, raw in definitions:
+            if name not in {"mahjong", "skip-bo"}:
+                continue
+            known = set(raw.get("zones") or {}) | set(raw.get("components") or {})
+            runs = definition.authority.runs(known)
+            assert len(runs) == 1, f"{name}: one deck, one run, got {runs}"
+            if name == "mahjong":
+                assert {"wall", "dead_wall"} <= set(runs[0]), runs
+
+    def test_unlinked_decks_stay_separate_runs(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        """Pandemic's two decks never exchange positions.
+
+        A transport must open them separately. Five games in the catalogue have
+        more than one run, and two of them -- Fury of Dracula and Root -- need
+        three.
+        """
+        for name, definition, raw in definitions:
+            if name != "pandemic":
+                continue
+            known = set(raw.get("zones") or {}) | set(raw.get("components") or {})
+            runs = definition.authority.runs(known)
+            assert len(runs) == 2, f"two decks, two runs, got {runs}"
+            assert not set(runs[0]) & set(runs[1]), f"runs overlap: {runs}"
+
+    def test_a_run_never_holds_an_undeclared_name(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        """A count is part of a verb's shape, not a member of the run."""
+        offenders = []
+        for name, definition, raw in definitions:
+            known = set(raw.get("zones") or {}) | set(raw.get("components") or {})
+            for run in definition.authority.runs(known):
+                offenders += [(name, member) for member in run if member not in known]
+        assert not offenders, f"run holds something undeclared: {offenders}"
+
+    def test_no_zone_belongs_to_two_runs(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        """Holds by construction, and is checked anyway.
+
+        ``runs`` partitions, so this cannot fail while the derivation is
+        union-find; the issue that specified the check (baize-6w6y) wanted it
+        as a guard against a *declared* membership disagreeing with the
+        entries. Deriving the membership removed that possibility, and this
+        test is what would notice if the derivation stopped partitioning.
+        """
+        offenders = []
+        for name, definition, raw in definitions:
+            known = set(raw.get("zones") or {}) | set(raw.get("components") or {})
+            seen: dict[str, int] = {}
+            for i, run in enumerate(definition.authority.runs(known)):
+                for member in run:
+                    if member in seen:
+                        offenders.append((name, member, seen[member], i))
+                    seen[member] = i
+        assert not offenders, f"a zone in two runs: {offenders}"
+
+    def test_hidden_state_touches_something_hidden(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        """A run over public zones is a run over nothing.
+
+        This is the check that makes the class arguable rather than
+        decorative, and it earned its place immediately: Dominion's
+        ``discard_all(play_area, discard)`` and Indian Poker's
+        ``collect_ante(chips, pot)`` were both classified ``hidden_state``
+        while every zone they name is public. Both were public-to-public
+        moves that needed no trust at all, and both are now
+        ``client_verifiable``.
+
+        It reads only the zones an entry names, so an entry naming components
+        alone is not examined; a component has no visibility of its own.
+        """
+        offenders = []
+        for name, definition, raw in definitions:
+            zones = raw.get("zones") or {}
+            for entry in definition.authority.classes.get("hidden_state", []):
+                _, atoms = Authority.parse_entry(entry)
+                named = [z for z in (a.split("/")[0] for a in atoms) if z in zones]
+                if not named:
+                    continue
+                if all(zones[z].get("visibility") == "public" for z in named):
+                    offenders.append((name, entry, named))
+        assert not offenders, (
+            f"hidden_state over zones that are all public: {offenders}"
         )

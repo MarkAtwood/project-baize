@@ -111,6 +111,11 @@ Zone visibility controls what you can see:
 - `server_only`: Operations requiring hidden state or randomness.
 - `client_verifiable`: Operations you can validate locally.
 - `wasm_required`: Complex logic needing game-specific WASM.
+- `classes`: What kind of trust each `server_only` entry needs, one of seven
+  names. Useful to a player: `public_randomness` means the value arrives and
+  you can check it against the revealed seed, while `hidden_state` means the
+  thing is held somewhere you cannot read until it is dealt or revealed to
+  you. See "What trust, not whose" in `docs/design.md`.
 
 This tells you what the server controls. If shuffle/deal/reveal are `server_only`,
 you'll get cards via `random_result` messages, not by looking at the deck.

@@ -177,6 +177,12 @@
     ],
     "parameters": [
       "round_size"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal(deck, hand, round_size)"],
+      "secret_aggregate": ["resolve_sealed_bids"],
+      "race": ["open_auction"],
+      "standing_value": ["money"]
+    }
   }
 }

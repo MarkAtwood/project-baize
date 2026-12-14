@@ -296,6 +296,10 @@
       "defend",
       "source",
       "target"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(card_deck)", "earn_a_card"],
+      "public_randomness": ["roll(attack)", "roll(defend)"]
+    }
   }
 }

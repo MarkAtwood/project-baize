@@ -248,7 +248,10 @@
       "score_flush(hand, cut_card)",
       "score_nobs(hand, cut_card)",
       "score_pegging(play_pile)"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal(deck, hand)", "cut(deck, cut_card)"]
+    }
   },
   "wasm_module": "cribbage.wasm"
 }

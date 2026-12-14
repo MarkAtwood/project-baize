@@ -116,6 +116,10 @@
       "play_cards",
       "claim_must_follow",
       "call_cheat"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(card)", "deal(card, hand)", "pile_to_hand"],
+      "hidden_state_query": ["resolve_call"]
+    }
   }
 }

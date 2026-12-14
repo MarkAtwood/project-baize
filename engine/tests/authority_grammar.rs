@@ -16,6 +16,7 @@ fn authority(server_only: &[&str], parameters: &[&str]) -> Authority {
         client_verifiable: Vec::new(),
         wasm_required: Vec::new(),
         parameters: parameters.iter().map(|s| s.to_string()).collect(),
+        classes: Default::default(),
     }
 }
 
@@ -143,4 +144,181 @@ fn every_list_is_checked_not_just_the_first() {
     a.wasm_required = vec!["wasm:score(nowhere)".into()];
     let err = a.check_references(&HashSet::from(["board"])).unwrap_err();
     assert!(err.to_string().contains("nowhere"), "{err}");
+}
+
+// --- Classes of trust ---------------------------------------------------
+//
+// Every server_only entry says what class of trust it needs, and only a
+// server_only entry may: an operation that needs no trust does not belong in
+// server_only at all, so it has no class there either. Six entries in the
+// catalogue had to be moved out before this could hold, which is what the
+// check is for.
+
+use baize_engine::definition::TRUST_CLASSES;
+use std::collections::BTreeMap;
+
+fn classified(server_only: &[&str], classes: &[(&str, &[&str])]) -> Authority {
+    let mut a = authority(server_only, &[]);
+    a.classes = classes
+        .iter()
+        .map(|(c, es)| {
+            (
+                (*c).to_string(),
+                es.iter().map(|e| (*e).to_string()).collect(),
+            )
+        })
+        .collect::<BTreeMap<_, _>>();
+    a
+}
+
+#[test]
+fn every_server_only_entry_classified_is_accepted() {
+    let a = classified(
+        &["shuffle(deck)", "roll(2d6)"],
+        &[
+            ("hidden_state", &["shuffle(deck)"]),
+            ("public_randomness", &["roll(2d6)"]),
+        ],
+    );
+    assert!(a.check_classes().is_ok());
+}
+
+#[test]
+fn an_unclassified_server_only_entry_is_an_error() {
+    // The check the classes exist for. Before it, an operation could sit in
+    // server_only with nothing said about what trust it needed, and no
+    // transport could tell what to open for it.
+    let a = classified(
+        &["shuffle(deck)", "roll(2d6)"],
+        &[("hidden_state", &["shuffle(deck)"])],
+    );
+    let err = a.check_classes().unwrap_err().to_string();
+    assert!(err.contains("roll(2d6)"), "{err}");
+    assert!(err.contains("no class"), "{err}");
+}
+
+#[test]
+fn a_class_outside_the_vocabulary_is_an_error() {
+    // The vocabulary is closed so that a class is arguable: a reviewer can
+    // say "that is not hidden state, it is a query over it" and be making a
+    // checkable claim.
+    let a = classified(&["shuffle(deck)"], &[("mental_poker", &["shuffle(deck)"])]);
+    let err = a.check_classes().unwrap_err().to_string();
+    assert!(err.contains("mental_poker"), "{err}");
+}
+
+#[test]
+fn classifying_something_not_in_server_only_is_an_error() {
+    // This is what catches the attempt to keep a no-trust operation in the
+    // declaration by giving it a class: there is no class for needing nothing.
+    let a = classified(&["shuffle(deck)"], &[("hidden_state", &["reorder_players"])]);
+    let err = a.check_classes().unwrap_err().to_string();
+    assert!(err.contains("reorder_players"), "{err}");
+    assert!(err.contains("server_only"), "{err}");
+}
+
+#[test]
+fn one_operation_gets_one_class() {
+    let a = classified(
+        &["resolve_combat"],
+        &[
+            ("hidden_state", &["resolve_combat"]),
+            ("hidden_state_query", &["resolve_combat"]),
+        ],
+    );
+    let err = a.check_classes().unwrap_err().to_string();
+    assert!(err.contains("two classes"), "{err}");
+}
+
+#[test]
+fn a_game_needing_no_trust_needs_no_classes() {
+    let a = classified(&[], &[]);
+    assert!(a.check_classes().is_ok());
+}
+
+#[test]
+fn the_vocabulary_holds_the_seven_classes() {
+    assert_eq!(TRUST_CLASSES.len(), 7);
+    assert!(TRUST_CLASSES.contains(&"hidden_state"));
+    assert!(TRUST_CLASSES.contains(&"hidden_state_query"));
+}
+
+// --- Runs ---------------------------------------------------------------
+
+#[test]
+fn a_run_spans_every_zone_an_operation_links() {
+    // Mahjong is the case the derivation exists for. The wall and the dead
+    // wall look like two decks and are one, because reserve(wall, dead_wall)
+    // moves positions from the first into the second: anything that opened
+    // them as separate runs could not carry that operation. Grouping by an
+    // operation's first argument gets exactly this wrong.
+    let a = classified(
+        &[
+            "shuffle(wall)",
+            "deal(wall, hand)",
+            "reserve(wall, dead_wall)",
+            "draw(dead_wall, hand)",
+        ],
+        &[(
+            "hidden_state",
+            &[
+                "shuffle(wall)",
+                "deal(wall, hand)",
+                "reserve(wall, dead_wall)",
+                "draw(dead_wall, hand)",
+            ],
+        )],
+    );
+    let known: HashSet<&str> = ["wall", "dead_wall", "hand"].into_iter().collect();
+    let runs = a.runs(&known);
+    assert_eq!(runs.len(), 1, "one deck, one run: {runs:?}");
+    assert_eq!(runs[0], vec!["dead_wall", "hand", "wall"]);
+}
+
+#[test]
+fn two_unlinked_decks_are_two_runs() {
+    // Pandemic's player deck and infection deck never exchange positions, so
+    // a transport must open them separately. Five games in the catalogue have
+    // more than one run, and two of those need three.
+    let a = classified(
+        &[
+            "shuffle(player_deck)",
+            "draw(player_deck, hand)",
+            "shuffle(infection_deck)",
+            "draw(infection_deck, board)",
+        ],
+        &[(
+            "hidden_state",
+            &[
+                "shuffle(player_deck)",
+                "draw(player_deck, hand)",
+                "shuffle(infection_deck)",
+                "draw(infection_deck, board)",
+            ],
+        )],
+    );
+    let known: HashSet<&str> = ["player_deck", "infection_deck", "hand", "board"]
+        .into_iter()
+        .collect();
+    let mut runs = a.runs(&known);
+    runs.sort();
+    assert_eq!(runs, vec![vec!["board", "infection_deck"], vec!["hand", "player_deck"]]);
+}
+
+#[test]
+fn a_game_with_no_hidden_state_opens_no_run() {
+    let a = classified(&["roll(2d6)"], &[("public_randomness", &["roll(2d6)"])]);
+    assert!(a.runs(&HashSet::new()).is_empty());
+}
+
+#[test]
+fn a_run_holds_only_declared_names() {
+    // A count is part of the verb's shape, not a zone, and must not become a
+    // member of the run.
+    let a = classified(
+        &["deal(deck, hand, count:5)"],
+        &[("hidden_state", &["deal(deck, hand, count:5)"])],
+    );
+    let known: HashSet<&str> = ["deck", "hand"].into_iter().collect();
+    assert_eq!(a.runs(&known), vec![vec!["deck", "hand"]]);
 }

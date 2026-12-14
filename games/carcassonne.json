@@ -193,7 +193,10 @@
       "feature",
       "position",
       "rotation"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(tile_deck)", "draw(tile_deck)"]
+    }
   },
   "wasm_module": "carcassonne.wasm"
 }

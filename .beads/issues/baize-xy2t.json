@@ -1,0 +1,12 @@
+{
+  "id": "baize-xy2t",
+  "title": "phase server_action declares work the engine cannot run",
+  "description": "61 of 96 phase `server_action` declarations, across 34 games, name a verb\nneither engine executes. `python/baize/transition.py` implements three --\n`deal`, `burn`, `reveal` -- and anything else reaches\n\n    raise IllegalActionError(f\"unknown server action verb: {parsed.verb!r}\")\n\nThe largest single gap is `shuffle`, 25 of the 61. A game cannot be dealt\nfrom a shuffled deck by this engine unless the shuffle happens somewhere\noutside the phase machinery, which is where it does happen: the session\nshuffles at setup and the phase declaration saying so is decoration.\n\nThis was found while auditing phases for baize-afkd and has been sitting\nunfiled since. It was 75 of 101 then; baize-15pt and baize-6w6y moved\nfourteen out of server_action, because an operation needing no trust should\nnot have been declaring itself a server action in the first place. The rest\nare real server work that the engine does not run from a phase.\n\nTwo things to settle, and the second is the reason this is worth filing\nrather than just implementing:\n\n1. Which verbs should `transition.py` execute? `shuffle` at least, since a\n   quarter of the gap is one verb and the operation is already in the\n   engine. Probably `draw` and `roll`.\n\n2. What is a `server_action` for, when the engine does not run it? Some of\n   these are genuinely not executable by a pure transition function --\n   `inform_spies` sends a message to a subset, `wasm:score_placed_tile`\n   calls out to a module -- and listing them in a phase may be the right\n   way to say \"something has to happen here\" even if the engine is not the\n   thing that does it. If so, say that in the schema, because right now a\n   reader has every reason to think a server_action is a thing the server\n   will run, and for 61 of 96 it is not.\n\nDo not close this by making the validator reject the 61. The declarations\nare mostly describing something true; it is the gap between describing and\nexecuting that needs a decision.\n",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-14T21:09:57.340800537Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-14T21:09:57.340800537Z"
+}

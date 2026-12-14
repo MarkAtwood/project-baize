@@ -140,6 +140,10 @@
     ],
     "parameters": [
       "guess"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["store_secret_code"],
+      "hidden_state_query": ["compute_feedback(guess, secret_code)"]
+    }
   }
 }

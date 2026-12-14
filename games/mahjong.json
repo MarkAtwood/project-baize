@@ -253,7 +253,11 @@
       "yaku_detection",
       "han_fu_calculation",
       "point_transfer"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(wall)", "deal(wall, hand)", "reserve(wall, dead_wall)", "reveal(dead_wall, dora_indicators)", "draw(wall, hand)", "draw(dead_wall, hand)"],
+      "hidden_state_query": ["resolve_claims"]
+    }
   },
   "triggers": {
     "on_discard": {

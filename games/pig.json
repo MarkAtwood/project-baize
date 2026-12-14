@@ -59,6 +59,9 @@
   ],
   "authority": {
     "server_only": ["roll(die)"],
-    "client_verifiable": ["bank"]
+    "client_verifiable": ["bank"],
+    "classes": {
+      "public_randomness": ["roll(die)"]
+    }
   }
 }

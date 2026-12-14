@@ -56,11 +56,14 @@ games the server is only a notary.
 
 For imperfect-information games the default is a trusted server, but the
 authority declaration is a transport-independent interface: it describes
-*what trust is needed*, not *who provides it*. Every `server_only`
-operation has a known cryptographic replacement — commit-reveal for dice
-rolls, mental poker for shuffling (SRA 1979; Barnett & Smart 2003),
-commit-reveal for simultaneous moves. The schema does not change between a
-trusted server and a peer-to-peer protocol. Commit-reveal for randomness
+*what trust is needed*, not *who provides it*. Each `server_only` operation
+declares which of seven classes of trust it needs — hidden state, a query
+over hidden state, public randomness, a secret aggregate, a race, a standing
+value, a secret audience — and each class has a known cryptographic
+replacement: commit-reveal for dice rolls, mental poker for shuffling
+(SRA 1979; Barnett & Smart 2003), commit-reveal for simultaneous moves.
+Which replacement is the transport's choice, not the definition's, so the
+schema does not change between a trusted server and a peer-to-peer protocol. Commit-reveal for randomness
 ships early deliberately, to hold the protocol space open in every client
 implementation before full mental poker lands.
 

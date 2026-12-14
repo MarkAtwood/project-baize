@@ -169,6 +169,9 @@
     ],
     "parameters": [
       "amount"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal(deck, hand)", "burn(deck, discard)", "reveal(deck, community)"]
+    }
   }
 }

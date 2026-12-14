@@ -160,10 +160,10 @@
   },
   "authority": {
     "server_only": [
-      "roll(dice)",
-      "move(checker, bar -> board)"
+      "roll(dice)"
     ],
     "client_verifiable": [
+      "move(checker, bar -> board)",
       "move(checker, board, by:die_value)",
       "move(checker, board -> bearing_off)",
       "hit(opponent_checker -> bar)",
@@ -173,6 +173,9 @@
     "parameters": [
       "die_value",
       "opponent_checker"
-    ]
+    ],
+    "classes": {
+      "public_randomness": ["roll(dice)"]
+    }
   }
 }

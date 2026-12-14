@@ -394,6 +394,10 @@
       "room",
       "suspect",
       "weapon"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["select_envelope(suspect_card, weapon_card, room_card)", "shuffle(deck)", "deal(deck, hand)"],
+      "hidden_state_query": ["check_accusation(suspect, weapon, room)"]
+    }
   }
 }

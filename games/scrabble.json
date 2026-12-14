@@ -469,7 +469,10 @@
     "parameters": [
       "positions",
       "tiles"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(tile_bag)", "draw(tile_bag, rack)", "return_tiles(rack, tile_bag)"]
+    }
   },
   "resources": {
     "dictionary": {

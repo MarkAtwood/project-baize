@@ -241,7 +241,10 @@
   "authority": {
     "server_only": ["roll_intercept"],
     "client_verifiable": ["missile_allocation_valid", "abm_deployment_valid", "stockpile_limits"],
-    "wasm_required": ["damage_calculation", "population_assessment"]
+    "wasm_required": ["damage_calculation", "population_assessment"],
+    "classes": {
+      "public_randomness": ["roll_intercept"]
+    }
   },
   "notation": {
     "piece_symbols": {

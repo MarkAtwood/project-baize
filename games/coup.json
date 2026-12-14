@@ -145,6 +145,10 @@
       "block",
       "lose_influence",
       "forced_coup"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(court_deck)", "deal(court_deck, influence, 2)", "exchange"],
+      "hidden_state_query": ["resolve_challenge"]
+    }
   }
 }

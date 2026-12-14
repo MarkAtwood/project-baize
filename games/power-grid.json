@@ -422,7 +422,7 @@
   "phases": [
     {
       "name": "determine_player_order",
-      "server_action": "reorder_players(cities_connected DESC, highest_plant DESC)",
+      "resolve": "determine_player_order(cities_connected DESC, highest_plant DESC)",
       "note": "Player with the most cities goes first. Ties broken by highest-numbered power plant. In Phase 2 (auction), first player picks first; in Phases 3-4, last player (fewest cities) acts first."
     },
     {
@@ -445,11 +445,8 @@
     },
     {
       "name": "bureaucracy",
-      "server_action": [
-        "power_cities(player_plants, player_resources)",
-        "earn_income(cities_powered)",
-        "restock_resources(step_tracker)"
-      ],
+      "action": "power_cities(player_plants, player_resources)",
+      "resolve": "earn_income(cities_powered), then restock_resources(step_tracker)",
       "note": "Each player chooses which plants to activate, spending stored fuel. Income earned by number of cities powered (see payment table). Then the resource market is restocked based on current step and player count. The highest plant in current_market is removed; a new plant is drawn from the deck."
     }
   ],
@@ -550,13 +547,12 @@
   "authority": {
     "server_only": [
       "shuffle(power_plant_deck)",
-      "auction_resolution(bids)",
-      "restock_resources(step, player_count)",
-      "reorder_players(cities_connected, highest_plant)",
-      "power_cities(player_plants, player_resources)",
-      "earn_income(cities_powered)"
+      "auction_resolution(bids)"
     ],
     "client_verifiable": [
+      "power_cities(player_plants, player_resources)",
+      "earn_income(cities_powered)",
+      "restock_resources(step, player_count)",
       "bid(plant, amount)",
       "buy(resource_type, quantity)",
       "connect(city)",
@@ -585,6 +581,10 @@
       "step",
       "supply_levels",
       "target"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(power_plant_deck)"],
+      "secret_aggregate": ["auction_resolution(bids)"]
+    }
   }
 }

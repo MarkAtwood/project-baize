@@ -88,12 +88,12 @@ emit and check it. That was not true when this section was first written: the
 names below were documented for a long while before any schema held them, and
 because `component` has permissive `additionalProperties`, a game that wrote
 one validated and was then silently ignored. See
-[docs/spec/presentation.md](docs/spec/presentation.md).
+[docs/spec/presentation.md](presentation.md).
 
 ## The Universal Primitive: Glyph Tile
 
 This is the `appearance` block in the schema, described in full in
-[docs/spec/presentation.md](docs/spec/presentation.md). The field names there are `shape`,
+[docs/spec/presentation.md](presentation.md). The field names there are `shape`,
 `fill`, `stroke`, `glyph`, `glyph_color`, `label` and `scale`, matching the
 sketch below, plus `asset` for an image and `faces` for appearance per
 facing. The YAML here predates the schema and is kept as the explanation of

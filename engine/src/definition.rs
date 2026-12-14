@@ -974,7 +974,39 @@ pub struct Authority {
     /// that is neither resolvable nor declared is a mistake.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub parameters: Vec<String>,
+    /// What class of trust each [`Authority::server_only`] entry needs.
+    ///
+    /// Keyed by class name, which must be one of [`TRUST_CLASSES`]. A class
+    /// says what trust is needed, never who provides it: `hidden_state` is
+    /// not "mental poker" and `public_randomness` is not "commit-reveal".
+    /// Mapping a class onto a protocol is a transport's job, and a trusted
+    /// server, an MLS group and a future compiler each read the same
+    /// declaration differently.
+    ///
+    /// Empty is tolerated by serde so that a definition built in memory need
+    /// not fill it, but [`Authority::check_classes`] requires every
+    /// `server_only` entry to be classified, so a definition with any
+    /// `server_only` entry and no classes does not validate.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub classes: std::collections::BTreeMap<String, Vec<String>>,
 }
+
+/// The classes of trust a `server_only` entry may need, and all of them.
+///
+/// Closed on purpose. The point of a class is to be arguable: a reviewer
+/// should be able to say "that is not hidden state, it is a query over it"
+/// and be making a checkable claim, which an open vocabulary cannot support.
+/// Counts across the catalogue, and the reasoning for each, are in the issue
+/// tracker under baize-zi2m.
+pub const TRUST_CLASSES: [&str; 7] = [
+    "hidden_state",
+    "hidden_state_query",
+    "public_randomness",
+    "secret_aggregate",
+    "race",
+    "standing_value",
+    "secret_audience",
+];
 
 impl Authority {
     /// Every entry across all three lists.
@@ -1091,6 +1123,145 @@ impl Authority {
             }
         }
         Ok(())
+    }
+
+    /// Check that every `server_only` entry is classified, and only those.
+    ///
+    /// Four things, in the order a mistake is most likely to be made:
+    ///
+    /// 1. Every class name is one of [`TRUST_CLASSES`].
+    /// 2. Every entry listed under a class is a `server_only` entry. An entry
+    ///    that needs no trust does not belong in `server_only`, so it cannot
+    ///    be given a class either; this is what catches the attempt.
+    /// 3. No entry appears under two classes.
+    /// 4. Every `server_only` entry appears under one. This is the check the
+    ///    classes exist for: it is what makes an unclassified operation an
+    ///    error rather than a comment nobody reads.
+    ///
+    /// Note what is *not* checked: that no zone belongs to two runs. A run is
+    /// derived by [`Authority::runs`], which partitions, so a zone is in
+    /// exactly one run by construction and the check could not fail. The
+    /// issue that specified it (baize-6w6y) asked for it as a guard against a
+    /// declared membership that disagreed with the entries; deriving the
+    /// membership instead of declaring it is what removed the possibility.
+    pub fn check_classes(&self) -> crate::error::Result<()> {
+        use crate::error::BaizeError;
+        use std::collections::HashMap;
+
+        let mut owner: HashMap<&str, &str> = HashMap::new();
+        for (class, entries) in &self.classes {
+            if !TRUST_CLASSES.contains(&class.as_str()) {
+                return Err(BaizeError::Validation(format!(
+                    "authority.classes names class {class:?}, which is not one of \
+                     {TRUST_CLASSES:?}"
+                )));
+            }
+            for entry in entries {
+                if !self.server_only.iter().any(|e| e == entry) {
+                    return Err(BaizeError::Validation(format!(
+                        "authority.classes puts {entry:?} under {class:?}, but it is not \
+                         in authority.server_only; only an operation that needs trust has \
+                         a class of it"
+                    )));
+                }
+                if let Some(first) = owner.insert(entry, class) {
+                    return Err(BaizeError::Validation(format!(
+                        "authority entry {entry:?} is under two classes, {first:?} and \
+                         {class:?}; one operation needs one class of trust"
+                    )));
+                }
+            }
+        }
+        for entry in &self.server_only {
+            if !owner.contains_key(entry.as_str()) {
+                return Err(BaizeError::Validation(format!(
+                    "authority.server_only holds {entry:?} with no class in \
+                     authority.classes; say which of {TRUST_CLASSES:?} it needs, or take \
+                     it out of server_only if it needs no trust at all"
+                )));
+            }
+        }
+        Ok(())
+    }
+
+    /// The runs of hidden state this game opens, as sets of zone and
+    /// component names.
+    ///
+    /// A run is *not* a zone. It is the transitive closure of the names that
+    /// `hidden_state` operations move positions between, because a transport
+    /// must open one run over all of them or none: mahjong's `wall` and
+    /// `dead_wall` look like two decks and are one, since
+    /// `reserve(wall, dead_wall, count:14)` takes positions from the first
+    /// into the second, and anything that opened them separately could not
+    /// carry that operation. Grouping by an operation's first argument gets
+    /// that case wrong, and `skip-bo`'s `draw_pile` and `stockpile` with it.
+    ///
+    /// Nothing declares this, which is the point: the membership follows from
+    /// entries that are already reference-checked, so there is no second
+    /// place for it to disagree with itself. Across the catalogue it comes
+    /// out as 39 games with no run, 35 with one, 3 with two and 2 with three,
+    /// the largest being `fury-of-dracula` -- two decks and a hidden position
+    /// that never exchange a position with each other -- and `root`.
+    ///
+    /// `known` holds the declared zones, components and players, so that a
+    /// parameter such as `count` is not mistaken for a zone. Returns the runs
+    /// in no particular order, each sorted.
+    pub fn runs(&self, known: &std::collections::HashSet<&str>) -> Vec<Vec<String>> {
+        use std::collections::BTreeMap;
+
+        // Union-find, flat: a run spans a handful of zones, so the parent map
+        // is a BTreeMap and find walks it. ponytail: O(n) per find with no
+        // rank or path compression, which is nothing at this size; if a game
+        // ever declares hundreds of linked zones, add compression.
+        let mut parent: BTreeMap<&str, &str> = BTreeMap::new();
+        fn find<'a>(parent: &BTreeMap<&'a str, &'a str>, mut x: &'a str) -> &'a str {
+            while let Some(&p) = parent.get(x) {
+                if p == x {
+                    break;
+                }
+                x = p;
+            }
+            x
+        }
+
+        let empty = Vec::new();
+        let hidden = self.classes.get("hidden_state").unwrap_or(&empty);
+        let mut named: Vec<Vec<&str>> = Vec::new();
+        for entry in hidden {
+            let Some((_, atoms)) = Self::parse_entry(entry) else {
+                continue;
+            };
+            let refs: Vec<&str> = atoms
+                .into_iter()
+                .map(|a| a.split('/').next().unwrap_or(a))
+                .filter(|a| known.contains(a))
+                .collect();
+            for r in &refs {
+                parent.entry(r).or_insert(r);
+            }
+            named.push(refs);
+        }
+        for refs in &named {
+            for pair in refs.windows(2) {
+                let (a, b) = (find(&parent, pair[0]), find(&parent, pair[1]));
+                if a != b {
+                    parent.insert(a, b);
+                }
+            }
+        }
+
+        let mut runs: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+        for name in parent.keys() {
+            runs.entry(find(&parent, name))
+                .or_default()
+                .push((*name).to_string());
+        }
+        runs.into_values()
+            .map(|mut r| {
+                r.sort();
+                r
+            })
+            .collect()
     }
 }
 
@@ -1568,6 +1739,7 @@ impl GameDefinition {
             .collect();
         known.extend(player_names.iter().copied());
         self.authority.check_references(&known)?;
+        self.authority.check_classes()?;
 
         // A phase that declares a server_action is saying the server does that
         // thing, so authority.server_only -- which exists to enumerate exactly

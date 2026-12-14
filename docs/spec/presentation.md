@@ -113,7 +113,7 @@ every card in the deck shares:
 ### Costing nothing: physical form
 
 A component may name a manufacturing form factor from the catalogue in
-[docs/spec/components.md](docs/spec/components.md):
+[docs/spec/components.md](components.md):
 
 ```json
 "card": { "physical_form": "poker_card" }

@@ -197,7 +197,10 @@
       "orientation",
       "position",
       "rotation"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(pool)", "deal(pool, hand)", "draw(pool, hand)"]
+    }
   },
   "wasm_module": "triangle-dominoes.wasm"
 }

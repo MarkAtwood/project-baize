@@ -147,6 +147,9 @@
       "give_clue",
       "play_card",
       "discard_card"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal(deck, hand)", "draw_replacement"]
+    }
   }
 }

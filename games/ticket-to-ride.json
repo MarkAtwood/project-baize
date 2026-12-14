@@ -328,6 +328,10 @@
     ],
     "parameters": [
       "route"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal(deck, hand)", "draw(deck, hand)", "shuffle(destination_deck)", "deal(destination_deck, destination_tickets, 2)", "draw(destination_deck, destination_tickets, count:1)"],
+      "standing_value": ["ticket_scoring"]
+    }
   }
 }

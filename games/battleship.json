@@ -207,6 +207,10 @@
       "orientation",
       "ship_type",
       "start_cell"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["reveal_sunk_ship(ship_type)"],
+      "hidden_state_query": ["resolve_fire(cell)", "validate_placement(ship_type, start_cell, orientation)"]
+    }
   }
 }

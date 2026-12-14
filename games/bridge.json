@@ -232,7 +232,10 @@
       "level",
       "strain",
       "tricks_won"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal(deck, hand)"]
+    }
   },
   "notation": {
     "piece_symbols": {},

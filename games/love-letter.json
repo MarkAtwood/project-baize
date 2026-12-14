@@ -291,6 +291,10 @@
       "king_trade",
       "handmaid_immunity",
       "burned_cards_are_public"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "set_aside(deck, aside, 1)", "burn_face_up(deck, burned)", "deal(deck, hand, 1)"],
+      "hidden_state_query": ["guard_guess", "priest_look", "baron_compare", "countess_constraint"]
+    }
   }
 }

@@ -225,6 +225,12 @@
       "vote",
       "reveal_votes",
       "five_rejections"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(loyalty)", "deal(loyalty, role)"],
+      "hidden_state_query": ["loyal_cannot_fail"],
+      "secret_aggregate": ["tally_mission_cards"],
+      "secret_audience": ["inform_spies", "inform_merlin"]
+    }
   }
 }

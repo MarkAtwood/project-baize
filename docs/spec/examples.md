@@ -229,7 +229,6 @@ authority:
     - deal(deck, hand)
     - burn(deck, discard)
     - reveal(deck, community)
-    - resolve_side_pots  # complex split pot calculation
 
   client_verifiable:
     - fold()              # always legal
@@ -237,6 +236,14 @@ authority:
     - call()             # legal if outstanding bet and chips >= amount
     - raise(amount)      # legal if chips >= amount and amount >= min_raise
     - hand_comparison()  # given visible cards, client knows rankings
+    - resolve_side_pots  # arithmetic over public bets; intricate, but no trust
+
+  classes:
+    hidden_state:        # one run: deck, hand, discard and community are linked
+      - shuffle(deck)
+      - deal(deck, hand)
+      - burn(deck, discard)
+      - reveal(deck, community)
 ```
 
 ## Carcassonne (tile placement, complex scoring needs WASM)

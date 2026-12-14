@@ -340,7 +340,10 @@
       "orders",
       "simultaneous_hidden",
       "unit"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["collect_orders(simultaneous_hidden)", "store_secret_orders(order_box)", "reveal_orders(all_players_submitted)"]
+    }
   },
   "wasm_module": "diplomacy_resolver.wasm",
   "notation": {

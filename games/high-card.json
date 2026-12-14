@@ -67,6 +67,9 @@
   ],
   "authority": {
     "server_only": ["shuffle(deck)", "deal(deck, hand)"],
-    "client_verifiable": ["reveal_card"]
+    "client_verifiable": ["reveal_card"],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal(deck, hand)"]
+    }
   }
 }

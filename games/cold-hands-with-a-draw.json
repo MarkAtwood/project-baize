@@ -149,7 +149,10 @@
       "draw_limit",
       "hand_comparison",
       "bare_is_out"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal(deck, hand)", "exchange(hand, discard)"]
+    }
   },
   "presentation": {
     "style": "cards",

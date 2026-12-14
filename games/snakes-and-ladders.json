@@ -85,6 +85,9 @@
     "client_verifiable": [],
     "parameters": [
       "d6"
-    ]
+    ],
+    "classes": {
+      "public_randomness": ["roll(d6)"]
+    }
   }
 }

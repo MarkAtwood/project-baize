@@ -69,8 +69,8 @@
   "phases": [
     {
       "name": "ante",
-      "server_action": "collect_ante(chips, pot)",
-      "note": "Everyone pays in before seeing anything, which they never do for their own card anyway."
+      "resolve": "collect_ante(chips, pot)",
+      "note": "Everyone pays in before seeing anything, which they never do for their own card anyway. Chips and pot are both public and the ante is fixed, so this is arithmetic every player can do: it is the phase's resolution, not a server action."
     },
     {
       "name": "deal",
@@ -126,13 +126,17 @@
       "shuffle(deck)",
       "deal_to_forehead(1)",
       "no_looking",
-      "reveal_all",
-      "collect_ante(chips, pot)"
+      "reveal_all"
     ],
     "client_verifiable": [
+      "collect_ante(chips, pot)",
       "bet_action",
       "fold_reveals",
       "all_in_short_stack"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal_to_forehead(1)", "reveal_all"],
+      "hidden_state_query": ["no_looking"]
+    }
   }
 }

@@ -650,7 +650,7 @@ asks, shape by shape, which cryptographic primitive each shape requires —
 and finds that the shapes are few, that they are related, and that three
 of them had no construction written down. The
 deal-to-a-set / hidden-audience / standing-state taxonomy in
-[docs/bindings/mls.md](docs/bindings/mls.md) does not correspond to anything in either
+[docs/bindings/mls.md](bindings/mls.md) does not correspond to anything in either
 literature above.
 
 Two caveats kept deliberately:

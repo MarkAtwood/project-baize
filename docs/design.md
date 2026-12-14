@@ -150,6 +150,71 @@ players. Without a declaration a parameter and a typo look alike and every
 unresolved name has to be tolerated; with one, anything neither resolvable nor
 declared is a mistake and is reported.
 
+### What trust, not whose
+
+`server_only` says that trust is needed. `classes` says which kind, keyed by
+class name, with every `server_only` entry appearing under exactly one:
+
+```json
+"authority": {
+  "server_only": ["shuffle(wall)", "deal(wall, hand)", "reserve(wall, dead_wall)",
+                  "resolve_claims"],
+  "client_verifiable": ["chi_validity", "furiten_check"],
+  "classes": {
+    "hidden_state": ["shuffle(wall)", "deal(wall, hand)", "reserve(wall, dead_wall)"],
+    "hidden_state_query": ["resolve_claims"]
+  }
+}
+```
+
+The vocabulary is closed at seven, and none of the seven names a protocol:
+
+| Class | What is needed |
+|---|---|
+| `hidden_state` | State a party holds that others cannot read: a shuffled deck, a dealt hand, a hidden placement. |
+| `hidden_state_query` | An answer *about* hidden state rather than the state itself: whether an accusation is right, what a rank comparison yields. |
+| `public_randomness` | A value everyone may see once it exists and nobody may choose: a die roll. |
+| `secret_aggregate` | A total over inputs that stay secret after it is published: votes, sealed bids. |
+| `race` | First-to-act, where arrival time is the rule rather than an artefact of it. |
+| `standing_value` | A value one party keeps across turns while others cannot read it, as against a one-shot secret. |
+| `secret_audience` | A reader set the game's own secrets pick out, so that who may read is itself hidden. |
+
+`hidden_state` is not "mental poker" and `public_randomness` is not
+"commit-reveal". Mapping a class onto a protocol is a transport's job, which
+is the whole reason the declaration is worth having: a trusted server, an MLS
+group and a future compiler read the same seven words differently. An earlier
+draft of this vocabulary named MLS profiles and had to be thrown away for
+putting the provider in the definition.
+
+Requiring a class is also what makes a misfiling an error rather than a
+comment, because there is no class for needing nothing. Nine operations across
+the catalogue sat in `server_only` needing no trust at all — Power Grid's
+bureaucracy arithmetic, Settlers' resource distribution from a public roll,
+Backgammon's re-entry from the bar, Fury of Dracula's open hunter placement
+and public time track — each because the server happened to be the thing that
+ran it. Prose had said so for years. All nine moved the day the check landed.
+
+### Runs are derived, not declared
+
+A transport does not open a *zone*; it opens a **run**, and a run is the
+transitive closure of the names that `hidden_state` operations move positions
+between. Mahjong's `wall` and `dead_wall` look like two decks and are one,
+because `reserve(wall, dead_wall, count:14)` takes positions from the first
+into the second, and anything that opened them separately could not carry that
+operation. Grouping by an operation's first argument gets exactly this wrong,
+and Skip-Bo's `draw_pile` and `stockpile` with it.
+
+Nothing declares the membership. It follows from entries the reference check
+has already resolved, so there is no second place for it to disagree with
+itself, and `Authority::runs` in both engines derives it. Across the catalogue
+that comes out as 39 games with no run, 35 with exactly one, 3 with two and
+2 with three. Clue keeps its envelope apart from its deck, Pandemic its
+infection deck from its player deck, Ticket to Ride its destinations from its
+trains; Fury of Dracula needs three because its encounter deck, its event deck
+and Dracula's own hidden position never exchange a position with each other,
+and Root needs three for its draw deck, its quest deck and the items buried
+under its ruins.
+
 Two things are enforced, in both engines:
 
 - **References resolve.** `games/root.json` listed `roll(battle_dice)` while no

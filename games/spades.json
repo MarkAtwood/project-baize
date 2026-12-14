@@ -161,7 +161,10 @@
       "contract_score",
       "nil_score",
       "bag_penalty"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal(deck, hand)"]
+    }
   },
   "presentation": {
     "style": "cards",

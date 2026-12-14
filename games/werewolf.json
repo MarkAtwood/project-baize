@@ -193,6 +193,12 @@
       "lynch_vote",
       "dead_players_are_silent",
       "pack_agrees"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(role_card)", "deal(role_card, role)"],
+      "hidden_state_query": ["seer_look", "seer_answer_must_be_true", "doctor_protect", "resolve_night", "announce_deaths(graveyard)"],
+      "secret_aggregate": ["tally_lynch_vote"],
+      "secret_audience": ["inform_pack"]
+    }
   }
 }

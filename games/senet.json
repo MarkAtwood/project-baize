@@ -179,6 +179,9 @@
     ],
     "parameters": [
       "throw_value"
-    ]
+    ],
+    "classes": {
+      "public_randomness": ["roll(casting_sticks)"]
+    }
   }
 }

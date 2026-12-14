@@ -752,7 +752,11 @@
       "alliance_sympathy_cost",
       "vagabond_item_exhaustion",
       "scoring"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(draw_deck)", "deal(draw_deck, hand)", "place(ruins, item)", "shuffle(quest_deck)"],
+      "public_randomness": ["roll(battle_dice)"]
+    }
   },
   "presentation": {
     "style": "plain",

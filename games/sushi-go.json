@@ -161,6 +161,9 @@
     ],
     "parameters": [
       "hand_size"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "deal(deck, hand, hand_size)", "pass_hands"]
+    }
   }
 }

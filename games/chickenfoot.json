@@ -123,7 +123,10 @@
   "authority": {
     "server_only": ["shuffle(boneyard)", "deal(boneyard, hand)"],
     "client_verifiable": ["play_tile", "draw(boneyard, hand)", "pass"],
-    "wasm_required": ["chickenfoot_enforcement", "open_end_enumeration", "pip_counting"]
+    "wasm_required": ["chickenfoot_enforcement", "open_end_enumeration", "pip_counting"],
+    "classes": {
+      "hidden_state": ["shuffle(boneyard)", "deal(boneyard, hand)"]
+    }
   },
   "notation": {
     "move_separator": "-",

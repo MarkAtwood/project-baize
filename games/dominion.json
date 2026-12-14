@@ -137,11 +137,9 @@
     },
     {
       "name": "cleanup",
-      "server_action": [
-        "discard_all(play_area, discard)",
-        "draw(deck, hand, 5)"
-      ],
-      "note": "Draws five for the next turn, reshuffling the discard into the deck when the deck runs short."
+      "action": "discard_all(play_area, discard)",
+      "server_action": "draw(deck, hand, 5)",
+      "note": "The discard comes first and the draw second. Emptying a public play area into a public discard needs nobody trusted, so it is the phase's action; drawing five from a deck whose order nobody may read is the server's half, and it reshuffles the discard into the deck when the deck runs short."
     }
   ],
   "rules": {
@@ -190,15 +188,18 @@
       "shuffle(deck)",
       "reshuffle",
       "draw(deck, hand, 5)",
-      "build_starting_decks(supply, deck)",
-      "discard_all(play_area, discard)"
+      "build_starting_decks(supply, deck)"
     ],
     "client_verifiable": [
+      "discard_all(play_area, discard)",
       "play_action",
       "buy",
       "attack_and_reaction",
       "militia_discard",
       "pile_exhaustion"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(deck)", "reshuffle", "draw(deck, hand, 5)", "build_starting_decks(supply, deck)"]
+    }
   }
 }

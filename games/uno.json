@@ -188,6 +188,10 @@
     ],
     "parameters": [
       "top_discard"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(draw_pile)", "deal(draw_pile, hand)", "reveal(draw_pile, discard_pile)", "reshuffle(discard_pile, draw_pile)", "draw(draw_pile, hand)"],
+      "hidden_state_query": ["wild_draw_four_challenge_verification"]
+    }
   }
 }

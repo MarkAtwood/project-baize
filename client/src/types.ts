@@ -451,7 +451,35 @@ export interface Authority {
    * typo are otherwise indistinguishable.
    */
   readonly parameters?: readonly string[];
+  /**
+   * What class of trust each server_only entry needs, keyed by class name.
+   *
+   * A class says what trust is needed, never who provides it: hidden_state is
+   * not "mental poker" and public_randomness is not "commit-reveal". Mapping
+   * a class onto a protocol is a transport's job, and a trusted server, an
+   * MLS group and a future compiler each read the same declaration
+   * differently. Both engines require every server_only entry to appear under
+   * exactly one class, and nothing else to appear at all -- an operation that
+   * needs no trust does not belong in server_only.
+   */
+  readonly classes?: Partial<Record<TrustClass, readonly string[]>>;
 }
+
+/**
+ * The classes of trust a server_only entry may need, and all of them.
+ *
+ * Closed on purpose: the point of a class is to be arguable, so that a
+ * reviewer can say "that is not hidden state, it is a query over it" and be
+ * making a checkable claim.
+ */
+export type TrustClass =
+  | "hidden_state"
+  | "hidden_state_query"
+  | "public_randomness"
+  | "secret_aggregate"
+  | "race"
+  | "standing_value"
+  | "secret_audience";
 
 export interface BettingRound {
   readonly actions?: readonly string[];

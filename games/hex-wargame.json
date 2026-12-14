@@ -344,7 +344,7 @@
     "players": ["Blue", "Red"]
   },
   "phases": [
-    { "name": "reinforcement", "server_action": "place_reinforcements", "note": "Place available reinforcements on friendly map edge hexes." },
+    { "name": "reinforcement", "action": "place_reinforcements", "note": "Place available reinforcements on friendly map edge hexes." },
     { "name": "movement", "action": "move_piece", "note": "Move units within MP budget. Terrain costs, ZOC restrictions apply." },
     { "name": "combat", "action": "declare_action", "note": "Mandatory attacks vs adjacent enemies. Resolve via CRT with d6." },
     { "name": "exploitation", "action": "move_piece", "note": "Armor and recon may move again (breakthrough)." },
@@ -456,9 +456,12 @@
     }
   ],
   "authority": {
-    "server_only": ["roll(1d6)", "place_reinforcements"],
-    "client_verifiable": ["movement_cost", "stacking_limit", "zoc_check"],
-    "wasm_required": ["crt_lookup", "terrain_cost_calculation", "zoc_computation", "victory_point_scoring", "supply_line_tracing"]
+    "server_only": ["roll(1d6)"],
+    "client_verifiable": ["place_reinforcements", "movement_cost", "stacking_limit", "zoc_check"],
+    "wasm_required": ["crt_lookup", "terrain_cost_calculation", "zoc_computation", "victory_point_scoring", "supply_line_tracing"],
+    "classes": {
+      "public_randomness": ["roll(1d6)"]
+    }
   },
   "wasm_module": "wargame.wasm"
 }

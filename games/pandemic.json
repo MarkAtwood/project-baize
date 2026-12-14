@@ -357,7 +357,10 @@
     ],
     "parameters": [
       "adjacent_city"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(player_deck)", "shuffle(infection_deck)", "draw(player_deck)", "draw(infection_deck)", "resolve_epidemic", "draw_player_cards(player_deck, hand, 2)", "draw_infection_cards(infection_deck, board)"]
+    }
   },
   "wasm_module": "pandemic.wasm",
   "notation": {

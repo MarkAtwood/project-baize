@@ -231,6 +231,10 @@
     ],
     "parameters": [
       "building_pile"
-    ]
+    ],
+    "classes": {
+      "hidden_state": ["shuffle(draw_pile)", "deal(draw_pile, stockpile)", "reshuffle_completed_pile(building_pile, draw_pile)", "flip_top(stockpile, stockpile_top)"],
+      "hidden_state_query": ["hidden_stockpile_state"]
+    }
   }
 }

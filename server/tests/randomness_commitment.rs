@@ -41,7 +41,8 @@ fn dice_definition_json() -> String {
         "end_conditions": [{"result": "draw", "condition": "no_legal_moves"}],
         "authority": {
             "server_only": ["roll(board)"],
-            "client_verifiable": ["move_piece", "place", "pass", "resign"]
+            "client_verifiable": ["move_piece", "place", "pass", "resign"],
+            "classes": {"public_randomness": ["roll(board)"]}
         }
     })
     .to_string()

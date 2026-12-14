@@ -1268,6 +1268,31 @@
             "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
           },
           "description": "Argument names used in authority entries that are not references to anything declared: which row, which direction, how many players. Declaring them is what lets a reference check have teeth, because anything neither declared here nor resolvable is then a mistake. Example: claim(route) in a game whose zone is routes takes route as a parameter meaning which one."
+        },
+        "classes": {
+          "type": "object",
+          "description": "What class of trust each server_only entry needs, keyed by class name. The vocabulary is closed, because the point of a class is to be arguable: a reviewer should be able to say \"that is not hidden state, it is a query over it\" and be making a checkable claim. A class names what trust is needed, never who provides it or by what protocol -- hidden_state is not \"mental poker\" and public_randomness is not \"commit-reveal\". Mapping a class onto a service is a transport's job, and a trusted server, an MLS group and a future compiler each read the same declaration differently. Every server_only entry must appear under exactly one class, and nothing else may: an entry that needs no trust does not belong in server_only at all.",
+          "propertyNames": {
+            "enum": [
+              "hidden_state",
+              "hidden_state_query",
+              "public_randomness",
+              "secret_aggregate",
+              "race",
+              "standing_value",
+              "secret_audience"
+            ],
+            "description": "hidden_state: State a party holds that others cannot read: a shuffled deck, a dealt hand, a hidden placement. The operations on one deck form a run, and a run is the set of zones an operation moves positions between -- mahjong's wall and dead_wall are one run, not two, because reserve(wall, dead_wall) moves positions from the first into the second. hidden_state_query: An answer about hidden state, rather than the state itself: whether an accusation is right, what a seer sees, what a rank comparison yields. It differs from hidden_state in what a client can check, which is also why neither can be a default for the other -- stratego's resolve_combat and hex-wargame's resolve_combat are the same string in different classes. public_randomness: A random value everyone may see once it exists, and that nobody may choose: a die roll. secret_aggregate: A total over inputs that stay secret after it is published: votes, sealed bids, a count of what was returned. race: First-to-act, where arrival time is the rule rather than an artefact of it: pit's trading, an open auction. standing_value: A value one party keeps across turns while others cannot read it, as distinct from a one-shot secret: hidden victory points, a concealed balance. secret_audience: A reader set the game's own secrets pick out, so that who may read is itself hidden: the spies who learn each other, the werewolves who learn the pack."
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:wasm:)?[A-Za-z_][A-Za-z0-9_]*(?:\\(\\s*(?:(?:[A-Za-z_][A-Za-z0-9_]*:(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\\s*->\\s*(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*))(?:\\s*,\\s*(?:[A-Za-z_][A-Za-z0-9_]*:(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\\s*->\\s*(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)|(?:[0-9]+d[0-9]+|[0-9]+|[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)))*\\s*)?\\))?$"
+            },
+            "minItems": 1,
+            "description": "The server_only entries in this class, spelled exactly as they are there."
+          }
         }
       }
     },
