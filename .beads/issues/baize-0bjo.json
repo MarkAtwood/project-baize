@@ -2,11 +2,13 @@
   "id": "baize-0bjo",
   "title": "Align Tier 3 with the MLS zero-trust service drafts",
   "description": "Map baize's authority declaration onto the serverless zero-trust services for MLS drafts (github.com/MarkAtwood/mls-zero-trust-services) and fix what the comparison turned up on the baize side.",
-  "status": "open",
+  "status": "closed",
   "priority": 1,
   "issue_type": "epic",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T06:28:11.404379216Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T06:28:11.404379216Z"
+  "updated_at": "2026-12-14T00:28:05.693322994Z",
+  "closed_at": "2026-12-14T00:28:05.693322994Z",
+  "close_reason": "All four children done. The Tier 3 declaration and the MLS zero-trust drafts now say the same thing where they overlap: the commitment preimage is one shared definition with vectors (0bjo.2), verify_game checks a shuffle is a permutation (0bjo.3), the server commits to its randomness before play and reveals it after (0bjo.4), and BINDING-MLS.md maps every authority entry class onto a component or says plainly that none covers it (0bjo.5). What the comparison left behind, filed separately rather than carried here: baize-0a1h (client_verifiable may read what a client cannot see) and baize-nzts (a set whose cardinality is the secret)."
 }

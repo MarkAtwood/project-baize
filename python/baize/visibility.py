@@ -18,7 +18,10 @@ import json
 from typing import Union
 
 from baize.definition import GameDefinition, PrivateVisibility, Visibility
+from baize.runtime import GridZone, RuntimeZone
 from baize.state import (
+    CellPropertyValue,
+    ComponentInstance,
     CounterState,
     GameState,
     GridState,
@@ -137,10 +140,86 @@ def _apply(
     return zone
 
 
+def _parse_coord(coord: str) -> tuple[int, int] | None:
+    """Parse a ``"col,row"`` wire coordinate, or ``None`` if it is not one."""
+    parts = coord.split(",")
+    if len(parts) != 2:
+        return None
+    try:
+        return int(parts[0].strip()), int(parts[1].strip())
+    except ValueError:
+        return None
+
+
+def apply_fog_filter(
+    zone: ZoneState,
+    runtime_zone: RuntimeZone,
+    viewer: str,
+) -> ZoneState:
+    """Filter a fog-of-war grid cell by cell for ``viewer``.
+
+    - visible cells keep everything
+    - fogged cells lose their components, and keep their cell properties only
+      where ``remember_terrain`` is set: what a scout saw of the ground stays
+      remembered, what stood on it does not
+    - unexplored cells lose both
+
+    Every cell the viewer has fog state for is reported in ``cell_fog``,
+    including cells that hold nothing, because "you have not been there" is
+    itself something the client draws.
+
+    A zone that is not a grid is returned unchanged: fog is declared on grids
+    and nothing else can carry it.
+    """
+    if not isinstance(runtime_zone, GridZone) or runtime_zone.fog_config is None:
+        return zone
+    if not isinstance(zone, GridState):
+        return zone
+
+    remember_terrain = runtime_zone.fog_config.remember_terrain
+    props = zone.cell_properties or {}
+
+    # Every coordinate that either the wire state or the viewer's fog names.
+    coords: dict[str, tuple[int, int]] = {}
+    for coord in list(zone.cells.keys()) + list(props.keys()):
+        parsed = _parse_coord(coord)
+        if parsed is not None:
+            coords.setdefault(coord, parsed)
+    if runtime_zone.cell_fog is not None:
+        for (col, row), player_fog in runtime_zone.cell_fog.items():
+            if viewer in player_fog:
+                coords.setdefault(f"{col},{row}", (col, row))
+
+    cells: dict[str, ComponentInstance | list[ComponentInstance] | None] = {}
+    filtered_props: dict[str, dict[str, CellPropertyValue]] = {}
+    fog: dict[str, str] = {}
+
+    for coord, (col, row) in coords.items():
+        state = runtime_zone.cell_fog_state(col, row, viewer)
+        fog[coord] = state
+        if state == "visible":
+            if coord in zone.cells:
+                cells[coord] = zone.cells[coord]
+            if coord in props:
+                filtered_props[coord] = props[coord]
+        elif state == "fogged":
+            # Components are not included: they may have moved since.
+            if remember_terrain and coord in props:
+                filtered_props[coord] = props[coord]
+        # "unexplored" keeps nothing.
+
+    return GridState(
+        cells=cells,
+        cell_properties=filtered_props or None,
+        cell_fog=fog or None,
+    )
+
+
 def filter_for_viewer(
     full_state: GameState,
     viewer: str,
     definition: GameDefinition,
+    runtime_zones: dict[str, RuntimeZone] | None = None,
 ) -> GameState:
     """Return the state as ``viewer`` may see it.
 
@@ -151,8 +230,11 @@ def filter_for_viewer(
     - a counter keeps its value only where the zone is readable
     - the server (``"__server__"``) sees everything
 
-    Fog-of-war cell filtering is not implemented here; the Rust engine has
-    it, so a fog zone is filtered by zone and not by cell on this side.
+    Pass ``runtime_zones`` to filter a fog-of-war grid cell by cell as well;
+    this is the parameter that ``filter_for_viewer_with_fog`` takes in
+    ``engine/src/visibility.rs``. Without it a fog zone is filtered by zone
+    alone, which is right for a caller that has no runtime -- a replay of a
+    wire transcript -- and wrong for a server, which has one.
     """
     if viewer == SERVER_VIEWER:
         return full_state
@@ -168,6 +250,15 @@ def filter_for_viewer(
         filtered.zones[zone_name] = _apply(
             filtered.zones[zone_name], vis, None, viewer
         )
+        # Fog applies on top of a readable zone, and only there: a zone the
+        # viewer may not read at all is already redacted, and reporting its
+        # fog would say which cells have been explored.
+        if runtime_zones is not None and (vis is None or vis == "public"):
+            runtime_zone = runtime_zones.get(zone_name)
+            if runtime_zone is not None:
+                filtered.zones[zone_name] = apply_fog_filter(
+                    filtered.zones[zone_name], runtime_zone, viewer
+                )
 
     for player_name, player_state in filtered.players.items():
         if player_state.zones is None:

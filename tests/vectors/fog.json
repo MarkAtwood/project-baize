@@ -1,0 +1,292 @@
+{
+  "description": "Fog-of-war vectors (baize-qlt1). A fog grid is filtered cell by cell, not zone by zone, and the two engines must filter it identically: engine/src/visibility.rs apply_fog_filter and python/baize/visibility.py apply_fog_filter read these cases. No game in the corpus declares fog_of_war, so these vectors are the only thing exercising it; that is why they exist rather than a game.",
+  "contract": {
+    "visible": "components and cell_properties are kept",
+    "fogged": "components are removed; cell_properties are kept only when remember_terrain is set, because terrain stays where it was and a unit does not",
+    "unexplored": "components and cell_properties are both removed",
+    "cell_fog": "every cell the viewer has fog state for is reported, including empty ones: 'you have not been there' is itself something a client draws. A cell no player has touched carries no entry at all, and the client reads default_state from the definition",
+    "other_players": "a viewer is never told another player's fog state"
+  },
+  "game_definition": {
+    "game": {
+      "name": "Fog Test Game",
+      "players": [
+        "alice",
+        "bob"
+      ],
+      "information": "imperfect"
+    },
+    "zones": {
+      "board": {
+        "zone_type": "grid",
+        "visibility": "public",
+        "dimensions": [
+          3,
+          3
+        ],
+        "fog_of_war": {
+          "vision_range": 1,
+          "default_state": "unexplored",
+          "remember_terrain": true
+        },
+        "cell_properties": {
+          "0,0": {
+            "terrain": "plains"
+          },
+          "1,0": {
+            "terrain": "forest"
+          },
+          "2,2": {
+            "terrain": "mountain"
+          },
+          "0,1": {
+            "terrain": "river"
+          }
+        }
+      },
+      "forgetful": {
+        "zone_type": "grid",
+        "visibility": "public",
+        "dimensions": [
+          2,
+          1
+        ],
+        "fog_of_war": {
+          "vision_range": 1,
+          "default_state": "unexplored",
+          "remember_terrain": false
+        },
+        "cell_properties": {
+          "0,0": {
+            "terrain": "plains"
+          },
+          "1,0": {
+            "terrain": "forest"
+          }
+        }
+      },
+      "plain": {
+        "zone_type": "grid",
+        "visibility": "public",
+        "dimensions": [
+          2,
+          1
+        ]
+      }
+    },
+    "components": {
+      "unit": {
+        "owner": "per_player",
+        "count": 2,
+        "physical_form": "cube_8mm"
+      }
+    },
+    "turn_order": {
+      "type": "alternating",
+      "players": [
+        "alice",
+        "bob"
+      ]
+    },
+    "end_conditions": [
+      {
+        "result": "draw",
+        "condition": "no_legal_moves"
+      }
+    ],
+    "authority": {
+      "server_only": [
+        "reveal_fog(board)"
+      ],
+      "client_verifiable": [
+        "move_piece"
+      ]
+    }
+  },
+  "setup": {
+    "_comment": "Components by cell, and each player's fog map. Terrain is declared in the game definition's cell_properties, because that is where both engines read it from and neither exposes a setter. Cells with no fog entry take the zone's default_state.",
+    "components": [
+      {
+        "id": "alice-unit-1",
+        "component_type": "unit",
+        "owner": "alice",
+        "zone": "board",
+        "cell": "0,0"
+      },
+      {
+        "id": "bob-unit-1",
+        "component_type": "unit",
+        "owner": "bob",
+        "zone": "board",
+        "cell": "1,0"
+      },
+      {
+        "id": "bob-unit-2",
+        "component_type": "unit",
+        "owner": "bob",
+        "zone": "board",
+        "cell": "2,2"
+      },
+      {
+        "id": "alice-unit-2",
+        "component_type": "unit",
+        "owner": "alice",
+        "zone": "forgetful",
+        "cell": "0,0"
+      },
+      {
+        "id": "stray",
+        "component_type": "unit",
+        "owner": "alice",
+        "zone": "plain",
+        "cell": "0,0"
+      }
+    ],
+    "fog": {
+      "board": {
+        "alice": {
+          "0,0": "visible",
+          "1,0": "fogged",
+          "2,2": "unexplored",
+          "0,1": "fogged"
+        },
+        "bob": {
+          "1,0": "visible",
+          "2,2": "visible",
+          "0,0": "unexplored"
+        }
+      },
+      "forgetful": {
+        "alice": {
+          "0,0": "fogged",
+          "1,0": "fogged"
+        }
+      }
+    }
+  },
+  "test_cases": [
+    {
+      "name": "visible_cell_keeps_component_and_terrain",
+      "description": "Alice stands on 0,0 and sees it: the unit and the terrain both reach her.",
+      "viewer": "alice",
+      "zone": "board",
+      "expected_components": [
+        "alice-unit-1"
+      ],
+      "expected_cell_properties": [
+        "0,0",
+        "1,0",
+        "0,1"
+      ],
+      "expected_fog": {
+        "0,0": "visible",
+        "1,0": "fogged",
+        "2,2": "unexplored",
+        "0,1": "fogged"
+      }
+    },
+    {
+      "name": "fogged_cell_loses_the_unit_but_keeps_the_ground",
+      "description": "Alice explored 1,0 and has left. The forest is still there; Bob's unit may not be, so she is not told it is. The contrast that matters is in one view: 1,0's terrain survives because it is only fogged, while 2,2's does not because it was never explored.",
+      "viewer": "alice",
+      "zone": "board",
+      "expected_components_absent": [
+        "bob-unit-1"
+      ],
+      "expected_cell_properties": [
+        "0,0",
+        "1,0",
+        "0,1"
+      ],
+      "expected_cell_properties_absent": [
+        "2,2"
+      ]
+    },
+    {
+      "name": "unexplored_cell_loses_both",
+      "description": "Alice has never been to 2,2: neither Bob's unit nor the mountain reaches her.",
+      "viewer": "alice",
+      "zone": "board",
+      "expected_components_absent": [
+        "bob-unit-2"
+      ],
+      "expected_cell_properties_absent": [
+        "2,2"
+      ]
+    },
+    {
+      "name": "the_other_player_sees_the_other_half",
+      "description": "Bob sees 1,0 and 2,2 and has never been to 0,0. The same state, filtered the other way.",
+      "viewer": "bob",
+      "zone": "board",
+      "expected_components": [
+        "bob-unit-1",
+        "bob-unit-2"
+      ],
+      "expected_components_absent": [
+        "alice-unit-1"
+      ],
+      "expected_cell_properties_absent": [
+        "0,0"
+      ],
+      "expected_fog": {
+        "1,0": "visible",
+        "2,2": "visible",
+        "0,0": "unexplored"
+      }
+    },
+    {
+      "name": "a_cell_nobody_has_touched_takes_the_default",
+      "description": "2,1 holds nothing, has no terrain and has no fog entry for anyone, so it is absent from cell_fog rather than reported as unexplored. A client renders it from the zone's default_state, which it has in the definition. This is pinned because the cheap alternative -- emitting every cell of the grid -- would grow the wire state with the map rather than with what has been seen.",
+      "viewer": "alice",
+      "zone": "board",
+      "expected_fog_absent": [
+        "2,1"
+      ]
+    },
+    {
+      "name": "remember_terrain_false_forgets_the_ground_too",
+      "description": "In the forgetful zone a fogged cell keeps nothing: this is the flag's whole effect, and it is the one case that distinguishes fogged from unexplored.",
+      "viewer": "alice",
+      "zone": "forgetful",
+      "expected_components_absent": [
+        "alice-unit-2"
+      ],
+      "expected_cell_properties_absent": [
+        "0,0",
+        "1,0"
+      ],
+      "expected_fog": {
+        "0,0": "fogged",
+        "1,0": "fogged"
+      }
+    },
+    {
+      "name": "a_grid_without_fog_is_untouched",
+      "description": "The plain zone declares no fog_of_war, so it keeps its component and reports no fog at all. Fog filtering must not reach a zone that did not ask for it.",
+      "viewer": "alice",
+      "zone": "plain",
+      "expected_components": [
+        "stray"
+      ],
+      "expected_fog": null
+    },
+    {
+      "name": "a_player_with_no_fog_map_sees_the_default",
+      "description": "Bob has no fog entries for the forgetful zone, so every cell is unexplored to him and he is told nothing of what is on it.",
+      "viewer": "bob",
+      "zone": "forgetful",
+      "expected_components_absent": [
+        "alice-unit-2"
+      ],
+      "expected_cell_properties_absent": [
+        "0,0",
+        "1,0"
+      ],
+      "expected_fog": {
+        "0,0": "unexplored",
+        "1,0": "unexplored"
+      }
+    }
+  ]
+}
