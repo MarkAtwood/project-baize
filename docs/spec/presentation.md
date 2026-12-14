@@ -6,7 +6,7 @@ and then disagree about where a hand goes.
 
 Everything here is optional, and so is every field in it. A definition with
 no `presentation` still plays, and a client that ignores the block still
-renders correctly -- less prettily. That is deliberate and is the constraint
+renders correctly — less prettily. That is deliberate and is the constraint
 the whole design is built around: **presentation must never become a second
 place where a game is partly defined.** If a fact matters to play, it belongs
 in the rules; if it only matters to looks, it belongs here.
@@ -19,7 +19,7 @@ Visibility is the zone's, and the engine enforces it: `filter_for_viewer`
 runs before a client is handed anything, in both engines, driven by the same
 shared vectors. A client renders from the state it was served, which for a
 hidden zone is a count and nothing else. So a presentation block cannot leak
-what the filter removed -- there is nothing left in hand to leak.
+what the filter removed — there is nothing left in hand to leak.
 
 This is why `faces` is safe. A face-down card declares a back, but the back is
 not what keeps the secret: a face-down component in a *public* zone is visible
@@ -34,7 +34,7 @@ question.
 
 Boards already describe themselves. A zone declares `dimensions`,
 `intersections`, `nodes`, `edges`, `adjacency`, `lanes`, `points`,
-`star_points`, `valid_cells` and `labels` -- the geometry has been in the
+`star_points`, `valid_cells` and `labels` — the geometry has been in the
 schema all along. What was missing was never the shape of a board; it was
 **where the board sits relative to everything else on the table**, and how a
 container with no geometry of its own arranges what it holds.
@@ -50,7 +50,7 @@ container with no geometry of its own arranges what it holds.
 `at` is `[x, y, width, height]` in **table units**: an arbitrary grid the
 client scales to the viewport. They fix relative placement and proportion,
 never pixels. A zone left out of the table is the client's to place however
-it likes, so a partial table is valid and useful -- place the board and let
+it likes, so a partial table is valid and useful — place the board and let
 the hand fall where the viewport wants it.
 
 `arrange` says how contents sit inside the box. `sites` places them at the
@@ -113,7 +113,7 @@ every card in the deck shares:
 ### Costing nothing: physical form
 
 A component may name a manufacturing form factor from the catalogue in
-[COMPONENTS.md](COMPONENTS.md):
+[docs/spec/components.md](docs/spec/components.md):
 
 ```json
 "card": { "physical_form": "poker_card" }
@@ -124,9 +124,9 @@ way to make a game look like itself: a 63x88mm card drawn at that proportion
 reads as a card with no art and no appearance block at all. Print-and-play
 and manufacturing export use the same dimensions.
 
-`physical_form` was documented in COMPONENTS.md for a long time before any
+`physical_form` was documented in docs/spec/components.md for a long time before any
 schema carried it. Because `component` has permissive `additionalProperties`,
-a game that wrote one validated and was silently ignored -- the worst failure
+a game that wrote one validated and was silently ignored — the worst failure
 mode available, since it looks supported and does nothing. It is now parsed,
 emitted and checked in both engines.
 
@@ -175,7 +175,7 @@ and a `number` range that runs backwards.
 ## What is checked, and why here
 
 A presentation block changes no rule, so a mistake in one cannot corrupt a
-game. It can only fail to draw -- silently, in a client nobody is watching
+game. It can only fail to draw — silently, in a client nobody is watching
 with a debugger. That is the argument for validating it at load rather than
 leaving it to each renderer: a misspelled zone name should be caught once,
 when the definition is read, and not become a blank corner of a board in two
@@ -201,9 +201,9 @@ The schema additionally rejects an unknown `style`, `arrange`, `shape`,
 Two definitions in the corpus carry a presentation block, chosen so that
 between them they exercise every part of it:
 
-- **`games/chess.json`** -- a style, a board placed with `sites`, and six
+- **`games/chess.json`** — a style, a board placed with `sites`, and six
   components given Unicode glyphs. No assets, no images, no sequences.
-- **`games/love-letter.json`** -- five zones placed including a fanned
+- **`games/love-letter.json`** — five zones placed including a fanned
   private hand and an opponent's spread, a card with a face and a shared
   back, a counter shown but not touched, and a three-step play sequence with
   two optional picks.

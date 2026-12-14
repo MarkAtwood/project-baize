@@ -240,7 +240,7 @@ function renderShareLinks(room: RoomDetail, mine: string): void {
  * It is there before anyone sits down, which is the whole point of it: the
  * server fixed its dice before it knew who was playing, and after the game
  * ends it sends the seed, which the client checks against every roll it saw.
- * See DESIGN.md decision 8.
+ * See docs/design.md decision 8.
  */
 function renderCommitment(room: RoomDetail): void {
   const el = document.getElementById("commitment");

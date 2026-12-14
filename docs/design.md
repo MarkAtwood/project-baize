@@ -133,8 +133,8 @@ is being claimed: `battle_resolution`, `scoring`, `handmaid_immunity`. It
 carries no arguments because it refers to no particular zone.
 
 Every reference is checked. An argument must be a literal, or resolve to a
-declared zone, component or player -- by its head, so `board/cell` needs only
-`board` -- or be declared in `authority.parameters`:
+declared zone, component or player — by its head, so `board/cell` needs only
+`board` — or be declared in `authority.parameters`:
 
 ```json
 "authority": {
@@ -861,7 +861,7 @@ exactly what trust services the game requires.
    What it does not remove is the server having drawn the seed alone:
    it could have drawn many and published the one it liked. That is what
    a public key run is for, where every participant contributes — see
-   BINDING-MLS.md. For serverless play, all parties contribute committed
+   docs/bindings/mls.md. For serverless play, all parties contribute committed
    nonces and the final value is the XOR. The schema declares what
    randomness is needed (`server_only: roll, shuffle`); the transport
    binding decides whether a trusted server or a commit-reveal protocol
@@ -884,13 +884,13 @@ exactly what trust services the game requires.
 Five components share the same schema and cross-validate via test vectors
 in `tests/vectors/`:
 
-| Component | Language | Tests | Key capabilities |
-|-----------|----------|-------|-----------------|
-| `engine/` | Rust (serde, blake3, indexmap) | 329 | Parse/validate definitions, runtime state machine, legal move generation (step/slide/leap/hop), state transitions, CEL end conditions, perturber effects (cycle, remove, flip, promote, counters), BLAKE3 hash-chained event logs, tamper detection, visibility filtering |
-| `python/` | Python 3.12 (dataclasses, strict mypy) | 3635 | Feature-parallel with Rust engine, plus terminal CLI client, game analysis (branching factor, complexity profile, shortest game search), Jupyter notebook integration (SVG board rendering, interactive `GameWidget`), agent framework (Random/Greedy/MCTS) |
-| `server/` | Rust (Axum, tokio, WebSocket) | 130 | Room management, WebSocket protocol dispatch, hidden-state vault (ChaCha20Rng), token auth with reconnection, rate limiting, per-IP connection limits, spectator isolation, persistence (FileStore) |
-| `felt/` | Rust (game compiler) | 127 | Felt-to-JSON compiler for game definitions |
-| `client/` | TypeScript | Types only | Full type definitions for all five JSON schemas; Web Components (`<baize-game>`, `<baize-board>`) |
+| Component | Language | Key capabilities |
+|-----------|----------|-----------------|
+| `engine/` | Rust (serde, blake3, indexmap) | Parse and validate definitions, runtime state machine, legal move generation (step/slide/leap/hop), state transitions, CEL end conditions, perturber effects (cycle, remove, flip, promote, counters), BLAKE3 hash-chained event logs, tamper detection, visibility filtering |
+| `python/` | Python 3.12 (dataclasses, strict mypy) | Feature-parallel with the Rust engine, plus a terminal CLI client, game analysis (branching factor, complexity profile, shortest game search), Jupyter notebook integration (SVG board rendering, interactive `GameWidget`), and an agent framework (random, greedy, MCTS) |
+| `server/` | Rust (Axum, tokio, WebSocket) | Room management, WebSocket protocol dispatch, hidden-state vault (ChaCha20Rng), token auth with reconnection, rate limiting, per-IP connection limits, spectator isolation, persistence (FileStore) |
+| `felt/` | Rust | The Felt compiler: a pure, total, board-native language for game extensions, compiled to WASM GC with builtins lowered to host imports |
+| `client/` | TypeScript | Types for all five JSON schemas; Web Components (`<baize-game>`, `<baize-board>`) |
 
 Five JSON Schema definitions (draft 2020-12) in `schema/`:
 

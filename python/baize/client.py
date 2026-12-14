@@ -14,7 +14,7 @@ Usage::
     client.disconnect()
 
 The server commits to its randomness seed in the welcome message and reveals
-the seed when the game finishes (DESIGN.md decision 8). This client keeps every
+the seed when the game finishes (docs/design.md decision 8). This client keeps every
 roll it is told about and checks them all against the seed when it arrives, so
 a bot learns that a die it was shown was the die the server had already
 committed to. :attr:`BaizeClient.randomness_complaints` holds what did not

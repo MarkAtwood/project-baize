@@ -99,7 +99,7 @@ export type Shape =
   | "standee"
   | "custom";
 
-/** The name of a manufacturing form factor in COMPONENTS.md's catalogue,
+/** The name of a manufacturing form factor in docs/spec/components.md's catalogue,
  * whose real-world dimensions a client uses for size and proportion. The
  * dimensions themselves are {@link PhysicalForm}. */
 export type PhysicalFormName =
@@ -376,7 +376,7 @@ export interface Component {
   readonly properties?: Record<string, readonly (string | number)[] | string | boolean>;
   readonly facing?: string;
   /** The real-world form this component would be manufactured as, named from
-   * the catalogue in COMPONENTS.md. Use the millimetres to size and proportion
+   * the catalogue in docs/spec/components.md. Use the millimetres to size and proportion
    * it: a game that declares forms and no appearance still looks like itself
    * rather than like labelled boxes. */
   readonly physical_form?: PhysicalFormName;
@@ -481,7 +481,7 @@ export interface GameState {
   readonly pending_actions?: readonly PendingAction[];
   readonly pending_commits?: Record<string, string>;
   /** Completed commit-reveal rounds; absent means zero. Bound into every
-   * commitment preimage, so a client needs it to commit. See AI-PLAYER-GUIDE.md. */
+   * commitment preimage, so a client needs it to commit. See docs/guides/ai-player.md. */
   readonly commit_round?: number;
   readonly simultaneous_actions?: Record<string, unknown>;
   readonly visibility_overrides?: Record<string, Visibility>;

@@ -42,7 +42,7 @@ The server's randomness
 
 A trusted server that rolls dice is trusted twice: once to roll fairly, and
 once not to roll again when it dislikes the result. The second is the one a
-commitment can remove. Decision 8 of DESIGN.md settles it as commit-reveal at
+commitment can remove. Decision 8 of docs/design.md settles it as commit-reveal at
 the transport level, and this is its preimage.
 
 The server draws a 32-byte seed when the room opens, publishes
@@ -80,7 +80,7 @@ What this does not give is a seed no single party chose. The server commits
 before play and cannot change its mind afterwards, but it drew the seed alone
 and could have drawn it many times before publishing. Removing that is what the
 public key run of draft-atwood-mls-zero-trust-services is for, where every
-participant contributes; see BINDING-MLS.md.
+participant contributes; see docs/bindings/mls.md.
 
 This module must stay byte-for-byte identical to ``engine/src/commitment.rs``.
 ``tests/vectors/commitment.json`` and ``tests/vectors/randomness.json`` hold

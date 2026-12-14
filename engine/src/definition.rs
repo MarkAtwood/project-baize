@@ -282,7 +282,7 @@ pub enum Shape {
     Custom,
 }
 
-/// A manufacturing form factor from the catalogue in `COMPONENTS.md`.
+/// A manufacturing form factor from the catalogue in `docs/spec/components.md`.
 ///
 /// Naming one gives a client real-world dimensions to size and proportion a
 /// component by, which is the cheapest way to make a game look like itself:
@@ -589,7 +589,7 @@ pub struct Component {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facing: Option<String>,
     /// The real-world form this component would be manufactured as, named
-    /// from the catalogue in `COMPONENTS.md`.
+    /// from the catalogue in `docs/spec/components.md`.
     ///
     /// Optional, and it changes no rule. A client uses the millimetres to
     /// size and proportion the component, which is what lets a game that

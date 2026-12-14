@@ -4,41 +4,45 @@ This document describes how the Tier 3 authority declaration maps onto an
 MLS group that runs the serverless zero-trust services. This binding is
 optional — the game schema is transport-independent.
 
-`BINDING-SCENE.md` binds the **view**. This document binds the **trust
-provider**. The two are independent: a table can use either, both, or
+`jmap-scene.md` binds the **view**. This document binds the
+**trust provider**. The two are independent: a table can use either, both, or
 neither.
 
-It tracks these documents (mls-zero-trust-services repository, revision
-`bdd9313`):
+It tracks `draft-atwood-mls-zero-trust-services` (mls-zero-trust-services
+repository, revision `996d8a6`), which specifies three MLS application
+components and five profiles of one of them. The sections this binding
+leans on:
 
-- `draft-atwood-mls-zero-trust-services` — the trust model and the two MLS
-  application components ("core").
-- `draft-atwood-mls-zt-randomness` — beacon, uniform integers, shuffles,
-  public sortition ("randomness").
-- `draft-atwood-mls-zt-deal` — shuffle and deal, profile 3 ("deal").
-- `draft-atwood-mls-zt-ballot`, `draft-atwood-mls-zt-secure-sum` — profiles
-  2 and 4, and profile 1. Needed by `the-resistance`, `werewolf` and
-  `red-black`.
-- `draft-atwood-mls-zt-factions` — secret roles and hidden audiences,
-  profile 5 ("factions"). Written for `the-resistance`, `werewolf` and
-  Avalon's Merlin.
-- `draft-atwood-mls-zt-standing` — a third component, for a value a member
-  keeps across epochs ("standing"). Written for `power-grid`,
-  `modern-art`, `settlers-of-catan`, `ticket-to-ride` and
-  `mafia-de-cuba`.
-- `guides/` — constructions not yet specified, with a catalogue in
+- **Serverless Zero-Trust Services** — the trust model, and what the
+  Delivery Service can still do to a group that uses it.
+- **The Commit-Reveal Service** — the component behind public randomness,
+  and **Randomness Services** above it: beacon, uniform integers,
+  shuffles, public sortition.
+- **The Public Key Run Component** — the component the five profiles are
+  profiles of.
+- **Secure Sum**, **Boardroom Ballot**, **Anonymous Veto** — profiles 1,
+  2 and 4. Needed by `red-black`, `the-resistance` and `werewolf`.
+- **Shuffle and Deal** — profile 3, and the one this binding asks the most
+  of.
+- **Hidden Audience** — profile 5, secret roles and hidden audiences.
+  Written for `the-resistance`, `werewolf` and Avalon's Merlin.
+- **The Standing Value Component** — a value a member keeps across epochs.
+  Written for `power-grid`, `modern-art`, `settlers-of-catan`,
+  `ticket-to-ride` and `mafia-de-cuba`.
+- `guides/` — constructions not specified in the draft, catalogued in
   `guides/README.md`.
 
-Where a guide and a draft differ, the draft wins. `emls-zero-trust`
-implements the first two components and profiles 1 through 4 in Rust. The
-deal profile's except kind and pass round, all of profile 5, and the
-standing value component are specified and checked against the Python
-reference in that repository's `ref/`, and are not implemented in Rust
-yet.
+Section references below are to that draft and are given as `§Name`.
+Where a guide and the draft differ, the draft wins. `emls-zero-trust`
+implements the commit-reveal and public key run components and profiles 1
+through 4 in Rust. The deal profile's except kind and pass round, all of
+profile 5, and the standing value component are specified and checked
+against the Python reference in that repository's `ref/`, and are not
+implemented in Rust yet.
 
 ## Why This Binding Exists
 
-`DESIGN.md` states that the authority declaration "tells *any trust
+`docs/design.md` states that the authority declaration "tells *any trust
 provider* — server, peer-to-peer protocol, blockchain, or future mechanism
 — exactly what trust services the game requires." An MLS group running the
 zero-trust components is the first such provider that is fully specified.
@@ -51,18 +55,18 @@ mapping cannot carry.
 |-------|----------------|-------|
 | Room / table | MLS group | One group per table |
 | Seat | Leaf index | Pinned at run open, with the leaf's signature key |
-| Spectator | Group member that is not a participant | Gets every result, guaranteed nothing (core §Security) |
+| Spectator | Group member that is not a participant | Gets every result, guaranteed nothing (§Security Considerations) |
 | Move sequencing | Commit order | The DS orders Commits; see "Ordering and Races" |
 | Event log (BLAKE3 chain) | Epoch chain | Redundant under MLS; keep it for replay, not for integrity |
 | `server_only` entry | A component, or nothing | See "Services Per Operation" |
 | `trust_mode` | The set of components in use | One string is not enough; see "Limitations" |
 | Hidden-state vault | Profile 3 run state in the GroupContext | No party holds plaintext |
-| `request_random` → `RandomResult` | Commit-reveal run + `RunOutput` | randomness §Uniform Integers |
+| `request_random` → `RandomResult` | Commit-reveal run + `RunOutput` | §Uniform Integers |
 | `welcome.randomness_commitment` | The opener's commitment at run open | One per room, not per value; see §2 below |
 | `randomness_reveal` | The reveal phase | A single party's reveal, not a quorum's |
-| Claim window timeout | Run deadline + abort with blame | core §Aborting a Run |
-| `timeout_result` | What a post-seal abort means | core requires the application to define this |
-| Time control (DESIGN.md item 9, not yet in the schema) | — | No construction; see "What Needs a Trusted Server" |
+| Claim window timeout | Run deadline + abort with blame | §Aborting a Run |
+| `timeout_result` | What a post-seal abort means | The draft requires the application to define this |
+| Time control (docs/design.md item 9, not yet in the schema) | — | No construction; see "What Needs a Trusted Server" |
 
 ## Visibility Is the Hinge
 
@@ -282,24 +286,26 @@ every member recomputes them and the Commit supplies agreement, so they
 need no component at all. They are Tier 2 work listed as Tier 3 because the
 server happens to do them.
 
-### 2. Public randomness → commit-reveal (core §Commit-Reveal, randomness)
+### 2. Public randomness → commit-reveal
+
+(§The Commit-Reveal Service, §Randomness Services)
 
 `roll_dice`, `roll(dice)`, `roll(2d6)`, `roll(casting_sticks)`,
 `roll_intercept`, `roll_dice(attack|defend|die|d6)`,
 `distribute_resources(roll_result)`.
 
 A run with `max_value_length` 0 is a beacon. Draw integers by rejection
-sampling with an application label, as randomness §Uniform Integers
-specifies, and never reuse a label.
+sampling with an application label, as §Uniform Integers specifies, and
+never reuse a label.
 
 Two rounds of Commits per roll. For a game that rolls every turn
 (backgammon, yahtzee, pig, snakes-and-ladders) that is the dominant cost of
-play, and it is irreducible: core §"Why the MLS Exporter Is Not Enough"
-shows that a value any one party derives alone is unpredictable but not
+play, and it is irreducible: §"Why the MLS Exporter Is Not Enough" shows
+that a value any one party derives alone is unpredictable but not
 fair.
 
 **What the server already does, and where it stops.** The trusted-server
-transport now commits to its randomness too (DESIGN.md decision 8): one
+transport now commits to its randomness too (docs/design.md decision 8): one
 32-byte seed per room, committed in `welcome` before any player acts, every
 value derived from that seed and a draw counter, and the seed revealed when
 the game finishes. That is a commit-reveal run with a quorum of one. It
@@ -391,7 +397,7 @@ Both games are still playable with the specified components, because both
 force the hider to reveal on a schedule:
 
 1. Each turn the hider commits to its new position, binding the commitment
-   as core §Commit Phase requires. The transport or power it used is
+   as §Commit Phase requires. The transport or power it used is
    public, as in the physical games.
 2. A seeker landing on a cell raises a capture claim; the hider answers it
    at once.
@@ -426,8 +432,8 @@ So fog over hidden *terrain* needs no new construction. Fog over a hidden
 ## Deal to a Set: Now Specified
 
 Seven games want the same thing from seven directions, and no specified
-profile provided it. Two kinds of target and one round were added to the
-deal draft to close this; this section is kept as the reasoning that led
+profile provided it. Two kinds of target and one round were added to
+the deal profile to close this; this section is kept as the reasoning that led
 there, with what the draft now says marked at the end of each part.
 
 | Game | What it wants | Why a private deal cannot do it |
@@ -460,7 +466,7 @@ secure sum profile uses it — so this is a profile change, not a component
 change and not a game-definition change. It is also the single highest-value
 change on this list, by the count in the table above.
 
-**Specified.** The deal draft's `to_all_but_one` target kind does exactly
+**Specified.** The deal profile's `to_all_but_one` target kind does exactly
 this, by the cheaper of two arrangements: the excluded participant publishes
 its own share in the clear, which tells it nothing it did not hold, and the
 complement seals its shares under one exclusion key rather than exchanging
@@ -522,8 +528,8 @@ Of the seven, five are now specified: `hanabi` and `indian-poker` by
 `to_all_but_one`, `hearts` and `sushi-go` by the pass, and `clue`'s and
 `uno`'s private showing by the pass as well, since both are a held card
 reaching one more reader. What stays open is `coup`: returning a position to
-the deck and dealing it again, which is open issue 4 of the deal draft, and
-the same operation `dominion`'s reshuffle needs.
+the deck and dealing it again, which is open issue 4 under §Open Issues,
+*Shuffle and deal*, and the same operation `dominion`'s reshuffle needs.
 
 ## Hidden Quantities and Secret Increments
 
@@ -540,7 +546,7 @@ the balance additively — a Pedersen commitment, `C = g^v · h^r` — and any
 member applies a public delta `d` as `C · g^d`. The owner need not act, no
 proof is required, and the running total stays secret because the blinding
 factor does. This is one paragraph of construction over the group that the
-ballot draft's homomorphic tally already assumes.
+ballot profile's homomorphic tally already assumes.
 
 **A hidden total with secret increments** is the real problem, and it needs
 a proof per increment because nothing else can catch a player who adds more
@@ -692,21 +698,21 @@ untrusted. So "who was first" is not a property this binding provides.
 - **Uno's jump-in** is genuinely first-to-act, and has no answer here.
 
 Competing Commits are the other cost: when several members commit at once,
-all but one are lost and must be resent. randomness §"Duties in an MLS
+all but one are lost and must be resent. §"Duties in an MLS
 Group" suggests drawing a duty order to reduce the collisions, and notes
 that the order is a performance measure and never a security one.
 
 ## Membership and the Life of a Run
 
 A run pins its participants' leaf indices and signature keys at the epoch it
-opened in (core §Opening a Run), which has consequences a seat model does
-not:
+opened in (§Opening a Run), which has consequences a seat model does not:
 
 - A player removed from the group mid-run kills every run it participates
   in: the run aborts and the departed player is blamed.
 - Profile 3 needs every participant's decryption share for every deal. A
-  player who stops answering blocks the hand. The deal draft's Open Issue 1
-  is the threshold joint key that would let play continue without it.
+  player who stops answering blocks the hand. Open issue 1 under
+  §Open Issues, *Shuffle and deal*, is the threshold joint key that would
+  let play continue without it.
 - Leaf indices are reused after a removal, which is why the run records the
   signature key at open. A new member taking over a removed player's leaf
   cannot commit in its place.
@@ -719,7 +725,7 @@ out, fold and leave mid-hand, it is not — see below.
 Run state lives in the `app_data_dictionary` of the GroupContext. Every
 member holds it, and every Commit covers it.
 
-The deal draft sizes a 52-card deck across six participants at about 60 kB
+The deal profile sizes a 52-card deck across six participants at about 60 kB
 of shuffles. Baize caps a deck at 256 cards (`MAX_DECK_SIZE`) and the
 profile at 1024, so nothing in the catalogue is out of range, but the
 heaviest tables are heavy: mahjong's 136-tile wall across four players, and
@@ -738,10 +744,10 @@ it that does not.
 
 **1. Clocks faster than correspondence.** No definition declares a time
 control and the schema has no field for one; this is a gap against
-DESIGN.md item 9, which plans a declared `time_control` type and settles
+docs/design.md item 9, which plans a declared `time_control` type and settles
 the question by giving the server the clock ("Server owns clock state and
 enforcement"). A clock needs continuously attributable elapsed time per
-move. The core draft offers deadlines, a local-clock margin, and signed
+move. The draft offers deadlines, a local-clock margin, and signed
 time proofs from drand or Roughtime for aborts — good enough for turn
 timeouts and claim windows, far too coarse for blitz or bullet. Chess
 itself is a zero-authority game; only its tournament clock needs a trusted
@@ -775,8 +781,8 @@ the boundary deliberately rather than by omission.
 **3. Poker for money where players leave mid-hand.** Profile 3 aborts the
 hand and blames the player who stopped. That is the right answer for a
 friendly game and the wrong one for a cash table, where an abort after the
-flop has a price. Until the threshold joint key of deal Open Issue 1 exists,
-a cash table needs a trusted dealer — or a stake that the abort rules can
+flop has a price. Until the threshold joint key of open issue 1 under §Open
+Issues, *Shuffle and deal*, exists, a cash table needs a trusted dealer — or a stake that the abort rules can
 settle, which is outside this schema.
 
 Everything else in the catalogue binds. Where it binds by detection rather
@@ -807,7 +813,7 @@ row is `red-black`. The last row has no profile to point at, which is the
 subject of "Hidden Quantities and Secret Increments" above; the one game
 that always had it is `power-grid`.
 
-A draft set that claims to cover group decisions and showed no game making
+A specification that claims to cover group decisions and showed no game making
 one is a weaker argument than it needs to be. Thirteen games were added,
 each for a shape nothing else in the catalogue asked for, and two existing
 definitions had hidden scoring restored that had been simplified out of
@@ -898,8 +904,8 @@ than silently removing the only example of its kind.
   deterministic computation the server happens to do. Class 1 above is a
   third of the entries and needs no trust at all.
 - **Baize's own crypto is not this.** `engine/src/mental_poker.rs` is SRA
-  commutative encryption with a hash chain and no shuffle proofs. The deal
-  draft's Security Considerations describe that exact design as the
+  commutative encryption with a hash chain and no shuffle proofs. The
+  draft's §Security Considerations describes that exact design as the
   "cheaper variant" it declines to specify, including the quadratic-residue
   encoding it requires. The two are not interoperable, and profile 3
   rejects a bad shuffle when it is made rather than after the hand.

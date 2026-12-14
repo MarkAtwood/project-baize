@@ -1,7 +1,7 @@
 /**
  * Checking the server's randomness.
  *
- * DESIGN.md decision 8: the server commits to a randomness seed before any
+ * docs/design.md decision 8: the server commits to a randomness seed before any
  * player acts, derives every random value in the room from that seed and a
  * draw counter, and reveals the seed when the game finishes. A client that
  * kept the commitment from `welcome`, the `draw` and results from each

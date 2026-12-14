@@ -734,7 +734,7 @@ mod tests {
 
     #[test]
     fn deserialize_go_capture_skeleton() {
-        // Verify the Go capture chain from DESIGN.md can at least parse
+        // Verify the Go capture chain from docs/design.md can at least parse
         let json = r#"{"repeat_until_stable": {"fuel": 81,
             "apply": {"sequence": [
                 {"set_counter": {"counter": "stable_marker", "value": 1}}

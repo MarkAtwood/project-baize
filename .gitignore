@@ -23,3 +23,12 @@ felt/target/
 
 # Build logs
 logs/
+
+# Tool caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+
+# Server data volume (BAIZE_DATA_DIR)
+data/

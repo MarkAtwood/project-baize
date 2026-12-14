@@ -43,7 +43,7 @@
 //!
 //! A trusted server that rolls dice is trusted twice: once to roll fairly,
 //! and once not to roll again when it dislikes the result. The second is the
-//! one a commitment can remove. Decision 8 of DESIGN.md settles it as
+//! one a commitment can remove. Decision 8 of docs/design.md settles it as
 //! commit-reveal at the transport level, and this is its preimage.
 //!
 //! The server draws a 32-byte seed when the room opens, publishes
@@ -85,7 +85,7 @@
 //! the seed alone and could have drawn it many times before publishing.
 //! Removing that is what the public key run of
 //! draft-atwood-mls-zero-trust-services is for, where every participant
-//! contributes; see BINDING-MLS.md.
+//! contributes; see docs/bindings/mls.md.
 
 use sha2::{Digest, Sha256};
 

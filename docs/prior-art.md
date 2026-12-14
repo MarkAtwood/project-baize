@@ -1,14 +1,14 @@
 # Baize — Prior Art Survey
 
-Comprehensive assessment of existing systems, what they got right, and why
-none of them solve the specific problem we're addressing.
+An assessment of existing systems: what each got right, and why none of
+them solves the problem Baize addresses.
 
 **Verified 2026-12-13** against primary sources. Every entry below was
 checked; nine claims were wrong, including two that this project's
 positioning rested on, and those are marked in place rather than quietly
 deleted. Vendor figures (game counts, module counts, part counts) drift
-monthly: treat every number here as "as of the verification date" and
-re-check before citing one in writing.
+monthly, so every number here holds as of the verification date and is
+worth re-checking before it is relied on.
 
 ## The Problem Nobody Solved
 
@@ -69,8 +69,7 @@ round-trip, and how does the schema communicate this split?
 - Evaluation is expensive (model checking) — not suitable for real-time client validation
 - No component ontology — everything is raw predicates
 
-**`sees` versus our visibility tiers — the comparison a reviewer will ask
-for, stated against us.** `sees(?r, ?p)` is arbitrary Datalog over the
+**`sees` versus Baize's visibility tiers, stated against Baize.** `sees(?r, ?p)` is arbitrary Datalog over the
 state: any player, any derived percept, any condition. Our
 `public` / `hidden` / `{private: role}` is a label on a *zone*, evaluated
 by a redaction function with no access to game logic. **GDL-II's model is
@@ -155,15 +154,15 @@ and `(sites Hidden ...)`, composable with `forEach Player`, `forEach Team`
 and `(players Ally of:(next))`. The game state carries a per-location
 `hidden` vector.
 
-**Do not claim Ludii cannot express hidden information.** It can express
-more of it, more precisely, than this schema can. Our zone-level
+**Ludii can express hidden information**, and more of it, more precisely,
+than this schema can. Our zone-level
 `public` / `hidden` / `{private: role}` is coarser than Ludii's
 per-site-per-attribute model on every axis except one: ours says who may
 *compute* the answer. Ludii's `(set Hidden ... to: player)` is a directive
 to an evaluator about display and state; it is not a confidentiality
 guarantee against that evaluator, because there is no adversary in the
-model. That is the only distinction that survives, and it is the one the
-argument should rest on.
+model. That is the only distinction that survives, and it is the only one this
+comparison rests on.
 
 The one criticism that may hold is about Ludii's shipped **AI agents**
 rather than its language — a non-primary source claims they effectively
@@ -259,7 +258,7 @@ without checking.
 - Not declarative — adding a game means writing Java
 - No client/server split — single-process simulation
 
-**There is nothing to import, and this file said so.** TAG was proposed
+**There is nothing to import.** TAG was proposed
 several times as an importer source, on the theory that its ~65 games would
 grow our corpus without anyone's permission. That theory was wrong and the
 two lines above are why: every game is a cluster of Java classes
@@ -298,8 +297,8 @@ where adopting Ludii's `Count` distinction *did* earn its place.
 #### Corpus coverage against TAG
 
 TAG's `GameType` enum is an independently assembled roster, which makes it
-useful for the question an importer was supposed to answer: whether our 77
-games were chosen to flatter the model. Measuring beats importing, needs no
+useful for the question an importer was supposed to answer: whether Baize's
+catalogue was chosen to flatter the model. Measuring beats importing, needs no
 one's permission, and is the methodology statement a paper can carry.
 
 **28 of TAG's 68 constants (41%) correspond to a Baize definition, covering
@@ -372,8 +371,8 @@ epic in the issue tracker.
 
 ### Partake — NOT CITABLE, kept only as a lead
 
-**Do not cite this in anything published.** https://cutfree.net/games/ is an
-unsigned, undated, unfinished draft: no author, no affiliation, no venue, no
+**Not citable.** https://cutfree.net/games/ is an unsigned, undated,
+unfinished draft: no author, no affiliation, no venue, no
 DOI. Its abstract begins "TODO: update" and the body carries notes to self.
 By site ownership the author is probably Scott Kovach, but that is inference,
 not attribution — and the site's own project list does not mention Partake,
@@ -414,8 +413,8 @@ they had no implementation. All three were wrong.
   1706.02462), University of Wrocław. Legal move sequences are described
   by a **regular language**.
 - **It is implemented.** Dismissing it as theoretical was an error.
-- **Do not claim it is faster than Ludii.** An earlier version of this file
-  said so and cited *An Empirical Evaluation of Two General Game Systems:
+- **It is not faster than Ludii.** An earlier version of this file claimed
+  it was, citing *An Empirical Evaluation of Two General Game Systems:
   Ludii and RBG* (Piette, Stephenson, Soemers, Browne, arXiv:1907.00244,
   IEEE CoG 2019) for it. That paper says the **opposite** — "Ludii
   outperforms RBG in terms of playouts per second in all evaluated games,
@@ -548,7 +547,8 @@ they had no implementation. All three were wrong.
   The accurate criticism is narrower: BGA is **server-authoritative**, and
   its client-side validation is *duplicated by hand per game* rather than
   derived from a shared declaration. That duplication is the thing this
-  schema removes. Do not claim BGA has no client-side validation.
+  schema removes. BGA does have client-side validation; what it does not
+  have is one declaration to derive it from.
 
 ---
 
@@ -649,7 +649,7 @@ asks, shape by shape, which cryptographic primitive each shape requires —
 and finds that the shapes are few, that they are related, and that three
 of them had no construction written down. The
 deal-to-a-set / hidden-audience / standing-state taxonomy in
-[BINDING-MLS.md](BINDING-MLS.md) does not correspond to anything in either
+[docs/bindings/mls.md](docs/bindings/mls.md) does not correspond to anything in either
 literature above.
 
 Two caveats kept deliberately:

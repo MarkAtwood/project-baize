@@ -139,7 +139,7 @@ class TestMessageBuilding:
 class TestRandomnessVerification:
     """The client checks the dice it was shown against the revealed seed.
 
-    DESIGN.md decision 8: the server commits to a randomness seed before any
+    docs/design.md decision 8: the server commits to a randomness seed before any
     player acts and reveals it when the game finishes. A bot that keeps the
     rolls it was told about can then find out whether the server published a
     value it had not committed to.

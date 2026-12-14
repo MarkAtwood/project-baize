@@ -830,7 +830,7 @@
             "token_round",
             "coin_metal"
           ],
-          "description": "The real-world form this component would be manufactured as, named from the catalogue in COMPONENTS.md. Optional, and it changes no rule: a client uses the millimetres to size and proportion the component, so a game that declares forms and no appearance still looks like itself rather than like labelled boxes, and print-and-play export has the dimensions it needs."
+          "description": "The real-world form this component would be manufactured as, named from the catalogue in docs/spec/components.md. Optional, and it changes no rule: a client uses the millimetres to size and proportion the component, so a game that declares forms and no appearance still looks like itself rather than like labelled boxes, and print-and-play export has the dimensions it needs."
         },
         "appearance": {
           "$ref": "#/$defs/appearance"

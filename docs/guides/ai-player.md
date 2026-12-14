@@ -365,7 +365,7 @@ commitment still binds them, but only someone who learns the order can test
 it. And the server drew the seed alone: it cannot change its mind after the
 fact, but it could have drawn many seeds and published the one it liked. Only
 a protocol where every player contributes removes that, which is what the MLS
-zero-trust binding is for (BINDING-MLS.md).
+zero-trust binding is for (docs/bindings/mls.md).
 
 ### Game State Format
 

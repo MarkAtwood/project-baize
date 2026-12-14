@@ -1,6 +1,6 @@
 //! The server's randomness is committed to before play and revealed after it.
 //!
-//! DESIGN.md decision 8: the server publishes a commitment to its randomness
+//! docs/design.md decision 8: the server publishes a commitment to its randomness
 //! seed before any player acts, derives every random value from that seed, and
 //! reveals the seed when the game finishes. What these tests establish is that
 //! the loop closes — a roll the protocol broadcast verifies against the seed

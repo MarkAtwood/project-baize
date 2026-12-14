@@ -681,7 +681,7 @@ class TestPresentation:
         assert json.loads(defn.to_json())["presentation"] == presentation
 
     def test_a_physical_form_round_trips_on_a_component(self) -> None:
-        # COMPONENTS.md documented physical_form for a long time before any
+        # docs/spec/components.md documented physical_form for a long time before any
         # schema carried it, so a game could write one and have it silently
         # ignored. It is now parsed, emitted and checked.
         data = _minimal_data()

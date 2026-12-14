@@ -53,19 +53,19 @@ bd close <id>         # Complete work
 ## Build & Test
 
 ```bash
-# Rust engine (331 tests)
+# Rust engine
 cd engine && cargo test
 
-# Rust server (130 tests)
+# Rust server
 cd server && cargo test
 
-# Felt compiler (127 tests)
+# Felt compiler
 cd felt && cargo test
 
-# Python (3709 tests)
+# Python
 cd python && python3 -m pytest tests/ -v
 
-# TypeScript client (86 tests, plus type-check)
+# TypeScript client, plus type-check
 cd client && npm ci && npm test && npx tsc --noEmit
 ```
 

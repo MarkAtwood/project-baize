@@ -225,7 +225,7 @@ async fn handle_socket(
         // The commitment goes out before the player can act, which is what
         // makes it a commitment: the seed behind every roll of this room is
         // already fixed, and the server publishes it when the game finishes
-        // (DESIGN.md decision 8). A player who joins later gets the same
+        // (docs/design.md decision 8). A player who joins later gets the same
         // value, because the seed belongs to the room, not to the seat.
         let welcome = serde_json::json!({
             "message_type": "welcome",
@@ -613,7 +613,7 @@ pub struct RoomDetail {
     pub created_at: u64,
     /// The room's randomness commitment, as the welcome message carries it.
     /// A lobby can show it before anyone sits down, which is the point of
-    /// committing before play: see DESIGN.md decision 8.
+    /// committing before play: see docs/design.md decision 8.
     pub randomness_commitment: String,
 }
 

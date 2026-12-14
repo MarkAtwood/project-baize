@@ -1,6 +1,6 @@
 """Tests for the server's randomness commit-reveal preimage.
 
-DESIGN.md decision 8 settles server randomness as commit-reveal at the
+docs/design.md decision 8 settles server randomness as commit-reveal at the
 transport level: the server publishes a commitment to its seed before any
 player acts and reveals the seed when the game finishes. The properties
 asserted here are the ones that make it worth having -- a published roll cannot

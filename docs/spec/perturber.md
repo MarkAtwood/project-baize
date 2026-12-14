@@ -368,7 +368,7 @@ Any ::= Any JSON value
 
 Both engines implement the full language:
 
-- **Rust:** `engine/src/perturber.rs` (724 lines, 18 tests)
+- **Rust:** `engine/src/perturber.rs`
 - **Python:** `python/baize/perturber.py` (206 lines)
 
 The implementations are structurally identical — a recursive

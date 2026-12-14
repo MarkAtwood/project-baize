@@ -1,14 +1,14 @@
 {
   "id": "baize-yn3v.2",
   "title": "Bind leaf index to key for a non-member",
-  "description": "Second missing piece. A transcript names participants by leaf index, and an outside reader has no way to learn which signature key sits at which leaf.\n\nMLS already has the object: GroupInfo carries the ratchet tree, and the core draft's PkParticipant already pairs a leaf_index with a SignaturePublicKey. So the work is probably to say which existing structure an outside reader is given and what it must check, not to define a new one.\n\nWatch for the epoch. A leaf index means nothing without the epoch it was read in, since membership changes, and a transcript already carries the epoch a run opened in (that was commit 'core: bind the epoch a run opened in'). Confirm that is sufficient to resolve the roster, or say what else is.",
+  "description": "Second missing piece. A transcript names participants by leaf index, and an outside reader has no way to learn which signature key sits at which leaf.\n\nMLS already has the object: GroupInfo carries the ratchet tree, and the draft's PkParticipant already pairs a leaf_index with a SignaturePublicKey. So the work is probably to say which existing structure an outside reader is given and what it must check, not to define a new one.\n\nWatch for the epoch. A leaf index means nothing without the epoch it was read in, since membership changes, and a transcript already carries the epoch a run opened in (that was commit 'core: bind the epoch a run opened in'). Confirm that is sufficient to resolve the roster, or say what else is.",
   "status": "open",
   "priority": 2,
   "issue_type": "task",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T21:27:51.780479407Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T21:27:51.780479407Z",
+  "updated_at": "2026-12-14T19:45:35.498980548Z",
   "labels": [
     "mls-zt"
   ],

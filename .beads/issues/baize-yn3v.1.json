@@ -1,14 +1,14 @@
 {
   "id": "baize-yn3v.1",
   "title": "Sign RunTranscript as a unit",
-  "description": "First of the two missing pieces. Members commit and reveal inside MLS and nothing in the core draft says 'the participants assert this transcript'. Without that there is nothing an outsider could be shown, however canonical the transcript is.\n\nQuestions the work has to answer: who signs -- every participant, a quorum, or the committer. All-signing is simplest and matches the happy path, where every run that completes has every participant content with the outcome. A quorum is what a dispute needs, and a dispute is exactly when somebody will not sign, so the two cases may want different objects rather than one with a threshold.\n\nWhat is signed must bind group_id, run_id, the epoch and the round, which the ZT proofs already do for their own transcripts, so the domain separation pattern exists and should be reused rather than invented.\n\nAn attested outcome is useful to an application whether or not anything outside ever reads it, which is why this is worth doing on its own terms and not only for the epic.",
+  "description": "First of the two missing pieces. Members commit and reveal inside MLS and nothing in the draft says 'the participants assert this transcript'. Without that there is nothing an outsider could be shown, however canonical the transcript is.\n\nQuestions the work has to answer: who signs -- every participant, a quorum, or the committer. All-signing is simplest and matches the happy path, where every run that completes has every participant content with the outcome. A quorum is what a dispute needs, and a dispute is exactly when somebody will not sign, so the two cases may want different objects rather than one with a threshold.\n\nWhat is signed must bind group_id, run_id, the epoch and the round, which the ZT proofs already do for their own transcripts, so the domain separation pattern exists and should be reused rather than invented.\n\nAn attested outcome is useful to an application whether or not anything outside ever reads it, which is why this is worth doing on its own terms and not only for the epic.",
   "status": "open",
   "priority": 2,
   "issue_type": "task",
   "owner": "mark@reviewcommit.com",
   "created_at": "2026-12-13T21:27:43.544123097Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-12-13T21:27:43.544123097Z",
+  "updated_at": "2026-12-14T19:45:31.274588539Z",
   "labels": [
     "mls-zt"
   ],

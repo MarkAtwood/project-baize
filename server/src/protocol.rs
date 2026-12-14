@@ -651,7 +651,7 @@ fn handle_submit_claim(room: &mut Room, _seat: &str, player: &str, claim: &str) 
 ///
 /// The server committed to its randomness seed in the welcome message, before
 /// anyone acted; this publishes the seed so that every `RandomResult` of the
-/// room can be checked against that commitment (DESIGN.md decision 8). It
+/// room can be checked against that commitment (docs/design.md decision 8). It
 /// fires once: [`Vault::reveal_once`](crate::vault::Vault::reveal_once)
 /// answers only the first caller.
 ///
