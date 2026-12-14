@@ -52,7 +52,7 @@
   "phases": [
     {
       "name": "deal",
-      "server_action": "shuffle_and_deal",
+      "server_action": ["shuffle(boneyard)", "deal(boneyard, hand)"],
       "note": "Server shuffles boneyard and deals tiles (count depends on player count: 2p=21, 3p=14, 4p=11, 5-6p=9, 7-8p=7)."
     },
     {
@@ -121,8 +121,8 @@
     }
   ],
   "authority": {
-    "server_only": ["shuffle_and_deal", "scoring"],
-    "client_verifiable": ["play_tile", "draw", "pass"],
+    "server_only": ["shuffle(boneyard)", "deal(boneyard, hand)"],
+    "client_verifiable": ["play_tile", "draw(boneyard, hand)", "pass"],
     "wasm_required": ["chickenfoot_enforcement", "open_end_enumeration", "pip_counting"]
   },
   "notation": {

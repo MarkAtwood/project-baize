@@ -79,7 +79,7 @@
   "phases": [
     {
       "name": "deal",
-      "server_action": "deal_cards(5)",
+      "server_action": "deal(deck, hand, count:5)",
       "note": "Server shuffles deck and deals 5 cards to each player."
     },
     {
@@ -140,7 +140,7 @@
   "authority": {
     "server_only": [
       "shuffle(deck)",
-      "deal_cards",
+      "deal(deck, hand)",
       "draw_replacement"
     ],
     "client_verifiable": [

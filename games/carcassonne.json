@@ -171,9 +171,7 @@
   "authority": {
     "server_only": [
       "shuffle(tile_deck)",
-      "draw(tile_deck)",
-      "score_completed_features",
-      "final_scoring"
+      "draw(tile_deck)"
     ],
     "client_verifiable": [
       "place_tile(position, rotation)",

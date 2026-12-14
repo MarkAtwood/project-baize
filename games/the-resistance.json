@@ -128,7 +128,7 @@
       "name": "assign_roles",
       "server_action": [
         "shuffle(loyalty)",
-        "deal_roles",
+        "deal(loyalty, role)",
         "inform_spies",
         "inform_merlin"
       ],
@@ -213,7 +213,7 @@
   "authority": {
     "server_only": [
       "shuffle(loyalty)",
-      "deal_roles",
+      "deal(loyalty, role)",
       "inform_spies",
       "inform_merlin",
       "tally_mission_cards",

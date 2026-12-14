@@ -88,8 +88,13 @@
     }
   ],
   "authority": {
-    "server_only": ["scoring", "bounding_box_agreement"],
-    "client_verifiable": ["place(stone, board/intersection)", "pass"],
+    "server_only": [],
+    "client_verifiable": [
+      "place(stone, board/intersection)",
+      "pass",
+      "scoring",
+      "bounding_box_agreement"
+    ],
     "wasm_required": ["capture_detection", "liberty_counting", "superko_detection"]
   },
   "wasm_module": "go.wasm"

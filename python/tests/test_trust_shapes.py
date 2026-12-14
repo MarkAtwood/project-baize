@@ -115,7 +115,10 @@ class TestSecretRolesAndBallots:
             definition = load(name)
             assert private_to(definition, "role") == "owner"
             assert definition.zones["role"].per_player is True
-            assert "deal_roles" in definition.authority.server_only
+            assert any(
+                e.startswith("deal(") and e.endswith(", role)")
+                for e in definition.authority.server_only
+            )
 
     def test_an_audience_is_defined_by_the_deal_not_by_a_seat(self) -> None:
         # The minions know each other, and which seats those are follows from

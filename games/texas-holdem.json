@@ -157,15 +157,15 @@
       "shuffle(deck)",
       "deal(deck, hand)",
       "burn(deck, discard)",
-      "reveal(deck, community)",
-      "resolve_side_pots"
+      "reveal(deck, community)"
     ],
     "client_verifiable": [
       "fold()",
       "check()",
       "call()",
       "raise(amount)",
-      "hand_comparison()"
+      "hand_comparison()",
+      "resolve_side_pots"
     ],
     "parameters": [
       "amount"

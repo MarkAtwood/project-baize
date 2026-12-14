@@ -1,0 +1,12 @@
+{
+  "id": "baize-l12p",
+  "title": "game definition: Secret Hitler",
+  "description": "The hidden-role game where each fascist policy enacted hands the president\nan escalating power -- investigate loyalty, call a special election, peek at\nthe next three policies, execute a player -- so the liberals' best path to\nwinning runs through using them.\n\nWHY IT IS WORTH ADDING, which is not the theme. Every hidden-role game in\nthe catalogue deals roles once and then informs a standing audience:\nthe-resistance tells the spies about each other, werewolf tells the pack,\nand the audience never changes. Secret Hitler's \"investigate loyalty\"\nreveals one player's hidden party membership to one other player, chosen\nat the time, mid-game, repeatedly. That is a reader set the deal did not\nfix, and nothing in games/ exercises it.\n\nThe adjacent shapes it would also exercise:\n\n- Policy peek: the top three of a hidden deck shown to one player and then\n  returned in order, which is a private read that does not consume.\n- The legislative session: the president draws three, discards one in\n  secret, the chancellor receives two and plays one, and the discards are\n  never revealed -- a hand that passes with a secret subtraction at each\n  step. Compare the straight pass in hearts and sushi-go, which subtract\n  nothing.\n- Execution: a public vote whose effect is removing a player from play,\n  and in a zero-trust transport a member removed from the group mid-run\n  aborts it (see docs/bindings/mls.md, \"Membership and the Life of a Run\").\n- Hitler's own knowledge asymmetry: in larger games Hitler does not know\n  the other fascists while they know Hitler, so the audience is one-way.\n  This is the same read/write key split profile 5 uses for Avalon's Merlin.\n\nWHAT TO CHECK BEFORE WRITING IT. Whether the investigate power can be\ndeclared at all under the current schema: it needs a visibility that is\nneither public, nor hidden, nor private to a fixed role, but private to a\nreader named by an action at the time. If it cannot, that is a finding for\nbaize-zi2m rather than a reason not to file this, and it should be recorded\nas one.\n\nRules are not subject to intellectual property protection; the name is used\ndescriptively, as the rest of the catalogue does.\n",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-14T20:17:25.663475601Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-14T20:17:25.663475601Z"
+}

@@ -48,7 +48,7 @@
       "name": "deal",
       "server_action": [
         "shuffle(card)",
-        "deal_all(hand)"
+        "deal(card, hand)"
       ],
       "note": "The whole deck is dealt, so no cards are left undealt and every card is in exactly one hand."
     },
@@ -108,7 +108,7 @@
   "authority": {
     "server_only": [
       "shuffle(card)",
-      "deal_all(hand)",
+      "deal(card, hand)",
       "resolve_call",
       "pile_to_hand"
     ],

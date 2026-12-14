@@ -149,7 +149,7 @@
   ],
   "authority": {
     "server_only": [],
-    "client_verifiable": ["place", "move_piece"],
+    "client_verifiable": ["place(board)", "move_piece"],
     "wasm_required": ["one_hive_validation", "freedom_of_movement", "ant_pathfinding", "spider_pathfinding", "grasshopper_line_validation", "queen_surround_detection"]
   },
   "notation": {

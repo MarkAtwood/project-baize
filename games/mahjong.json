@@ -238,8 +238,7 @@
       "reveal(dead_wall, dora_indicators)",
       "draw(wall, hand)",
       "draw(dead_wall, hand)",
-      "resolve_claims",
-      "score_calculation"
+      "resolve_claims"
     ],
     "client_verifiable": [
       "discard(hand, discard)",

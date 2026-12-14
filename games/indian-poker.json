@@ -69,7 +69,7 @@
   "phases": [
     {
       "name": "ante",
-      "server_action": "collect_ante",
+      "server_action": "collect_ante(chips, pot)",
       "note": "Everyone pays in before seeing anything, which they never do for their own card anyway."
     },
     {
@@ -132,8 +132,7 @@
     "client_verifiable": [
       "bet_action",
       "fold_reveals",
-      "all_in_short_stack",
-      "collect_ante"
+      "all_in_short_stack"
     ],
     "trust_mode": "trusted_server"
   }

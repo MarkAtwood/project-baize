@@ -550,11 +550,8 @@
   "authority": {
     "server_only": [
       "shuffle(power_plant_deck)",
-      "determine_player_order(cities_connected, highest_plant)",
       "auction_resolution(bids)",
-      "resource_market_pricing(supply_levels)",
       "restock_resources(step, player_count)",
-      "step_advancement",
       "reorder_players(cities_connected, highest_plant)",
       "power_cities(player_plants, player_resources)",
       "earn_income(cities_powered)"
@@ -564,7 +561,9 @@
       "buy(resource_type, quantity)",
       "connect(city)",
       "power(plant_set)",
-      "pipeline_cost_validation(city, network)"
+      "pipeline_cost_validation(city, network)",
+      "determine_player_order(cities_connected, highest_plant)",
+      "step_advancement"
     ],
     "wasm_required": [
       "dijkstra_shortest_path(city_network, source, target)",

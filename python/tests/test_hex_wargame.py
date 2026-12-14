@@ -615,15 +615,22 @@ class TestAuthorityModel:
 
     def test_server_only_includes_dice(self) -> None:
         defn = _load_game()
-        assert "roll_dice" in defn.authority.server_only, (
-            "roll_dice should be in server_only"
+        assert "roll(1d6)" in defn.authority.server_only, (
+            "the CRT die roll should be in server_only"
         )
 
-    def test_server_only_includes_combat(self) -> None:
+    def test_combat_resolution_needs_no_trust(self) -> None:
+        """The CRT is a public table and the die roll is public once rolled.
+
+        Unlike Stratego, whose combat reads ranks only one player can see,
+        this game's units and terrain are on an open board, so every player
+        recomputes the outcome. The lookup is declared as WASM work;
+        ``resolve_combat`` was in ``server_only`` only because a trusted
+        server happened to run it.
+        """
         defn = _load_game()
-        assert "resolve_combat" in defn.authority.server_only, (
-            "resolve_combat should be in server_only"
-        )
+        assert "resolve_combat" not in defn.authority.server_only
+        assert "crt_lookup" in defn.authority.wasm_required
 
     def test_server_only_includes_reinforcements(self) -> None:
         defn = _load_game()
@@ -681,8 +688,8 @@ class TestAuthorityModel:
 
     def test_server_only_count(self) -> None:
         defn = _load_game()
-        assert len(defn.authority.server_only) == 3, (
-            f"expected 3 server_only entries, got {len(defn.authority.server_only)}"
+        assert len(defn.authority.server_only) == 2, (
+            f"expected 2 server_only entries, got {len(defn.authority.server_only)}"
         )
 
     def test_client_verifiable_count(self) -> None:

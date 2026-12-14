@@ -63,7 +63,7 @@
     }
   ],
   "authority": {
-    "server_only": ["resolve_round"],
-    "client_verifiable": []
+    "server_only": [],
+    "client_verifiable": ["resolve_round"]
   }
 }

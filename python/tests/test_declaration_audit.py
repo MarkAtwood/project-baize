@@ -319,3 +319,117 @@ class TestAuthorityMatchesTheZones:
                         owner_private_reads += 1
         assert named_a_zone >= 40, named_a_zone
         assert owner_private_reads >= 8, owner_private_reads
+
+
+class TestAuthorityIsSpelledOneWay:
+    """One operation, one spelling, and one trust claim per operation.
+
+    The entry grammar is reference-checked, so an argument that names
+    nothing is caught. What was never checked is that the same operation is
+    written the same way twice, and across the catalog it was not: a dice
+    roll appeared as ``roll(2d6)``, ``roll_dice(attack)`` and a bare
+    ``roll_dice``, and a shuffle-then-deal appeared both as
+    ``shuffle_and_deal`` and as the two verbs it names. Nothing can derive
+    an operation's meaning from a verb spelled three ways, and a validator
+    cannot catch a fourth being invented.
+    """
+
+    # Compounds that name operations the catalog already has verbs for, and
+    # aliases of a verb it already spells another way. A game may name its
+    # own operations -- fill_box and deal_to_forehead are nobody else's --
+    # so this bans only the duplicates, not game-specific vocabulary.
+    ALIASES = frozenset({
+        "roll_dice",        # roll(dice) / roll(2d6)
+        "shuffle_and_deal", # shuffle(X) then deal(X, Y)
+        "deal_cards",       # deal(deck, hand)
+        "deal_roles",       # deal(role_card, role)
+        "deal_all",         # deal(deck, hand)
+    })
+
+    def test_no_entry_uses_a_banned_alias(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        offenders = [
+            (name, entry)
+            for name, definition, _ in definitions
+            for entry in definition.authority.entries()
+            if Authority.parse_entry(entry)[0] in self.ALIASES
+        ]
+        assert not offenders, (
+            f"operations the catalog already spells another way: {offenders}"
+        )
+
+    def test_a_phase_spells_its_action_as_the_authority_list_does(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        """A phase naming an operation must spell it with its arguments.
+
+        Three phases declared ``announce_deaths``, ``collect_ante`` and
+        ``discard_all`` while the authority list gave each one arguments.
+        The cross-check in ``GameDefinition.validate`` compares verbs only,
+        so it passed both spellings and neither was wrong enough to notice.
+        """
+        offenders = []
+        for name, definition, _ in definitions:
+            by_verb = {
+                Authority.parse_entry(e)[0]: e
+                for e in definition.authority.entries()
+            }
+            for phase in definition.phases:
+                actions = phase.server_action
+                if actions is None:
+                    continue
+                for action in (
+                    [actions] if isinstance(actions, str) else actions
+                ):
+                    verb, args = Authority.parse_entry(action)
+                    declared = by_verb.get(verb)
+                    if declared is None or args:
+                        continue
+                    if Authority.parse_entry(declared)[1]:
+                        offenders.append((name, phase.name, action, declared))
+        assert not offenders, (
+            f"phase spells an operation bare that authority gives arguments: "
+            f"{offenders}"
+        )
+
+    def test_no_operation_is_filed_under_two_trust_claims(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        """An operation needs trust, or it does not. It cannot be both.
+
+        Azul filed ``adjacency_scoring`` under both client-verifiable and
+        WASM, and three more games filed one operation bare in one list and
+        with arguments in another.
+
+        A verb alone is not the test, because a verb shared by two
+        operations that differ in their arguments is exactly right:
+        Gin Rummy's ``draw(stock, hand)`` is server-only because the stock
+        is hidden, while ``draw(discard)`` is client-verifiable because the
+        discard is public, and Backgammon splits ``move`` the same way. What
+        is wrong is the same verb appearing in two lists with one of them
+        saying nothing about which operation it means.
+        """
+        offenders = []
+        for name, definition, _ in definitions:
+            a = definition.authority
+            seen: dict[str, tuple[str, list[str]]] = {}
+            for which, entries in (
+                ("server_only", a.server_only),
+                ("client_verifiable", a.client_verifiable),
+                ("wasm_required", a.wasm_required),
+            ):
+                for entry in entries:
+                    verb, args = Authority.parse_entry(entry)
+                    verb = verb.removeprefix("wasm:")
+                    prior = seen.get(verb)
+                    if (
+                        prior is not None
+                        and prior[0] != which
+                        and (not args or not prior[1])
+                    ):
+                        offenders.append((name, verb, prior[0], which))
+                    seen[verb] = (which, args)
+        assert not offenders, (
+            f"one operation claimed by two authority lists: {offenders}"
+        )

@@ -80,7 +80,7 @@
   ],
   "authority": {
     "server_only": [
-      "roll_dice(d6)"
+      "roll(d6)"
     ],
     "client_verifiable": [],
     "parameters": [

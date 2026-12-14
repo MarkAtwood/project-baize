@@ -97,7 +97,7 @@
     }
   ],
   "authority": {
-    "server_only": ["scoring", "life_death_determination"],
+    "server_only": [],
     "client_verifiable": ["place(stone, board/intersection)", "pass"],
     "wasm_required": ["capture_detection", "liberty_counting", "ko_detection", "territory_scoring", "life_death_analysis"]
   },

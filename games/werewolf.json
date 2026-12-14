@@ -107,7 +107,7 @@
       "name": "assign_roles",
       "server_action": [
         "shuffle(role_card)",
-        "deal_roles",
+        "deal(role_card, role)",
         "inform_pack"
       ],
       "note": "One card per seat, privately, from a deck whose composition every player knows."
@@ -126,7 +126,7 @@
     },
     {
       "name": "morning",
-      "server_action": "announce_deaths",
+      "server_action": "announce_deaths(graveyard)",
       "note": "Who died becomes public, with their role. Who killed them and who was protected do not."
     },
     {
@@ -180,7 +180,7 @@
   "authority": {
     "server_only": [
       "shuffle(role_card)",
-      "deal_roles",
+      "deal(role_card, role)",
       "inform_pack",
       "seer_look",
       "seer_answer_must_be_true",
@@ -192,8 +192,7 @@
     "client_verifiable": [
       "lynch_vote",
       "dead_players_are_silent",
-      "pack_agrees",
-      "announce_deaths"
+      "pack_agrees"
     ],
     "trust_mode": "trusted_server"
   }

@@ -376,22 +376,25 @@ class TestAuthority:
             "roll_intercept should be in server_only"
         )
 
-    def test_server_only_includes_resolve_strikes(self) -> None:
-        defn = _load_game()
-        assert "resolve_strikes" in defn.authority.server_only, (
-            "resolve_strikes should be in server_only"
-        )
+    def test_strike_resolution_needs_no_trust(self) -> None:
+        """Resolving strikes is arithmetic over revealed orders.
 
-    def test_server_only_includes_assess_damage(self) -> None:
+        Both sides' orders are sealed until the reveal and public after it,
+        so every player recomputes the result and nobody has to be trusted
+        for it. The work is declared as the WASM it is, not as server
+        authority: ``resolve_strikes`` and ``assess_damage`` were in
+        ``server_only`` because a trusted server happened to run them.
+        """
         defn = _load_game()
-        assert "assess_damage" in defn.authority.server_only, (
-            "assess_damage should be in server_only"
-        )
+        assert "resolve_strikes" not in defn.authority.server_only
+        assert "assess_damage" not in defn.authority.server_only
+        assert "damage_calculation" in defn.authority.wasm_required
+        assert "population_assessment" in defn.authority.wasm_required
 
     def test_server_only_count(self) -> None:
         defn = _load_game()
-        assert len(defn.authority.server_only) == 3, (
-            f"expected 3 server_only entries, got {len(defn.authority.server_only)}"
+        assert len(defn.authority.server_only) == 1, (
+            f"expected 1 server_only entry, got {len(defn.authority.server_only)}"
         )
 
     def test_wasm_required_includes_damage_calculation(self) -> None:

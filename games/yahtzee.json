@@ -48,7 +48,7 @@
     }
   ],
   "authority": {
-    "server_only": ["roll_dice"],
+    "server_only": ["roll(die)"],
     "client_verifiable": ["keep_dice", "assign_category"]
   }
 }

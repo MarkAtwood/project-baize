@@ -250,7 +250,6 @@
       "draft(factory_or_center, color, pattern_row)",
       "pattern_row_validity",
       "wall_placement",
-      "adjacency_scoring",
       "floor_penalty_calculation",
       "final_bonus_scoring"
     ],

@@ -44,7 +44,7 @@
   "phases": [
     {
       "name": "deal",
-      "server_action": "shuffle_and_deal",
+      "server_action": ["shuffle(boneyard)", "deal(boneyard, hand)"],
       "note": "Server shuffles boneyard and deals 7 tiles to each player's hand."
     },
     {
@@ -98,7 +98,7 @@
     }
   ],
   "authority": {
-    "server_only": ["shuffle_and_deal"],
+    "server_only": ["shuffle(boneyard)", "deal(boneyard, hand)"],
     "client_verifiable": ["play_tile", "pass"],
     "wasm_required": ["pip_count_comparison"]
   }

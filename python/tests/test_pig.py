@@ -210,7 +210,7 @@ class TestPigDefinition:
 
     def test_authority_roll_is_server_only(self) -> None:
         defn = _load_pig()
-        assert any("roll_dice" in s for s in defn.authority.server_only)
+        assert "roll(die)" in defn.authority.server_only
 
     def test_library_conditions(self) -> None:
         defn = _load_pig()

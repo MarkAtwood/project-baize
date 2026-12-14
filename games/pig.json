@@ -58,7 +58,7 @@
     }
   ],
   "authority": {
-    "server_only": ["roll_dice(die)"],
+    "server_only": ["roll(die)"],
     "client_verifiable": ["bank"]
   }
 }

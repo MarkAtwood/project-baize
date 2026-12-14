@@ -903,11 +903,7 @@
       "dracula_position",
       "dracula_trail",
       "dracula_movement",
-      "encounter_deck_shuffle",
-      "event_deck_shuffle",
-      "combat_resolution",
       "trail_maturation",
-      "influence_track_updates",
       "shuffle(encounter_deck)",
       "shuffle(event_deck)",
       "place(hunter_token, map)",
@@ -919,7 +915,8 @@
       "hunter_item_usage",
       "hunter_search",
       "day_night_cycle",
-      "adjacency_validation"
+      "adjacency_validation",
+      "influence_track_updates"
     ],
     "wasm_required": [
       "combat_card_resolution",

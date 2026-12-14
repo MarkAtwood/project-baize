@@ -239,7 +239,7 @@
     }
   ],
   "authority": {
-    "server_only": ["roll_intercept", "resolve_strikes", "assess_damage"],
+    "server_only": ["roll_intercept"],
     "client_verifiable": ["missile_allocation_valid", "abm_deployment_valid", "stockpile_limits"],
     "wasm_required": ["damage_calculation", "population_assessment"]
   },

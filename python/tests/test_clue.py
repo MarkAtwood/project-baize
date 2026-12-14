@@ -355,7 +355,8 @@ class TestDefinition:
 
     def test_authority_sections(self) -> None:
         defn = _load_definition()
-        assert len(defn.authority.server_only) == 3
+        # shuffle and deal are separate operations, not one shuffle_and_deal
+        assert len(defn.authority.server_only) == 4
         assert len(defn.authority.client_verifiable) == 3
 
     def test_round_trip(self) -> None:

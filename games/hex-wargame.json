@@ -456,7 +456,7 @@
     }
   ],
   "authority": {
-    "server_only": ["roll_dice", "resolve_combat", "place_reinforcements"],
+    "server_only": ["roll(1d6)", "place_reinforcements"],
     "client_verifiable": ["movement_cost", "stacking_limit", "zoc_check"],
     "wasm_required": ["crt_lookup", "terrain_cost_calculation", "zoc_computation", "victory_point_scoring", "supply_line_tracing"]
   },

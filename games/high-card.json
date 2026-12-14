@@ -45,7 +45,7 @@
   "phases": [
     {
       "name": "deal",
-      "server_action": "deal_cards",
+      "server_action": "deal(deck, hand)",
       "note": "Server shuffles deck and deals one card to each player's hand."
     },
     {
@@ -66,7 +66,7 @@
     }
   ],
   "authority": {
-    "server_only": ["shuffle", "deal_cards"],
+    "server_only": ["shuffle(deck)", "deal(deck, hand)"],
     "client_verifiable": ["reveal_card"]
   }
 }

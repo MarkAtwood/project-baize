@@ -301,7 +301,8 @@
       "name": "deal",
       "server_action": [
         "select_envelope(suspect_card, weapon_card, room_card, envelope)",
-        "shuffle_and_deal(remaining_cards, hand, to:each_player)"
+        "shuffle(deck)",
+        "deal(deck, hand, to:each_player)"
       ],
       "note": "Server selects one suspect, one weapon, and one room card for the envelope, then deals remaining 18 cards evenly to 3 players (6 each)."
     },
@@ -378,7 +379,8 @@
   "authority": {
     "server_only": [
       "select_envelope(suspect_card, weapon_card, room_card)",
-      "shuffle_and_deal(remaining_cards, hand)",
+      "shuffle(deck)",
+      "deal(deck, hand)",
       "check_accusation(suspect, weapon, room)"
     ],
     "client_verifiable": [
@@ -389,7 +391,6 @@
     "parameters": [
       "card",
       "destination",
-      "remaining_cards",
       "room",
       "suspect",
       "weapon"

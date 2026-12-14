@@ -245,7 +245,7 @@
     },
     {
       "name": "infect",
-      "server_action": "draw_infection_cards",
+      "server_action": "draw_infection_cards(infection_deck, board)",
       "note": "Draw infection cards equal to current infection rate. Place 1 disease cube on each named city."
     }
   ],

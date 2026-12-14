@@ -278,8 +278,8 @@
     "server_only": [
       "shuffle(card_deck)",
       "earn_a_card",
-      "roll_dice(attack)",
-      "roll_dice(defend)"
+      "roll(attack)",
+      "roll(defend)"
     ],
     "client_verifiable": [
       "trade_cards(card_a, card_b, card_c)",
