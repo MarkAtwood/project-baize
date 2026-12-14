@@ -2,13 +2,16 @@
   "id": "baize-6ewo",
   "title": "Epic: Demo-ready — docker pull, open browser, play",
   "description": "End-to-end demo path: docker run -p 8080:8080 ghcr.io/markatwood/baize, open browser, pick a game, play. Single container serves both the Rust WebSocket server and a static web client. No Flutter required — works in any browser including mobile.\n\nMilestone for conference demos: 'available now, docker pull from github, open your phone browser.'",
-  "status": "open",
+  "notes": "DONE, in commit 55ccbf5, except the one step nobody here can take: the image has never been pushed, because publishing waits on a v* tag and there is no tag yet. Everything up to that point is built and verified against a real container.\n\nWHAT RUNS. docker build -t baize . \u0026\u0026 docker run -p 8080:8080 baize, then http://localhost:8080. One binary serves the lobby, the tables and the API on one port with all 78 definitions inside it. Verified by building and running the image with podman and playing a game through the published port.\n\nTWO ROUTES THE EPIC DID NOT LIST and the app cannot work without. GET /games/{file} serves a definition, because POST /rooms takes rules and not a name, so a catalogue of names is no use by itself. GET /rooms/{id}/definition serves what a room is actually played by, which is not always a file -- a room can be created from a definition that exists nowhere else. Finding these is the kind of thing only building the client finds.\n\nTHE SMOKE TEST EARNED ITS KEEP, which is worth recording because it was the last bead in the epic and the easiest to skip. It found two bugs that every existing suite passed through, both of them invisible to any single-process test.\n\nA player who moved never saw the result of their own move: the server sends state_sync to the others and move_confirmed to the mover, and BaizeClient read state only from state_sync. The winner of a game saw status 'setup' after the winning move. Six tests now.\n\nGET /rooms/{id} reported a finished game as 'waiting', because room_phase tracks who is sitting down and returns to Waiting when the players disconnect -- which is exactly what they do when the game ends. A lobby would have offered finished tables as open ones. The game's status now outranks the room's phase.\n\nMEASUREMENTS AGAINST THE BEAD'S GUESSES. The image is 104 MB, not ~50 MB; debian-slim is most of it and that is a fine place to be. The catalogue is 78 games, not 64+.\n\nWHAT IS LEFT, none of it blocking a demo: the image has not been published, because that needs a v* tag, which is a release decision rather than a task. HEALTHCHECK is ignored under podman's OCI format and honoured by docker. The Dockerfile does no dependency-layer caching, marked with a ponytail: comment naming cargo-chef as the upgrade path when CI build time is what anyone is waiting on.",
+  "status": "closed",
   "priority": 2,
   "issue_type": "feature",
   "owner": "mark@wolfssl.com",
   "created_at": "2026-06-13T07:04:03Z",
   "created_by": "Mark Atwood",
-  "updated_at": "2026-06-26T19:56:30Z",
+  "updated_at": "2026-12-14T01:19:25.088224275Z",
+  "closed_at": "2026-12-14T01:19:25.088224275Z",
+  "close_reason": "Closed",
   "dependencies": [
     {
       "issue_id": "baize-6ewo",
