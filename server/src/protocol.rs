@@ -29,9 +29,11 @@ pub enum HandleResult {
     /// Send an error only to the originating player.
     Error(String),
     /// Send per-player filtered state after a move. Each player receives
-    /// a MoveConfirmed with their own visibility-filtered result_state.
+    /// a MoveConfirmed with their own visibility-filtered result_state,
+    /// followed by any message that is the same for everyone, such as the
+    /// randomness reveal of a game that has just finished.
     FilteredBroadcast {
-        per_player: HashMap<String, ServerMessage>,
+        per_player: HashMap<String, Vec<ServerMessage>>,
     },
 }
 
@@ -495,15 +497,16 @@ fn handle_submit_move(
                 );
                 per_player.insert(
                     seat_name.clone(),
-                    ServerMessage::MoveConfirmed {
+                    vec![ServerMessage::MoveConfirmed {
                         game_id: game_id.clone(),
                         sequence,
                         action: action.clone(),
                         result_state,
-                    },
+                    }],
                 );
             }
 
+            append_randomness_reveal(room, &mut per_player);
             HandleResult::FilteredBroadcast { per_player }
         }
         Err(e) => HandleResult::Reply(vec![ServerMessage::MoveRejected {
@@ -606,7 +609,7 @@ fn handle_submit_claim(room: &mut Room, _seat: &str, player: &str, claim: &str) 
                 // the claim in the declaration field.
                 per_player.insert(
                     seat_name.clone(),
-                    ServerMessage::MoveConfirmed {
+                    vec![ServerMessage::MoveConfirmed {
                         game_id: game_id.clone(),
                         sequence,
                         action: baize_engine::action::Action {
@@ -632,13 +635,47 @@ fn handle_submit_claim(room: &mut Room, _seat: &str, player: &str, claim: &str) 
                             mental_poker_data: None,
                         },
                         result_state,
-                    },
+                    }],
                 );
             }
 
+            append_randomness_reveal(room, &mut per_player);
             HandleResult::FilteredBroadcast { per_player }
         }
         Err(e) => HandleResult::Error(error_response(&game_id, "claim_rejected", &e.to_string())),
+    }
+}
+
+/// Append the randomness reveal to every player's messages, if the game has
+/// just finished.
+///
+/// The server committed to its randomness seed in the welcome message, before
+/// anyone acted; this publishes the seed so that every `RandomResult` of the
+/// room can be checked against that commitment (DESIGN.md decision 8). It
+/// fires once: [`Vault::reveal_once`](crate::vault::Vault::reveal_once)
+/// answers only the first caller.
+///
+/// ponytail: called from the move and claim paths, which are the two ways a
+/// game reaches `Finished` through the engine. A room abandoned without
+/// finishing never reveals, so a transcript of one cannot be checked. The
+/// upgrade path is to reveal on room teardown as well, which needs a
+/// broadcast from the connection layer rather than a handler result.
+fn append_randomness_reveal(room: &mut Room, per_player: &mut HashMap<String, Vec<ServerMessage>>) {
+    if room.session.runtime.status != GameStatus::Finished {
+        return;
+    }
+    let commitment = room.vault.commitment();
+    let Some((seed, draws)) = room.vault.reveal_once() else {
+        return;
+    };
+    let reveal = ServerMessage::RandomnessReveal {
+        game_id: room.id.clone(),
+        commitment,
+        seed,
+        draws,
+    };
+    for messages in per_player.values_mut() {
+        messages.push(reveal.clone());
     }
 }
 
@@ -672,6 +709,9 @@ fn handle_request_random(
                 game_id,
                 random_type: "roll".to_string(),
                 random_value,
+                commitment: Some(room.vault.commitment()),
+                draw: room.vault.last_draw(),
+                faces: Some(faces),
             }]
         }
         RandomType::Draw => {
@@ -690,6 +730,9 @@ fn handle_request_random(
                     random_value: serde_json::json!({
                         "error": format!("deck zone '{zone}' does not exist")
                     }),
+                    commitment: Some(room.vault.commitment()),
+                    draw: None,
+                    faces: None,
                 }];
             }
 
@@ -713,10 +756,15 @@ fn handle_request_random(
             let random_value =
                 serde_json::to_value(&drawn).expect("vault: drawn cards should serialize to JSON");
 
+            // A draw takes cards off a deck the seed already ordered, so it
+            // consumes no randomness of its own and carries no draw number.
             vec![ServerMessage::RandomResult {
                 game_id,
                 random_type: "draw".to_string(),
                 random_value,
+                commitment: Some(room.vault.commitment()),
+                draw: None,
+                faces: None,
             }]
         }
         RandomType::Shuffle => {
@@ -734,6 +782,9 @@ fn handle_request_random(
                     random_value: serde_json::json!({
                         "error": format!("deck zone '{zone}' does not exist")
                     }),
+                    commitment: Some(room.vault.commitment()),
+                    draw: None,
+                    faces: None,
                 }];
             }
 
@@ -744,6 +795,9 @@ fn handle_request_random(
                 game_id,
                 random_type: "shuffle".to_string(),
                 random_value: serde_json::Value::Null,
+                commitment: Some(room.vault.commitment()),
+                draw: room.vault.last_draw(),
+                faces: None,
             }]
         }
     }

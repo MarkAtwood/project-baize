@@ -20,6 +20,7 @@ const KNOWN_MESSAGE_TYPES: ReadonlySet<string> = new Set<ServerMessageType>([
   "move_confirmed",
   "move_rejected",
   "random_result",
+  "randomness_reveal",
   "reveal",
   "state_sync",
 ]);
@@ -152,6 +153,24 @@ export function validateServerMessage(data: unknown): ServerMessage | null {
     if ("protocol_version" in data && data["protocol_version"] !== undefined) {
       if (!isFiniteNumber(data["protocol_version"])) return null;
       msg["protocol_version"] = data["protocol_version"];
+    }
+
+    // The randomness commitment fields. These are only sanitized here --
+    // bounded strings and finite numbers -- because whether a commitment is
+    // the right one is verifyRoll's question, not this function's.
+    for (const field of ["commitment", "randomness_commitment", "seed"]) {
+      if (field in data && data[field] !== undefined) {
+        if (typeof data[field] !== "string") return null;
+        if (!isReasonableString(data[field])) return null;
+        msg[field] = data[field];
+      }
+    }
+    for (const field of ["draw", "draws", "faces"]) {
+      if (field in data && data[field] !== undefined) {
+        if (!isFiniteNumber(data[field])) return null;
+        if (data[field] < 0) return null;
+        msg[field] = data[field];
+      }
     }
 
     // Return as ServerMessage — only known fields were copied above,

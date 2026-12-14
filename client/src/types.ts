@@ -662,6 +662,7 @@ export type ServerMessageType =
   | "move_confirmed"
   | "move_rejected"
   | "random_result"
+  | "randomness_reveal"
   | "reveal"
   | "state_sync";
 
@@ -681,6 +682,26 @@ export interface ServerMessage {
   readonly seat?: string;
   readonly server_version?: string;
   readonly protocol_version?: number;
+  /**
+   * Commitment to the room's randomness seed: hex SHA-256. Carried by
+   * `welcome` before any player acts, repeated on every `random_result`, and
+   * named again by `randomness_reveal`. See `verifyRoll` in `randomness.ts`.
+   */
+  readonly commitment?: string;
+  /** As `commitment`, under the name the welcome message uses. */
+  readonly randomness_commitment?: string;
+  /** Which draw of the room's randomness a `random_result` was. */
+  readonly draw?: number;
+  /**
+   * How many faces each die of a roll had. The result is broadcast but the
+   * request is not, so this is what lets an observer check a roll it did not
+   * ask for.
+   */
+  readonly faces?: number;
+  /** The revealed seed, hex of 32 bytes. Only on `randomness_reveal`. */
+  readonly seed?: string;
+  /** How many draws the room made. Only on `randomness_reveal`. */
+  readonly draws?: number;
 }
 
 export interface RandomRequest {

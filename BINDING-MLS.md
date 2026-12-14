@@ -58,6 +58,8 @@ mapping cannot carry.
 | `trust_mode` | The set of components in use | One string is not enough; see "Limitations" |
 | Hidden-state vault | Profile 3 run state in the GroupContext | No party holds plaintext |
 | `request_random` → `RandomResult` | Commit-reveal run + `RunOutput` | randomness §Uniform Integers |
+| `welcome.randomness_commitment` | The opener's commitment at run open | One per room, not per value; see §2 below |
+| `randomness_reveal` | The reveal phase | A single party's reveal, not a quorum's |
 | Claim window timeout | Run deadline + abort with blame | core §Aborting a Run |
 | `timeout_result` | What a post-seal abort means | core requires the application to define this |
 | Time control (DESIGN.md item 9, not yet in the schema) | — | No construction; see "What Needs a Trusted Server" |
@@ -278,6 +280,25 @@ Two rounds of Commits per roll. For a game that rolls every turn
 play, and it is irreducible: core §"Why the MLS Exporter Is Not Enough"
 shows that a value any one party derives alone is unpredictable but not
 fair.
+
+**What the server already does, and where it stops.** The trusted-server
+transport now commits to its randomness too (DESIGN.md decision 8): one
+32-byte seed per room, committed in `welcome` before any player acts, every
+value derived from that seed and a draw counter, and the seed revealed when
+the game finishes. That is a commit-reveal run with a quorum of one. It
+removes exactly the attack a single party can mount against itself — rolling
+again after seeing the result — and leaves the one it cannot: the opener
+drew the seed alone and could have drawn many before publishing one.
+
+So the two are the same shape at different quorums, which is why the
+commitment is one per room rather than one per value. A per-room seed is
+sound for a sole committer, because there is no other party whose
+contribution has to arrive before each value; a public key run cannot do
+that, since a participant who learned the seed would know every future
+value. Moving a game from the server to a group therefore changes the
+cadence, not the wire shape a client already understands: `commitment` and
+`draw` on a result stay meaningful, and `randomness_reveal` becomes the
+group's reveal round rather than one host's.
 
 ### 3. Private randomness → profile 3, not a beacon
 

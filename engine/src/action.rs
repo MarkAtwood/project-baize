@@ -104,6 +104,36 @@ pub enum ServerMessage {
         game_id: String,
         random_type: String,
         random_value: serde_json::Value,
+        /// The room's randomness commitment, repeated so that each result
+        /// stands on its own in a transcript. See
+        /// [`crate::commitment::seed_commitment`].
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        commitment: Option<String>,
+        /// Which draw of the room's randomness this was. A client checks a
+        /// roll by recomputing it from this and the revealed seed; absent on
+        /// a result that consumed no randomness, such as a rejected request.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        draw: Option<u64>,
+        /// How many faces each die of a roll had.
+        ///
+        /// The result is broadcast but the request is not, so without this a
+        /// roll could only be checked by the player who asked for it. That
+        /// would leave a server free to roll again for everyone else, which
+        /// is the thing the commitment is here to stop. Absent on anything
+        /// that is not a roll.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        faces: Option<u32>,
+    },
+    /// The seed behind every `RandomResult` of this room, published once the
+    /// game is finished so that the results can be checked against the
+    /// commitment. See [`crate::commitment`] for the derivation.
+    RandomnessReveal {
+        game_id: String,
+        commitment: String,
+        seed: String,
+        /// How many draws the room made. A verifier that has fewer results
+        /// than this knows it is missing some.
+        draws: u64,
     },
     Reveal {
         game_id: String,

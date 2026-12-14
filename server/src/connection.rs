@@ -220,7 +220,13 @@ async fn handle_socket(
             hello.client_type, hello.protocol_version
         );
 
-        // Send Welcome with auth token
+        // Send Welcome with auth token and the randomness commitment.
+        //
+        // The commitment goes out before the player can act, which is what
+        // makes it a commitment: the seed behind every roll of this room is
+        // already fixed, and the server publishes it when the game finishes
+        // (DESIGN.md decision 8). A player who joins later gets the same
+        // value, because the seed belongs to the room, not to the seat.
         let welcome = serde_json::json!({
             "message_type": "welcome",
             "protocol_version": PROTOCOL_VERSION,
@@ -228,6 +234,7 @@ async fn handle_socket(
             "seat": seat,
             "game_id": room_guard.id,
             "token": token,
+            "randomness_commitment": room_guard.vault.commitment(),
         });
         room::send_to_player(&room_guard, &seat, &welcome.to_string());
 
@@ -348,14 +355,16 @@ async fn handle_socket(
                                 }
                             }
                             HandleResult::FilteredBroadcast { per_player } => {
-                                for (target_seat, msg) in per_player {
-                                    let json = serde_json::to_string(&msg)
-                                        .expect("ServerMessage should serialize to JSON");
-                                    room::send_to_player(
-                                        &room_guard,
-                                        &target_seat,
-                                        &json,
-                                    );
+                                for (target_seat, messages) in per_player {
+                                    for msg in messages {
+                                        let json = serde_json::to_string(&msg)
+                                            .expect("ServerMessage should serialize to JSON");
+                                        room::send_to_player(
+                                            &room_guard,
+                                            &target_seat,
+                                            &json,
+                                        );
+                                    }
                                 }
                             }
                             HandleResult::Reply(responses) => {

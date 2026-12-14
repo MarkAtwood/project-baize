@@ -1,6 +1,7 @@
 """Tests for the headless BaizeClient message handling."""
 
 from baize.client import BaizeClient, PROTOCOL_VERSION
+from baize.commitment import SEED_LEN, die, seed_commitment
 
 
 class TestHandshake:
@@ -129,3 +130,144 @@ class TestMessageBuilding:
         assert parsed["message_type"] == "submit_move"
         assert parsed["player"] == "white"
         assert parsed["action"]["action_type"] == "place"
+
+
+class TestRandomnessVerification:
+    """The client checks the dice it was shown against the revealed seed.
+
+    DESIGN.md decision 8: the server commits to a randomness seed before any
+    player acts and reveals it when the game finishes. A bot that keeps the
+    rolls it was told about can then find out whether the server published a
+    value it had not committed to.
+    """
+
+    seed = bytes([7]) * SEED_LEN
+
+    def _client(self) -> BaizeClient:
+        client = BaizeClient(server_url="ws://localhost:8080", room_id="test")
+        client._handle_message({
+            "message_type": "welcome",
+            "seat": "white",
+            "game_id": "test-room",
+            "randomness_commitment": seed_commitment(self.seed),
+        })
+        return client
+
+    def _roll(self, draw: int, faces: int, count: int) -> dict:  # type: ignore[type-arg]
+        return {
+            "message_type": "random_result",
+            "game_id": "test-room",
+            "random_type": "roll",
+            "random_value": [die(self.seed, draw, i, faces) for i in range(count)],
+            "commitment": seed_commitment(self.seed),
+            "draw": draw,
+            "faces": faces,
+        }
+
+    def _reveal(self, draws: int) -> dict:  # type: ignore[type-arg]
+        return {
+            "message_type": "randomness_reveal",
+            "game_id": "test-room",
+            "commitment": seed_commitment(self.seed),
+            "seed": self.seed.hex(),
+            "draws": draws,
+        }
+
+    def test_welcome_records_the_commitment(self) -> None:
+        client = self._client()
+        assert client.randomness_commitment == seed_commitment(self.seed)
+
+    def test_honest_rolls_raise_no_complaint(self) -> None:
+        client = self._client()
+        client._handle_message(self._roll(0, 6, 2))
+        client._handle_message(self._roll(1, 20, 1))
+        client._handle_message(self._reveal(2))
+
+        assert client.randomness_complaints == []
+        assert client.randomness_seed == self.seed.hex()
+
+    def test_a_roll_the_seed_does_not_produce_is_caught(self) -> None:
+        client = self._client()
+        rigged = self._roll(0, 6, 2)
+        rigged["random_value"] = [6, 6]
+        client._handle_message(rigged)
+        client._handle_message(self._reveal(1))
+
+        assert len(client.randomness_complaints) == 1
+        assert "draw 0 published [6, 6]" in client.randomness_complaints[0]
+
+    def test_a_reveal_naming_another_commitment_is_caught(self) -> None:
+        client = self._client()
+        client._handle_message(self._roll(0, 6, 1))
+        other = self._reveal(1)
+        other["commitment"] = seed_commitment(bytes([8]) * SEED_LEN)
+        client._handle_message(other)
+
+        assert len(client.randomness_complaints) == 1
+        assert "the welcome did not" in client.randomness_complaints[0]
+        assert client.randomness_seed == "", "a disowned reveal is not recorded"
+
+    def test_a_reveal_missing_its_seed_is_caught(self) -> None:
+        client = self._client()
+        client._handle_message({
+            "message_type": "randomness_reveal",
+            "game_id": "test-room",
+            "commitment": seed_commitment(self.seed),
+        })
+        assert client.randomness_complaints == [
+            "randomness_reveal missing 'seed' or 'commitment'"
+        ]
+
+    def test_fewer_draws_than_rolls_is_caught(self) -> None:
+        client = self._client()
+        client._handle_message(self._roll(0, 6, 1))
+        client._handle_message(self._roll(1, 6, 1))
+        client._handle_message(self._reveal(1))
+
+        assert any("counts 1 draws" in c for c in client.randomness_complaints)
+
+    def test_complaints_reach_on_error(self) -> None:
+        client = self._client()
+        errors: list[str] = []
+        client.on_error = errors.append
+        rigged = self._roll(0, 6, 1)
+        rigged["random_value"] = [1 + (rigged["random_value"][0] % 6)]
+        client._handle_message(rigged)
+        client._handle_message(self._reveal(1))
+
+        assert errors == client.randomness_complaints
+        assert errors, "a rigged roll must be reported, not only recorded"
+
+    def test_draws_and_shuffles_are_not_kept(self) -> None:
+        # Neither can be checked from the broadcast alone: a draw takes cards
+        # off a deck the seed already ordered, and a shuffle reorders hidden
+        # state. Keeping them would mean complaining about the uncheckable.
+        client = self._client()
+        client._handle_message({
+            "message_type": "random_result",
+            "game_id": "test-room",
+            "random_type": "draw",
+            "random_value": ["card_1"],
+            "commitment": seed_commitment(self.seed),
+        })
+        client._handle_message({
+            "message_type": "random_result",
+            "game_id": "test-room",
+            "random_type": "shuffle",
+            "random_value": None,
+            "commitment": seed_commitment(self.seed),
+            "draw": 0,
+        })
+        client._handle_message(self._reveal(1))
+
+        assert client.randomness_complaints == []
+
+    def test_a_malformed_roll_is_ignored_rather_than_trusted(self) -> None:
+        client = self._client()
+        bad = self._roll(0, 6, 1)
+        bad["random_value"] = "not a list"
+        client._handle_message(bad)
+        client._handle_message(self._reveal(0))
+
+        assert client.randomness_complaints == []
+        assert client._rolls == []

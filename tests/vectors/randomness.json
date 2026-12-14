@@ -1,0 +1,118 @@
+{
+  "description": "Server randomness commit-reveal vectors. Both engines must compute these byte for byte; see engine/src/commitment.rs and python/baize/commitment.py. The server draws a seed when the room opens, publishes seed_commitment before any player acts, derives every random value from the seed and a draw counter, and reveals the seed when the game finishes.",
+  "preimages": {
+    "seed_commitment": "SHA-256(\"baize randomness v1\" || uint32be(32) || seed), lowercase hex",
+    "draw_key": "SHA-256(\"baize randomness v1\" || uint32be(32) || seed || uint64be(draw)), lowercase hex; the generator key for one draw",
+    "die": "1 + uint64be(SHA-256(\"baize randomness v1\" || uint32be(32) || seed || uint64be(draw) || uint32be(index) || uint32be(faces))[0:8]) % faces"
+  },
+  "note": "roll[i] is die(seed, draw, i, faces). The three preimages have three different lengths, so no value of one can be read as a value of another. The draw counter is written as a decimal string, not a JSON number: one vector pins the largest value a uint64 holds, and a JSON number loses it in any reader whose numbers are IEEE doubles. On the wire a draw is an ordinary JSON number, which is exact for every count a room can reach.",
+  "test_cases": [
+    {
+      "name": "zero_seed",
+      "seed": "0000000000000000000000000000000000000000000000000000000000000000",
+      "draw": "0",
+      "faces": 6,
+      "note": "The all-zero seed, first draw: two six-sided dice. A seed of all zeroes is a legal 32-byte value and must not be special-cased away.",
+      "seed_commitment": "140f10207881a9ecf2512f10c84e22c9e0e4d83a53020449c0d2e78637acc7ac",
+      "draw_key": "934504038bc5f397d979ce2aba36e1bebfdb58a7ee86fd8c0e778f6af687d9cf",
+      "roll": [
+        3,
+        3
+      ]
+    },
+    {
+      "name": "first_draw",
+      "seed": "0707070707070707070707070707070707070707070707070707070707070707",
+      "draw": "0",
+      "faces": 6,
+      "note": "The ordinary case: the room's first draw, two six-sided dice.",
+      "seed_commitment": "1e8e9071ae14ea6bdd067e3fb25d83b6fb0faccf26989c8ef56febdedc62bfbe",
+      "draw_key": "72d8de928f68ec993172d393ed5911254c87158a2da7755afa785b3d3848ade5",
+      "roll": [
+        3,
+        3
+      ]
+    },
+    {
+      "name": "later_draw_same_seed",
+      "seed": "0707070707070707070707070707070707070707070707070707070707070707",
+      "draw": "1",
+      "faces": 6,
+      "note": "The same seed and dice one draw later. A roll cannot be republished as another draw's.",
+      "seed_commitment": "1e8e9071ae14ea6bdd067e3fb25d83b6fb0faccf26989c8ef56febdedc62bfbe",
+      "draw_key": "3a9dda7ad022d75759edf3ae5f493209fbc0fcdaa41e4b499c0a1e0340e9f477",
+      "roll": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "d20",
+      "seed": "0707070707070707070707070707070707070707070707070707070707070707",
+      "draw": "0",
+      "faces": 20,
+      "note": "One twenty-sided die from the same seed and draw as first_draw: the faces are bound, so this is not first_draw's word reduced differently.",
+      "seed_commitment": "1e8e9071ae14ea6bdd067e3fb25d83b6fb0faccf26989c8ef56febdedc62bfbe",
+      "draw_key": "72d8de928f68ec993172d393ed5911254c87158a2da7755afa785b3d3848ade5",
+      "roll": [
+        19
+      ]
+    },
+    {
+      "name": "d12_pair",
+      "seed": "abababababababababababababababababababababababababababababababab",
+      "draw": "42",
+      "faces": 12,
+      "note": "Root's battle dice: two twelve-sided dice, drawn well into a game.",
+      "seed_commitment": "cadc438d1d7f5089e935bdc4e11f31370c1fe4749675f42398627a4b8e86fb2b",
+      "draw_key": "044156f24c07a4fd05e50715e496e23832bde9383046b50ab549bd24d244d35d",
+      "roll": [
+        10,
+        7
+      ]
+    },
+    {
+      "name": "one_face",
+      "seed": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "draw": "0",
+      "faces": 1,
+      "note": "The degenerate die. Always 1, and still derived rather than short-circuited.",
+      "seed_commitment": "6b03195f34b993ec7afa12de8fdeb82bab0456c40fda28add7224fa4676a11d9",
+      "draw_key": "53bf5a09d8c073203c0247569e71d3b327442ff1de5a2723a611788edf00100a",
+      "roll": [
+        1
+      ]
+    },
+    {
+      "name": "d100_long_roll",
+      "seed": "5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f",
+      "draw": "9",
+      "faces": 100,
+      "note": "Eight hundred-sided dice: the widest face count the corpus can ask for, and enough dice to catch an index that is not bound.",
+      "seed_commitment": "035df845f12e9290043976f8ad80818b87ab4a686c91585ece77644096d3035b",
+      "draw_key": "61987887f4c2878a0683f50ec074dd4d4c04eb47dfa09bb2a2d080fd79c5f09f",
+      "roll": [
+        19,
+        31,
+        37,
+        57,
+        87,
+        78,
+        48,
+        64
+      ]
+    },
+    {
+      "name": "high_draw",
+      "seed": "0101010101010101010101010101010101010101010101010101010101010101",
+      "draw": "18446744073709551615",
+      "faces": 6,
+      "note": "The largest draw a u64 can hold, so the counter's encoding is pinned at its edge.",
+      "seed_commitment": "2b805197067ae573ed4bdc19b8b608317b1ab8dc16590d6a5fc7a08af3fb42d4",
+      "draw_key": "0d553209d05a79484005a1f075e383bce8f1a3db6d6686537af773898faf423d",
+      "roll": [
+        6
+      ]
+    }
+  ]
+}

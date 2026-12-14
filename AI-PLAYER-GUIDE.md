@@ -253,10 +253,13 @@ The `action` object fields depend on the game. Common fields:
   "server_version": "0.1.0",
   "seat": "X",
   "game_id": "abc",
-  "token": "128bit_hex_auth_token"
+  "token": "128bit_hex_auth_token",
+  "randomness_commitment": "6a7f...64 hex digits"
 }
 ```
-Save `seat` (your player name) and `token` (for reconnection).
+Save `seat` (your player name) and `token` (for reconnection). Save
+`randomness_commitment` too if you intend to check the server's dice: see
+"Checking the Server's Dice" below.
 
 **state_sync** (full state, filtered for your visibility):
 ```json
@@ -296,7 +299,24 @@ See "Game State Format" below.
   "message_type": "random_result",
   "game_id": "abc",
   "random_type": "roll",
-  "random_value": [3, 5]
+  "random_value": [3, 5],
+  "commitment": "6a7f...64 hex digits",
+  "draw": 0,
+  "faces": 6
+}
+```
+`draw` and `faces` are present on a roll and absent otherwise. They are what
+lets you recheck the roll after the reveal, including a roll another player
+asked for.
+
+**randomness_reveal** (broadcast once, when the game finishes):
+```json
+{
+  "message_type": "randomness_reveal",
+  "game_id": "abc",
+  "commitment": "6a7f...64 hex digits",
+  "seed": "3c1d...64 hex digits",
+  "draws": 7
 }
 ```
 
@@ -313,6 +333,39 @@ Error codes: `invalid_message`, `handshake_required`, `handshake_timeout`,
 `version_mismatch`, `room_full`, `idle_timeout`, `rate_limited`,
 `seat_mismatch`, `game_id_mismatch`, `sequence_error`,
 `spectator_not_allowed`, `invalid_action`, `not_your_turn`.
+
+### Checking the Server's Dice
+
+A server that rolls your dice is trusted twice: once to roll fairly, and once
+not to roll again when it dislikes the result. The second is the one you can
+check for yourself.
+
+The server draws one seed when the room opens and commits to it in `welcome`,
+before you can act. Every roll in the room comes from that seed and its `draw`
+number. When the game finishes the server publishes the seed, and you
+recompute:
+
+    die(draw, i, faces) = 1 + uint64be(SHA-256("baize randomness v1"
+                                               || uint32be(32) || seed
+                                               || uint64be(draw)
+                                               || uint32be(i)
+                                               || uint32be(faces))[0:8]) % faces
+
+So: keep the `commitment` from `welcome`, keep `(draw, faces, random_value)`
+from every `random_result` whose `random_type` is `"roll"`, and when
+`randomness_reveal` arrives check that `SHA-256("baize randomness v1" ||
+uint32be(32) || seed)` is the commitment you were given and that every roll
+recomputes. `BaizeClient` does all of this for you and leaves anything that
+failed in `randomness_complaints`; `baize.commitment.verify_roll` is the same
+check as one call, and `client/src/randomness.ts` is the browser's copy.
+
+Two things this does not tell you. A card draw and a shuffle carry no `draw`
+you can check, because both depend on a deck order you do not hold — the
+commitment still binds them, but only someone who learns the order can test
+it. And the server drew the seed alone: it cannot change its mind after the
+fact, but it could have drawn many seeds and published the one it liked. Only
+a protocol where every player contributes removes that, which is what the MLS
+zero-trust binding is for (BINDING-MLS.md).
 
 ### Game State Format
 

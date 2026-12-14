@@ -12,6 +12,13 @@ Usage::
     client.submit_move({"action_type": "place", "component_type": "mark",
                         "to": {"zone": "board", "cell": "1,1"}})
     client.disconnect()
+
+The server commits to its randomness seed in the welcome message and reveals
+the seed when the game finishes (DESIGN.md decision 8). This client keeps every
+roll it is told about and checks them all against the seed when it arrives, so
+a bot learns that a die it was shown was the die the server had already
+committed to. :attr:`BaizeClient.randomness_complaints` holds what did not
+check out; it is empty until the reveal, and should be empty after it.
 """
 
 from __future__ import annotations
@@ -21,6 +28,8 @@ import threading
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
+
+from baize.commitment import verify_roll
 
 PROTOCOL_VERSION = 1
 
@@ -40,6 +49,13 @@ class BaizeClient:
     state: dict[str, Any] = field(default_factory=dict)
     connected: bool = False
 
+    #: Commitment to the room's randomness seed, from the welcome message.
+    randomness_commitment: str = ""
+    #: The seed, once the game has finished and the server has revealed it.
+    randomness_seed: str = ""
+    #: Rolls that did not verify against the revealed seed. Empty is good.
+    randomness_complaints: list[str] = field(default_factory=list)
+
     # Callbacks
     on_state: Callable[[dict[str, Any]], None] | None = None
     on_move_confirmed: Callable[[dict[str, Any]], None] | None = None
@@ -49,6 +65,10 @@ class BaizeClient:
     _ws: Any = field(default=None, repr=False)
     _recv_thread: threading.Thread | None = field(default=None, repr=False)
     _messages: list[dict[str, Any]] = field(default_factory=list, repr=False)
+    #: Every roll seen, as (draw, faces, results), kept for the reveal.
+    _rolls: list[tuple[int, int, list[int]]] = field(
+        default_factory=list, repr=False
+    )
     _welcome_event: threading.Event = field(
         default_factory=threading.Event, repr=False
     )
@@ -157,6 +177,65 @@ class BaizeClient:
                 break
         self.connected = False
 
+    def _record_roll(self, msg: dict[str, Any]) -> None:
+        """Keep a broadcast roll so the reveal can be checked against it.
+
+        Only rolls are kept. A draw takes cards off a deck the seed already
+        ordered and a shuffle reorders hidden state, so neither can be checked
+        from the broadcast alone; both still come from the committed seed.
+        """
+        if msg.get("random_type") != "roll":
+            return
+        draw = msg.get("draw")
+        faces = msg.get("faces")
+        values = msg.get("random_value")
+        if not isinstance(draw, int) or not isinstance(faces, int):
+            return
+        if not isinstance(values, list) or not all(
+            isinstance(v, int) for v in values
+        ):
+            return
+        self._rolls.append((draw, faces, list(values)))
+
+    def _check_randomness(self, msg: dict[str, Any]) -> None:
+        """Check every roll seen against the seed the server just revealed.
+
+        Anything that fails goes to :attr:`randomness_complaints` and, if one
+        is set, to ``on_error``: a roll that does not verify means the server
+        published a value it had not committed to.
+        """
+        seed = msg.get("seed")
+        commitment_ = msg.get("commitment")
+        if not isinstance(seed, str) or not isinstance(commitment_, str):
+            self._complain("randomness_reveal missing 'seed' or 'commitment'")
+            return
+        if self.randomness_commitment and commitment_ != self.randomness_commitment:
+            self._complain(
+                "randomness_reveal names a commitment the welcome did not: "
+                f"{commitment_} is not {self.randomness_commitment}"
+            )
+            return
+        self.randomness_seed = seed
+
+        for draw, faces, values in self._rolls:
+            if not verify_roll(commitment_, seed, draw, faces, values):
+                self._complain(
+                    f"draw {draw} published {values} on d{faces}, which the "
+                    "revealed seed does not produce"
+                )
+
+        draws = msg.get("draws")
+        if isinstance(draws, int) and draws < len(self._rolls):
+            self._complain(
+                f"the reveal counts {draws} draws but {len(self._rolls)} rolls "
+                "were broadcast"
+            )
+
+    def _complain(self, detail: str) -> None:
+        self.randomness_complaints.append(detail)
+        if self.on_error is not None:
+            self.on_error(detail)
+
     def _handle_message(self, msg: dict[str, Any]) -> None:
         msg_type = msg.get("message_type", "")
         self._messages.append(msg)
@@ -175,6 +254,9 @@ class BaizeClient:
             self.seat = seat
             self.game_id = game_id
             self.token = msg.get("token", self.token)
+            commitment_ = msg.get("randomness_commitment")
+            if isinstance(commitment_, str):
+                self.randomness_commitment = commitment_
             self._welcome_event.set()
 
         elif msg_type == "state_sync":
@@ -198,6 +280,12 @@ class BaizeClient:
         elif msg_type == "move_rejected":
             if self.on_move_rejected is not None:
                 self.on_move_rejected(msg)
+
+        elif msg_type == "random_result":
+            self._record_roll(msg)
+
+        elif msg_type == "randomness_reveal":
+            self._check_randomness(msg)
 
         elif msg_type == "error":
             if self.on_error is not None:

@@ -626,15 +626,22 @@ request_random(game_id, type, params)   # "roll 2d6", "draw 1"
 acknowledge_state(game_id, state_hash)
 
 # Server → Client
+welcome(game_id, seat, token, randomness_commitment)
 move_confirmed(game_id, sequence, action, result_state)
 move_rejected(game_id, action, reason)
-random_result(game_id, type, value)
+random_result(game_id, type, value, commitment, draw, faces)
+randomness_reveal(game_id, commitment, seed, draws)
 reveal(game_id, player, facts)          # hidden → private/public
 state_sync(game_id, full_state)         # on reconnect or desync
 ```
 
 For perfect-information games, `submit_move` → `move_confirmed` is the
 entire protocol. The server is a notary.
+
+The randomness fields implement decision 8 below: `welcome` carries the
+commitment before a player can act, `random_result` repeats it with the draw
+number and face count needed to recompute the roll, and
+`randomness_reveal` publishes the seed when the game finishes.
 
 ## Prior Art Assessment
 
@@ -818,12 +825,37 @@ exactly what trust services the game requires.
    needed for computed scoring and search-dependent predicates.
 
 8. ~~**Randomness commitment**~~ — **Commit-reveal, transport-level.**
-   The server commits `hash(value || nonce)` before players act, then
-   reveals. Verification is optional for clients (backwards compatible).
-   For serverless play, all parties contribute committed nonces; final
-   value is XOR. The schema declares what randomness is needed
-   (`server_only: roll, shuffle`); the transport binding decides whether
-   a trusted server or commit-reveal protocol provides it.
+   **Implemented.** The server draws one 32-byte seed when the room
+   opens and publishes `seed_commitment = SHA-256("baize randomness v1"
+   || uint32be(32) || seed)` in the `welcome` message, before any player
+   can act. Every random value in the room is derived from that seed and
+   a draw counter, so each `random_result` carries its `draw` and (for a
+   roll) its `faces`. When the game finishes the server broadcasts
+   `randomness_reveal` with the seed, and anyone holding the commitment
+   and the results can recompute the rolls.
+
+   The derivation lives in `engine/src/commitment.rs` and is mirrored by
+   `python/baize/commitment.py` and `client/src/randomness.ts`;
+   `tests/vectors/randomness.json` is what keeps the three byte-for-byte
+   identical, so a player's verdict does not depend on which client they
+   use. Verification is optional for clients, and old clients ignore the
+   fields, so this is backwards compatible.
+
+   What it removes is the server rolling *again* after seeing a result.
+   What it does not remove is the server having drawn the seed alone:
+   it could have drawn many and published the one it liked. That is what
+   a public key run is for, where every participant contributes — see
+   BINDING-MLS.md. For serverless play, all parties contribute committed
+   nonces and the final value is the XOR. The schema declares what
+   randomness is needed (`server_only: roll, shuffle`); the transport
+   binding decides whether a trusted server or a commit-reveal protocol
+   provides it.
+
+   Two honest limits of the implementation, both named at their site: a
+   roll is checkable from the broadcast, but a card draw and a shuffle
+   are not, because both depend on deck order the verifier does not
+   hold; and the reveal rides out with the move or claim that finishes
+   the game, so a room abandoned without finishing never reveals.
 
 9. ~~**Time controls**~~ — **Split responsibility.** Schema declares
    `time_control` type and `timeout_result` (loss/draw/none — the game
