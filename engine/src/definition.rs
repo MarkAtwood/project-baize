@@ -974,9 +974,6 @@ pub struct Authority {
     /// that is neither resolvable nor declared is a mistake.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub parameters: Vec<String>,
-    /// How hidden-state trust is provided: "trusted_server" (default) or "mental_poker".
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub trust_mode: Option<String>,
 }
 
 impl Authority {

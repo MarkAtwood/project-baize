@@ -16,7 +16,6 @@ fn authority(server_only: &[&str], parameters: &[&str]) -> Authority {
         client_verifiable: Vec::new(),
         wasm_required: Vec::new(),
         parameters: parameters.iter().map(|s| s.to_string()).collect(),
-        trust_mode: None,
     }
 }
 

@@ -116,7 +116,6 @@
       "play_cards",
       "claim_must_follow",
       "call_cheat"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

@@ -451,8 +451,6 @@ export interface Authority {
    * typo are otherwise indistinguishable.
    */
   readonly parameters?: readonly string[];
-  /** "trusted_server" (default) or "mental_poker". */
-  readonly trust_mode?: string;
 }
 
 export interface BettingRound {

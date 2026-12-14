@@ -154,7 +154,6 @@
       "build_koan",
       "guess_rule",
       "counterexample_earns_a_stone"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

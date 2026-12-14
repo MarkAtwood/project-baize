@@ -291,7 +291,6 @@
       "king_trade",
       "handmaid_immunity",
       "burned_cards_are_public"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

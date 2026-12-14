@@ -258,8 +258,7 @@
   "authority": {
     "server_only": [],
     "client_verifiable": ["place_and_sow", "sow", "capture_kula", "relay_sowing"],
-    "wasm_required": ["relay_sowing_chain", "capture_resolution"],
-    "trust_mode": "trusted_server"
+    "wasm_required": ["relay_sowing_chain", "capture_resolution"]
   },
   "wasm_module": "bao.wasm",
   "notation": {

@@ -145,7 +145,6 @@
     ],
     "client_verifiable": [
       "bear_penalty"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

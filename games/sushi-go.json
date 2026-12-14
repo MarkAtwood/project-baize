@@ -161,7 +161,6 @@
     ],
     "parameters": [
       "hand_size"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

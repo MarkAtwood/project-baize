@@ -102,7 +102,6 @@
     "client_verifiable": [
       "play_colour",
       "ten_rounds"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

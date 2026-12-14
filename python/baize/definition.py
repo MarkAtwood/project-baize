@@ -1197,7 +1197,6 @@ class Authority:
     # "mental_poker". Rust has always carried it; Python parsed the
     # definition and dropped it, so every export silently switched a
     # mental-poker game back to the default.
-    trust_mode: str | None = None
     # Argument names that refer to nothing declared: which row, which
     # direction, how many players. Declaring them is what gives
     # check_references its teeth, because without the list a parameter and a
@@ -1214,7 +1213,6 @@ class Authority:
             server_only=d["server_only"],
             client_verifiable=d["client_verifiable"],
             wasm_required=d.get("wasm_required", []),
-            trust_mode=d.get("trust_mode"),
             parameters=d.get("parameters", []),
         )
 
@@ -1227,8 +1225,6 @@ class Authority:
             out["wasm_required"] = self.wasm_required
         if self.parameters:
             out["parameters"] = self.parameters
-        if self.trust_mode is not None:
-            out["trust_mode"] = self.trust_mode
         return out
 
     def entries(self) -> list[str]:

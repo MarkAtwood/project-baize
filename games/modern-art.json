@@ -177,7 +177,6 @@
     ],
     "parameters": [
       "round_size"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

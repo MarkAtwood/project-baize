@@ -59,7 +59,6 @@ mapping cannot carry.
 | Move sequencing | Commit order | The DS orders Commits; see "Ordering and Races" |
 | Event log (BLAKE3 chain) | Epoch chain | Redundant under MLS; keep it for replay, not for integrity |
 | `server_only` entry | A component, or nothing | See "Services Per Operation" |
-| `trust_mode` | The set of components in use | One string is not enough; see "Limitations" |
 | Hidden-state vault | Profile 3 run state in the GroupContext | No party holds plaintext |
 | `request_random` → `RandomResult` | Commit-reveal run + `RunOutput` | §Uniform Integers |
 | `welcome.randomness_commitment` | The opener's commitment at run open | One per room, not per value; see §2 below |
@@ -894,12 +893,14 @@ than silently removing the only example of its kind.
 
 ## Limitations of This Binding
 
-- **`trust_mode` cannot express the result.** It is one string per game,
-  `trusted_server` or `mental_poker`. Real games need several services at
-  once: settlers-of-catan wants a beacon for the dice *and* a deal for the
-  development cards; mahjong wants a deal for the wall *and* deadline
-  semantics for claims. The binding needs each `server_only` entry to name
-  its own service and parameters.
+- **Nothing in the declaration names a service.** There was a
+  `trust_mode`, one string per game, `trusted_server` or `mental_poker`; it
+  has been deleted, nothing having read it. One string could not have
+  carried the result anyway: settlers-of-catan's five `server_only` entries
+  span public randomness, hidden state, a value secret until scoring, and
+  one computation needing no trust at all. The binding needs each entry to
+  name its own service and parameters, which is why this mapping is still
+  prose rather than something a definition could be checked against.
 - **`server_only` conflates three things** — randomness, hidden state, and
   deterministic computation the server happens to do. Class 1 above is a
   third of the entries and needs no trust at all.

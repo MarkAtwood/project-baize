@@ -133,7 +133,6 @@
       "bet_action",
       "fold_reveals",
       "all_in_short_stack"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

@@ -114,10 +114,11 @@ def test_first_pass_loses_no_field(game_json: tuple[str, str]) -> None:
     The idempotence test above cannot catch a dropped field, because the
     first parse is where a field is dropped and the test only compares the
     passes after it. That blind spot hid three real bugs: `library` was
-    parsed and never written, `trust_mode` was dropped by Python while Rust
-    kept it, and `note` on a phase was dropped by both engines -- which the
-    Rust round-trip test also passed, both sides losing it identically.
-    Agreeing to lose data is not agreement.
+    parsed and never written, `note` on a phase was dropped by both engines
+    -- which the Rust round-trip test also passed, both sides losing it
+    identically -- and `authority.trust_mode` was dropped by Python while
+    Rust kept it. Agreeing to lose data is not agreement. The third field
+    has since been deleted outright, nothing ever having read it.
     """
     name, raw_json = game_json
     source = json.loads(raw_json)

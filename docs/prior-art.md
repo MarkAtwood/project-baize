@@ -579,9 +579,10 @@ honest, because in a competition it is the organiser's own program. Every
 language in the table above inherits that assumption. There is no column
 for it in any of them, and no construct that could carry one.
 
-Say "never modelled as untrusted", never "never says who". Our `authority.server_only` /
-`client_verifiable` and `trust_mode` are the part with no counterpart in
-that literature.
+The accurate charge is that the authority is never *modelled as
+untrusted*, not that these languages never say who computes what -- they
+do. Baize's `authority.server_only` and `client_verifiable` are the part
+with no counterpart in that literature.
 
 ### Practitioner comparison: boardgame.io
 
@@ -619,7 +620,7 @@ by hand for 380 zone declarations.
   work with joint secure computation, with a refinement type system whose
   soundness theorem says one party's data reaches another only through an
   agreed secure computation. That theorem is the formal version of what
-  `trust_mode` asserts informally.
+  the authority declaration asserts informally.
 - **Viaduct** (Acay, Recto, Gancher, Myers, Shi, PLDI 2021) — **the one to
   read.** You annotate a program with an information-flow policy and *the
   compiler selects the protocol*: MPC, zero-knowledge proofs, commitments,

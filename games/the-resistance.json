@@ -225,7 +225,6 @@
       "vote",
       "reveal_votes",
       "five_rejections"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

@@ -193,7 +193,6 @@
       "lynch_vote",
       "dead_players_are_silent",
       "pack_agrees"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

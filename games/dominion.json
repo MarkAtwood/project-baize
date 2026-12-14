@@ -199,7 +199,6 @@
       "attack_and_reaction",
       "militia_discard",
       "pile_exhaustion"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

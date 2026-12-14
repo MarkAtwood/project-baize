@@ -180,7 +180,6 @@
     ],
     "parameters": [
       "player"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }

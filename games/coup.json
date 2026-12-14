@@ -145,7 +145,6 @@
       "block",
       "lose_influence",
       "forced_coup"
-    ],
-    "trust_mode": "trusted_server"
+    ]
   }
 }
