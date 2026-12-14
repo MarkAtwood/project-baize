@@ -2,7 +2,10 @@
   "$schema": "../schema/game-definition.schema.json",
   "game": {
     "name": "Cribbage",
-    "players": ["dealer", "pone"],
+    "players": [
+      "dealer",
+      "pone"
+    ],
     "information": "imperfect"
   },
   "zones": {
@@ -16,14 +19,16 @@
       "zone_type": "set",
       "per_player": true,
       "capacity": 6,
-      "visibility": { "private": "owner" },
+      "visibility": {
+        "private": "owner"
+      },
       "note": "Each player's dealt hand (6 cards, reduced to 4 after discard)."
     },
     "crib": {
       "zone_type": "set",
       "capacity": 4,
       "visibility": "hidden",
-      "note": "Dealer's extra hand built from discards. Hidden until show phase."
+      "note": "Dealer's extra hand built from discards. Hidden until show phase. Writing into it is client-verifiable even though reading it is not: a player discards cards they hold, and whether that discard is legal follows from their own hand. The audit in test_declaration_audit.py therefore looks only at the zone an entry reads from, not the one it writes to."
     },
     "cut_card": {
       "zone_type": "single_slot",
@@ -59,10 +64,57 @@
       "owner": "neutral",
       "count": 52,
       "properties": {
-        "suit": ["hearts", "diamonds", "clubs", "spades"],
-        "rank": ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"],
-        "pip_value": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10],
-        "rank_order": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        "suit": [
+          "hearts",
+          "diamonds",
+          "clubs",
+          "spades"
+        ],
+        "rank": [
+          "A",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "J",
+          "Q",
+          "K"
+        ],
+        "pip_value": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          10,
+          10,
+          10
+        ],
+        "rank_order": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
       },
       "facing": "face_down",
       "note": "Standard French playing card. pip_value used for pegging and 15-counting (face cards = 10). rank_order used for run detection (A=1 low only)."
@@ -70,7 +122,10 @@
   },
   "turn_order": {
     "type": "alternating",
-    "players": ["pone", "dealer"],
+    "players": [
+      "pone",
+      "dealer"
+    ],
     "actions_per_turn": 1,
     "mandatory": true
   },

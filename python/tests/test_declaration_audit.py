@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from baize.definition import GameDefinition, PrivateVisibility
+from baize.definition import Authority, GameDefinition, PrivateVisibility
 
 GAMES_DIR = Path(__file__).resolve().parent.parent.parent / "games"
 
@@ -224,3 +224,98 @@ class TestAuthorityMatchesTheZones:
             if not private:
                 offenders.append(f"{name} deals ({deals}) with no private zone")
         assert not offenders, offenders
+
+    def test_client_verifiable_does_not_read_what_no_client_can_see(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        """The claim the three-tier architecture actually rests on.
+
+        A reference check establishes that an authority entry names something
+        real; it cannot establish that the entry is in the right list. An
+        operation listed ``client_verifiable`` while reading a zone no client
+        can read is a claim no client can honour, and nothing else reports it.
+        Two were found this way: Gin Rummy declared a draw from its face-down
+        stock client-verifiable, and Ticket to Ride a blind draw from its
+        train deck. Both are server business, because the client cannot know
+        which card it got.
+
+        The rule is narrow in two deliberate ways.
+
+        It reads only the zone an entry draws *from*, which the corpus writes
+        first and the authority grammar also spells ``source -> dest``.
+        Writing into a zone a client cannot read is fine: Cribbage's
+        ``discard(hand, crib)`` is client-verifiable because a player
+        discards cards they hold and the legality follows from their own
+        hand, with the hidden crib only on the receiving end.
+
+        It treats ``{private: owner}`` as readable, because the owner is the
+        actor and reads their own: ``play(hand, trick)`` in Hearts and Spades
+        and nine more like it are exactly right. Only ``hidden``, and private
+        to a role that is not the owner, are unreadable by the one checking.
+
+        What this still cannot see is an entry whose arguments do not name the
+        zone it reads -- a bare capability such as ``score_calculation``
+        names nothing, and 176 of the 255 client_verifiable entries name no
+        declared rule to recover one from. See baize-0a1h.
+        """
+        offenders = []
+        for name, definition, _ in definitions:
+            for entry in definition.authority.client_verifiable:
+                parsed = Authority.parse_entry(entry)
+                if parsed is None:
+                    continue
+                _verb, args = parsed
+                if not args:
+                    continue
+                source = args[0].split("/")[0]
+                zone = definition.zones.get(source)
+                if zone is None:
+                    continue
+                visibility = zone.visibility
+                unreadable = visibility == "hidden" or (
+                    isinstance(visibility, PrivateVisibility)
+                    and visibility.private != "owner"
+                )
+                if unreadable:
+                    shown = (
+                        visibility
+                        if isinstance(visibility, str)
+                        else f"private to {visibility.private}"
+                    )
+                    offenders.append(
+                        f"{name}: client_verifiable {entry!r} reads {source!r}, "
+                        f"which is {shown}"
+                    )
+        assert not offenders, offenders
+
+    def test_the_audit_above_is_looking_at_something(
+        self, definitions: list[tuple[str, GameDefinition, dict]]
+    ) -> None:
+        """A check that passes because it inspects nothing is worse than none.
+
+        The narrowing above -- source position only, owner-private counted as
+        readable -- could be narrowed to nothing by a parse change without a
+        single test failing. So this asserts the check still has a corpus to
+        work on: entries that name a zone at all, and among them the
+        owner-private reads the narrowing deliberately permits.
+        """
+        named_a_zone = 0
+        owner_private_reads = 0
+        for _name, definition, _raw in definitions:
+            for entry in definition.authority.client_verifiable:
+                parsed = Authority.parse_entry(entry)
+                if parsed is None:
+                    continue
+                _verb, args = parsed
+                for arg in args:
+                    zone = definition.zones.get(arg.split("/")[0])
+                    if zone is None:
+                        continue
+                    named_a_zone += 1
+                    if (
+                        isinstance(zone.visibility, PrivateVisibility)
+                        and zone.visibility.private == "owner"
+                    ):
+                        owner_private_reads += 1
+        assert named_a_zone >= 40, named_a_zone
+        assert owner_private_reads >= 8, owner_private_reads

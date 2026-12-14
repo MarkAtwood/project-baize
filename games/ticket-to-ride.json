@@ -12,7 +12,7 @@
     "deck": {
       "zone_type": "ordered_stack",
       "visibility": "hidden",
-      "note": "Shuffled train card deck. Server deals from here."
+      "note": "Shuffled train card deck. Server deals from here, and a blind draw from it is server business for the same reason: the card is face down. The five face-up cards a player may take instead are not modelled as a zone of their own, so the client-verifiable half of this choice is not declared here yet."
     },
     "discard": {
       "zone_type": "set",
@@ -316,13 +316,13 @@
     "server_only": [
       "shuffle(deck)",
       "deal(deck, hand)",
+      "draw(deck, hand)",
       "shuffle(destination_deck)",
       "deal(destination_deck, destination_tickets, 2)",
       "draw(destination_deck, destination_tickets, count:1)",
       "ticket_scoring"
     ],
     "client_verifiable": [
-      "draw(deck, hand)",
       "claim(route)",
       "final_score"
     ],

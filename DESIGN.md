@@ -161,9 +161,25 @@ Two things are enforced, in both engines:
   phases across the corpus were in that state and nothing could report it. A
   `wasm:` action is satisfied by `wasm_required` instead.
 
-Neither check can tell whether the division is *right*: that an operation in
-`client_verifiable` really is verifiable without the server is still a claim a
-human makes. What they establish is that the claim is about something real.
+A third check, in `python/tests/test_declaration_audit.py` rather than in
+`validate()`, starts on whether the division is right. An operation listed
+`client_verifiable` while reading a zone no client can read is a claim no
+client can honour. It reads only the zone an entry draws *from*, which the
+corpus writes first and the grammar also spells `source -> dest`, because
+writing into a zone a client cannot read is fine — Cribbage's
+`discard(hand, crib)` is verifiable from the player's own hand. And it counts
+`{private: owner}` as readable, because the owner is the actor: `play(hand,
+trick)` in Hearts is exactly right. Two games failed it, and both were wrong
+in the same way: Gin Rummy called a draw from its face-down stock
+client-verifiable, and Ticket to Ride a blind draw from its train deck.
+Neither client can know which card it got.
+
+What none of the three can tell is whether an entry that names no zone is in
+the right list. A bare capability such as `score_calculation` names nothing,
+and 176 of the 255 `client_verifiable` entries name no declared rule to
+recover a zone set from, so for those the division is still a claim a human
+makes. What the checks establish is that the claim is about something real,
+and now that where it reads from is somewhere the reader can see.
 
 This is the key novel contribution. No existing system provides this
 metadata.

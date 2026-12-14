@@ -13,7 +13,7 @@
       "zone_type": "ordered_stack",
       "capacity": 52,
       "visibility": "hidden",
-      "note": "Draw pile. Server shuffles and deals from here."
+      "note": "Draw pile. Server shuffles and deals from here, and a draw from it is server business too: the card is face down, so no client can check which card it got. Drawing from the discard is client-verifiable, because its top card is face up -- the two draws a player chooses between in this game fall on opposite sides of the trust boundary."
     },
     "discard": {
       "zone_type": "ordered_stack",
@@ -190,10 +190,10 @@
     "server_only": [
       "shuffle(stock)",
       "deal(stock, hand)",
-      "reveal(stock, discard)"
+      "reveal(stock, discard)",
+      "draw(stock, hand)"
     ],
     "client_verifiable": [
-      "draw(stock)",
       "draw(discard)",
       "discard(card)",
       "knock()",
