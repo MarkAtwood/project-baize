@@ -25,6 +25,7 @@ affiliation. ™ marks identify trademarks of their respective owners.
 | Chess | Perfect | All pieces, castling, en passant, promotion, check/checkmate/stalemate, repetition, 50-move, insufficient material |
 | Chickenfoot Dominoes | Imperfect | Dynamic graph branching layout, double-nine set, chickenfoot fork rule |
 | Sternhalma / Chinese Checkers | Perfect | 121-position hexagram via valid_cells mask, hex_6 adjacency, step/hop, multi-hop chains |
+| Cold Hands with a Draw | Imperfect | Five-card draw, no betting; the stake is eight worn garments in four covered pairs, so a forfeit is a choice constrained by a partial order rather than a counter |
 | Cluedo / Clue™ | Imperfect | 9 rooms + hallways graph, hidden envelope, deduction, secret passages |
 | Colossal Cave Adventure | Perfect | 17-room graph text adventure, obstacles, treasures, single player |
 | Colossal Cave Adventure (350) | Perfect | 46-room expanded version, lamp battery, darkness, 10 treasures, 350 points |

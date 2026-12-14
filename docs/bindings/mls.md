@@ -73,13 +73,13 @@ In trusted-server mode the server holds all state and filters per
 recipient. **An MLS group has no filter**: every member reads everything in
 the GroupContext. So each visibility form becomes a distinct cryptographic
 obligation, and the schema already distinguishes very nearly the right set.
-Across the 78 game definitions:
+Across the game definitions:
 
 | `zones[*].visibility` | Count | MLS binding |
 |---|---|---|
-| `public` | 293 | Group state. No component. |
-| `hidden` | 49 | Profile 3 positions that are never dealt. |
-| `{private: owner}` | 54 | Profile 3 private deal to the owner's leaf index. |
+| `public` | 295 | Group state. No component. |
+| `hidden` | 51 | Profile 3 positions that are never dealt. |
+| `{private: owner}` | 55 | Profile 3 private deal to the owner's leaf index. |
 | `{private: <a named role>}` | 10 | Profile 3 private deal to that leaf — sometimes. |
 | `{private: others}` | 2 | Profile 3 deal to all but one. See "Deal to a Set". |
 
@@ -142,7 +142,7 @@ the audience and to nobody else — which is what profile 5 already does,
 since an AEAD tag a player cannot open tells them nothing about how many
 components the plaintext describes.
 
-So 397 of 408 zone declarations mapped onto a specified profile as they
+So 402 of 413 zone declarations mapped onto a specified profile as they
 stood, and the eleven that did not were of five kinds: two inverted deals,
 four secret audiences, one audience that travels with a component, one
 pile its owner reshuffles, and three quantities that must change in

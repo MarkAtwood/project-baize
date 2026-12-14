@@ -1,0 +1,169 @@
+{
+  "$schema": "../schema/game-definition.schema.json",
+  "game": {
+    "name": "Cold Hands with a Draw",
+    "players": { "min": 2, "max": 6 },
+    "information": "imperfect",
+    "note": "Five-card draw with no betting. A cold hand is dealt, drawn to once and shown, and the lowest hand forfeits one stake. What the stake is, the players find out when they sit down: each starts wearing eight garments in four covered pairs, and the forfeit is one of them."
+  },
+  "zones": {
+    "deck": {
+      "zone_type": "ordered_stack",
+      "capacity": 52,
+      "visibility": "hidden",
+      "note": "Nobody holds the order. Six players drawing three each is 48 cards, so the deck is never exhausted and needs no reshuffle."
+    },
+    "hand": {
+      "zone_type": "set",
+      "per_player": true,
+      "capacity": 5,
+      "visibility": { "private": "owner" },
+      "note": "Five cards, read by their holder alone until the show."
+    },
+    "discard": {
+      "zone_type": "set",
+      "visibility": "hidden",
+      "note": "What the draw threw away stays face down, as in any draw game: a discard nobody sees is information the table does not get."
+    },
+    "worn": {
+      "zone_type": "set",
+      "per_player": true,
+      "capacity": 8,
+      "visibility": "public",
+      "note": "What a player still has on. Public, and the whole point: how close each player is to elimination is a fact the table reads off them, not a count anyone has to be told."
+    },
+    "shed": {
+      "zone_type": "set",
+      "per_player": true,
+      "capacity": 8,
+      "visibility": "public",
+      "note": "Forfeited garments, kept rather than discarded so that worn plus shed is always eight and the invariant is checkable."
+    }
+  },
+  "components": {
+    "card": {
+      "registry": "standard:french-52",
+      "properties": {
+        "suit": ["hearts", "diamonds", "clubs", "spades"],
+        "rank": ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+      },
+      "facing": "face_down",
+      "count": 52
+    },
+    "garment": {
+      "owner": "per_player",
+      "count": 8,
+      "properties": {
+        "slot": ["torso", "legs", "left_foot", "right_foot"],
+        "layer": ["outer", "inner"]
+      },
+      "note": "Four slots, two layers each: shirt over undershirt, pants over underwear, each shoe over its sock. The pair structure is what makes the forfeit a decision rather than a counter."
+    }
+  },
+  "turn_order": {
+    "type": "round_robin"
+  },
+  "phases": [
+    {
+      "name": "dress",
+      "server_action": "deal(garment, worn, count:8, to:each_player)",
+      "note": "Once, at the start. Every player is dressed identically, so the eight garments are a stake of equal size and nothing is asymmetric but the cards."
+    },
+    {
+      "name": "deal",
+      "server_action": ["shuffle(deck)", "deal(deck, hand, count:5, to:each_player)"],
+      "note": "A fresh shuffle each round. No ante, no blinds, no betting: a cold hand."
+    },
+    {
+      "name": "draw",
+      "action": "exchange(hand, discard)",
+      "note": "Each player in turn discards from nought to three cards and is dealt that many back. The exchange is one action so that a player cannot see a replacement before choosing the rest."
+    },
+    {
+      "name": "show",
+      "action": "reveal(hand, to:all)",
+      "resolve": "lowest_hand",
+      "note": "Every player still in shows. There is no folding, which is the difference a cold hand makes: a bad hand cannot be bought out of."
+    },
+    {
+      "name": "forfeit",
+      "action": "shed(worn, shed)",
+      "note": "The lowest hand sheds exactly one garment, chosen by its owner from those the layering permits. Ties shed together."
+    }
+  ],
+  "rules": {
+    "cold_hand": {
+      "definition": "No betting round at any point. The hand is dealt, drawn to once, and shown.",
+      "note": "This is what cold means in a cold hand: a showdown with no wagering in front of it. Here it also removes the only way a player could protect a stake they cannot divide."
+    },
+    "draw_limit": {
+      "definition": "A player may discard from nought to three cards and receives the same number back.",
+      "action": "exchange(hand, discard)",
+      "constraint": "exchange.count >= 0 AND exchange.count <= 3"
+    },
+    "layering": {
+      "definition": "An inner garment cannot be shed while the outer garment covering the same slot is still worn.",
+      "action": "shed",
+      "constraint": "garment.layer == 'outer' OR covering_is_shed",
+      "note": "The one constraint in this game that is not poker. The eight garments are a partial order, not a set: four independent chains of two. A player with every outer garment gone has four free choices; a fully dressed player has exactly four legal sheds and not eight. Checkable by anybody, because worn is public."
+    },
+    "owner_chooses": {
+      "definition": "The forfeiting player chooses which permitted garment to shed.",
+      "action": "shed",
+      "note": "Not the winner, and not a fixed order. The choice is the only agency a losing player has, and it is a real one: shedding an outer garment opens the inner one beneath it for later, so the greedy play and the patient play differ."
+    },
+    "bare_is_out": {
+      "definition": "A player with nothing left to shed is eliminated and takes no further hands.",
+      "trigger": "worn.count == 0",
+      "effect": "the player is out"
+    }
+  },
+  "library": {
+    "fully_dressed": "worn.count == 8",
+    "is_bare": "worn.count == 0",
+    "stake_is_whole": "worn.count + shed.count == 8",
+    "legal_sheds": "worn.filter(g, g.layer == 'outer' || !worn.exists(o, o.slot == g.slot && o.layer == 'outer'))",
+    "has_a_legal_shed": "legal_sheds.size() > 0",
+    "one_player_dressed": "players.filter(p, p.worn.count > 0).size() == 1"
+  },
+  "end_conditions": [
+    {
+      "result": "win",
+      "player": "last_standing",
+      "condition": "one_player_dressed",
+      "name": "last_dressed",
+      "note": "Eight garments each and one forfeit a round makes a short game with a hard floor: nobody can lose more than eight hands."
+    }
+  ],
+  "authority": {
+    "server_only": [
+      "shuffle(deck)",
+      "deal(deck, hand)",
+      "deal(garment, worn)",
+      "exchange(hand, discard)"
+    ],
+    "client_verifiable": [
+      "shed(worn, shed)",
+      "layering",
+      "stake_is_whole",
+      "draw_limit",
+      "hand_comparison",
+      "bare_is_out"
+    ]
+  },
+  "presentation": {
+    "style": "cards",
+    "table": {
+      "deck": { "at": [4.5, 3, 1, 1.5], "arrange": "pile", "label": "Deck" },
+      "discard": { "at": [6, 3, 1, 1.5], "arrange": "pile", "label": "Discards" },
+      "hand": { "at": [3, 6.5, 4, 1.5], "arrange": "fan", "seat": "self" },
+      "worn": {
+        "at": [0, 4.5, 3, 1.5],
+        "arrange": "spread",
+        "label": "Worn",
+        "note": "Placed where every seat reads it without being asked, because how near a player is to going out is the whole state of the stake and it is public."
+      },
+      "shed": { "at": [7.5, 4.5, 2.5, 1.5], "arrange": "spread", "label": "Shed" }
+    }
+  }
+}
