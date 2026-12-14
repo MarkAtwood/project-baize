@@ -121,11 +121,11 @@
     }
   ],
   "authority": {
-    "server_only": ["shuffle(boneyard)", "deal(boneyard, hand)"],
-    "client_verifiable": ["play_tile", "draw(boneyard, hand)", "pass"],
+    "server_only": ["shuffle(boneyard)", "deal(boneyard, hand)", "draw(boneyard, hand)"],
+    "client_verifiable": ["play_tile", "pass"],
     "wasm_required": ["chickenfoot_enforcement", "open_end_enumeration", "pip_counting"],
     "classes": {
-      "hidden_state": ["shuffle(boneyard)", "deal(boneyard, hand)"]
+      "hidden_state": ["shuffle(boneyard)", "deal(boneyard, hand)", "draw(boneyard, hand)"]
     }
   },
   "notation": {

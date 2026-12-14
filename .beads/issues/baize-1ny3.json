@@ -1,0 +1,12 @@
+{
+  "id": "baize-1ny3",
+  "title": "strict mypy reports four errors in baize/",
+  "description": "`CLAUDE.md` names strict mypy a project convention and `pyproject.toml` sets\n`strict = true`, and the package does not pass:\n\n  baize/definition.py:1641  Missing type arguments for generic type \"dict\"\n                            library: dict[str, str | dict] -- the inner dict\n                            needs its parameters\n  baize/notation.py:57      Returning Any from a function declared to return\n                            dict[str, Any] | None\n  baize/notation.py:190     Returning Any from a function declared to return str\n  baize/transition.py:166   _current_phase is missing a return type annotation\n\nAll four are pre-existing, confirmed by stashing the working tree and\nreproducing them, and all four look like one-line fixes.\n\nThey surfaced because the dev dependencies were installed for the first time,\nwhich brought mypy 2.4 against a `mypy\u003e=1.10` floor. Some of these may be\nstrictness that 1.10 did not have, so check whether the floor should rise\nrather than assuming the code regressed: a lower bound that nobody runs is\nnot a lower bound.\n\nNot fixed alongside the install, because changing three files the request did\nnot touch is a separate decision.\n",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "task",
+  "owner": "mark@reviewcommit.com",
+  "created_at": "2026-12-14T22:18:38.528180337Z",
+  "created_by": "Mark Atwood",
+  "updated_at": "2026-12-14T22:18:38.528180337Z"
+}

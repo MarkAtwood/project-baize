@@ -62,8 +62,12 @@ cd server && cargo test
 # Felt compiler
 cd felt && cargo test
 
-# Python
-cd python && python3 -m pytest tests/ -v
+# Python. The dependencies are declared in python/pyproject.toml and live in
+# a virtualenv, because this is a PEP 668 system Python that pip will not
+# install into. Create it once:
+#   python3 -m venv python/.venv && python/.venv/bin/pip install -e './python[dev]'
+cd python && .venv/bin/python -m pytest tests/ -v
+cd python && .venv/bin/python -m mypy baize/
 
 # TypeScript client, plus type-check
 cd client && npm ci && npm test && npx tsc --noEmit
